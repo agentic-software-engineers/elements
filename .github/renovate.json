@@ -94,6 +94,14 @@
       "automerge": false
     },
     {
+      "description": "release-please's action and its config schema update together.",
+      "matchPackageNames": [
+        "googleapis/release-please-action",
+        "release-please"
+      ],
+      "groupName": "release-please"
+    },
+    {
       "description": "Renovate updates itself through the renovate-version line, which the github-actions manager reads as an image but which takes no digest.",
       "matchPackageNames": [
         "ghcr.io/renovatebot/renovate"

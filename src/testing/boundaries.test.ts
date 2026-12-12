@@ -32,6 +32,7 @@ async function messages(root: string, path: string): Promise<(string | null)[]> 
   return result.messages.map((message) => message.ruleId);
 }
 
+// A feature that imports another feature breaks the boundary.
 test("a feature importing another feature breaks the boundary", async (t) => {
   const root = await project(t, {
     "src/features/architecture/diagram.ts": "export const diagram = 1;\n",
@@ -43,6 +44,7 @@ test("a feature importing another feature breaks the boundary", async (t) => {
   assert.deepEqual(found, ["import-x/no-restricted-paths"]);
 });
 
+// A feature that imports a shared folder keeps the boundary.
 test("a feature importing a shared folder keeps the boundary", async (t) => {
   const root = await project(t, {
     "src/features/navigation/tree.ts": 'export { color } from "../../theme/tokens.ts";\n',
@@ -54,6 +56,7 @@ test("a feature importing a shared folder keeps the boundary", async (t) => {
   assert.deepEqual(found, []);
 });
 
+// A shared folder that imports a feature breaks the boundary.
 test("a shared folder importing a feature breaks the boundary", async (t) => {
   const root = await project(t, {
     "src/features/navigation/tree.ts": "export const tree = 1;\n",

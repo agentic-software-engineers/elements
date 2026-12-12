@@ -10,6 +10,7 @@ import tseslint from "typescript-eslint";
 // with each feature on its own, as Bulletproof React lays out a project.
 export function boundaries(root: string): Linter.Config {
   const folder = join(root, "src", "features");
+  // Each folder under src/features is one feature, and a project starts with none.
   const features = existsSync(folder)
     ? readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory())
     : [];
