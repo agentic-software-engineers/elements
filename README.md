@@ -1,4 +1,19 @@
-# elements
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/ase/badge/dark.png">
+    <img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/ase/badge/light.png" alt="Built by agents, harnessed by Agentic Software Engineers" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/elements/logo/mark/color.svg" alt="elements logo" width="170">
+</p>
+
+<h1 align="center">elements</h1>
+
+<p align="center">
+  <b>Real screens. Drawn as code. Always current.</b>
+</p>
 
 Elements draws software as code: real terminal screens, the navigation trees they form, and architecture diagrams, each as SVG from files kept in a repository.
 
