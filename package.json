@@ -3,11 +3,17 @@
   "private": true,
   "description": "Draws real terminal screens, navigation trees and architecture diagrams as SVG.",
   "type": "module",
+  "bin": {
+    "elements": "src/app/cli.ts"
+  },
   "engines": {
     "node": ">=26"
   },
   "scripts": {
     "check": "tsc && eslint . && node --test"
+  },
+  "dependencies": {
+    "@xterm/headless": "6.0.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
