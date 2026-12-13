@@ -20,3 +20,14 @@ export function document(drawing: Drawing): string {
 export function escape(text: string): string {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
+
+// Background lays the page of a drawing with its dot grid, one dot every 16 pixels, under an id of the drawing's
+// name so drawings on one page keep their patterns apart.
+export function background(width: number, height: number, name: string, page: string, dot: string): string {
+  const dots = `elements-dots-${name}`;
+  return [
+    `<defs><pattern id="${dots}" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="${dot}"/></pattern></defs>`,
+    `<rect width="${String(width)}" height="${String(height)}" fill="${page}"/>`,
+    `<rect width="${String(width)}" height="${String(height)}" fill="url(#${dots})"/>`,
+  ].join("\n");
+}

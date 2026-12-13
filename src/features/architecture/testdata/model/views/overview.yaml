@@ -1,0 +1,12 @@
+title: overview
+
+place:
+  client: {at: [28, 0], size: [12, 3]}
+  site: {at: [0, 5], size: [40, 17]}
+  unit: {at: [1, 2], size: [24, 14]}
+  gateway: {at: [1, 2], size: [22, 5]}
+  worker: {at: [1, 9], size: [22, 3]}
+  store: {at: [27, 9], size: [12, 3]}
+
+routes:
+  - {from: client, to: gateway, via: [[34, 11]]}

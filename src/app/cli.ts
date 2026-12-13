@@ -2,12 +2,27 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { document } from "../components/drawing/drawing.ts";
+import { document, type Drawing } from "../components/drawing/drawing.ts";
 import { frame } from "../components/terminal/frame.ts";
 import { read } from "../components/terminal/screen.ts";
+import { pictures } from "../features/architecture/draw.ts";
 import { views } from "../features/navigation/draw.ts";
 
-const usage = "usage: elements terminal <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n";
+const usage =
+  "usage: elements terminal <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n";
+
+// Write puts each drawing in a file of its name in a folder and lists the files.
+async function write(drawings: readonly { name: string; drawing: Drawing }[], folder: string): Promise<string> {
+  await mkdir(folder, { recursive: true });
+  const files: string[] = [];
+  // Each drawing goes to a file of its name.
+  for (const { name, drawing } of drawings) {
+    const file = join(folder, `${name}.svg`);
+    await writeFile(file, document(drawing));
+    files.push(`${file}\n`);
+  }
+  return files.join("");
+}
 
 // Main runs one command and returns what it prints, or nothing when the call names none it knows.
 async function main(args: string[]): Promise<string | undefined> {
@@ -19,15 +34,11 @@ async function main(args: string[]): Promise<string | undefined> {
   }
   // The navigation command writes each view of a walk to the out folder and lists the files.
   if (command === "navigation" && first !== undefined && second !== undefined && rest.length === 0) {
-    await mkdir(second, { recursive: true });
-    const files: string[] = [];
-    // Each view goes to a file of its name.
-    for (const view of await views(first)) {
-      const file = join(second, `${view.name}.svg`);
-      await writeFile(file, document(view.drawing));
-      files.push(`${file}\n`);
-    }
-    return files.join("");
+    return write(await views(first), second);
+  }
+  // The architecture command writes each view of a model to the out folder and lists the files.
+  if (command === "architecture" && first !== undefined && second !== undefined && rest.length === 0) {
+    return write(await pictures(first), second);
   }
   return undefined;
 }

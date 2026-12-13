@@ -33,7 +33,7 @@ jobs:
       # pack the package as npm publishes it, which builds it first
       - run: npm pack --pack-destination "${RUNNER_TEMP}"
 
-      # run both commands from the packed package, which npx installs under node_modules as a user's copy, and compare
+      # run every command from the packed package, which npx installs under node_modules as a user's copy, and compare
       # them with the references
       - name: Run the packed commands
         env:
@@ -44,3 +44,5 @@ jobs:
           npx --yes --package "${package}" elements terminal "${TESTDATA}/components/terminal/testdata/styles.ansi" | cmp - "${TESTDATA}/components/terminal/testdata/styles.svg"
           npx --yes --package "${package}" elements navigation "${TESTDATA}/features/navigation/testdata/walk" out
           cmp out/overview.svg "${TESTDATA}/features/navigation/testdata/overview.svg"
+          npx --yes --package "${package}" elements architecture "${TESTDATA}/features/architecture/testdata/model" views
+          cmp views/overview.svg "${TESTDATA}/features/architecture/testdata/overview.svg"

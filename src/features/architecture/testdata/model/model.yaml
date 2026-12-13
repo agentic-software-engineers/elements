@@ -1,0 +1,19 @@
+kinds:
+  site: {name: site, color: deepOcean}
+  unit: {name: unit, color: signalTeal}
+  part: {name: part, color: caption}
+  outside: {name: outside system, color: foam}
+
+elements:
+  site: {kind: site, name: site}
+  unit: {kind: unit, name: unit, in: site}
+  gateway: {kind: part, name: gateway, in: unit, technology: Go, description: takes every request and passes it on}
+  worker: {kind: part, name: worker, in: unit}
+  store: {kind: part, name: store, in: site, technology: SQL}
+  client: {kind: outside, name: client}
+
+relationships:
+  - {from: client, to: gateway, line: traffic}
+  - {from: gateway, to: worker, line: traffic}
+  - {from: store, to: unit, line: control}
+  - {from: worker, to: store, line: traffic}
