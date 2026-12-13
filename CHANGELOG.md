@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 (2026-12-13)
+
+
+### Features
+
+* **navigation:** draw the menu walk as a tree of screens ([#13](https://github.com/agentic-software-engineers/elements/issues/13)) ([efa7c3d](https://github.com/agentic-software-engineers/elements/commit/efa7c3de2f2523e12960cd5e51909e0d6ae1a80b))
+* **terminal:** draw a terminal screen as an SVG frame ([1db1cd2](https://github.com/agentic-software-engineers/elements/commit/1db1cd243cd93df68633a73cc468c89dafbb8ab2))
+* **terminal:** draw a terminal screen as an SVG frame ([ffd8623](https://github.com/agentic-software-engineers/elements/commit/ffd86232e8fd8b43b74526905c40f49ec39a2241)), closes [#7](https://github.com/agentic-software-engineers/elements/issues/7)
