@@ -1,6 +1,6 @@
 {
   "name": "@agentic-software-engineers/elements",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Draws real terminal screens, navigation trees and architecture diagrams as SVG.",
   "license": "MIT",
   "repository": {
