@@ -1,0 +1,56 @@
+name: Publish release
+on:
+  push:
+    tags:
+      # publish each stable release release-please tags
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions: {}
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm trusts this workflow through its OIDC token, so no npm token is stored
+      id-token: write
+    steps:
+      # check out the tagged release
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # provide the Node runtime and point npm at the public registry
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          registry-url: https://registry.npmjs.org
+          # a release builds from the lockfile alone, with nothing restored from a cache
+          package-manager-cache: false
+
+      # install the tools at the versions the lockfile pins
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      # check the release the way every pull request is checked
+      - run: npm run check
+
+      # publish only the version package.json names, which release-please moves with the tag
+      - name: Match the tag to package.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(node --print 'require("./package.json").version')"
+          [ "${TAG}" = "v${version}" ] || { echo "::error::tag ${TAG} names a version other than package.json's ${version}"; exit 1; }
+
+      # leave a version npm already holds, so a rerun of the release stays safe
+      - name: Look for the version on npm
+        id: known
+        run: |
+          spec="$(node --print 'const p = require("./package.json"); `${p.name}@${p.version}`')"
+          if npm view "${spec}" version > /dev/null 2>&1; then
+            echo "published=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      # publish with provenance, which package.json's publishConfig asks for, built by prepack
+      - if: steps.known.outputs.published != 'true'
+        run: npm publish

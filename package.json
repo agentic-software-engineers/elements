@@ -1,16 +1,30 @@
 {
-  "name": "elements",
-  "private": true,
+  "name": "@agentic-software-engineers/elements",
+  "version": "0.0.0",
   "description": "Draws real terminal screens, navigation trees and architecture diagrams as SVG.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agentic-software-engineers/elements.git"
+  },
   "type": "module",
   "bin": {
-    "elements": "src/app/cli.ts"
+    "elements": "dist/app/cli.js"
   },
+  "files": [
+    "dist"
+  ],
   "engines": {
     "node": ">=26"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
-    "check": "tsc && eslint . && node --test"
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc && eslint . && node --test",
+    "prepack": "npm run build"
   },
   "dependencies": {
     "@xterm/headless": "6.0.0",
