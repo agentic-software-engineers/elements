@@ -16,3 +16,6 @@ export const colors = {
 
 // The hull and wave gradient, from its start to its end.
 export const tide = [colors.signalTeal, colors.currentCyan, colors.deepOcean] as const;
+
+// The monospace fonts the website sets text in, the font-mono stack of Tailwind.
+export const font = `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace`;

@@ -24,3 +24,4 @@
 - **Files** sit next to the code they cover, as `<name>.test.ts` for the Node test runner.
 - **Names** state the behavior under test, and a comment above each test repeats it as a sentence.
 - **Bodies** check one behavior each, in setup, action and check set apart by blank lines.
+- **Goldens** are the SVG files in `testdata`, refreshed with `node --test --test-update-snapshots`, and a change reviews them as pictures.
