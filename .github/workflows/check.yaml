@@ -1,6 +1,8 @@
 name: Check
 on:
   pull_request:
+  # check again in the merge queue, which needs every required check
+  merge_group:
   push:
     branches:
       - main
