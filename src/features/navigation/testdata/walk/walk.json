@@ -1,0 +1,32 @@
+{
+  "paths": [
+    {
+      "steps": [
+        { "question": "main", "answer": "alpha", "screen": "0000/00.ansi" },
+        { "question": "alpha", "answer": "one", "screen": "0000/01.ansi" }
+      ],
+      "end": "run one"
+    },
+    {
+      "steps": [
+        { "question": "main", "answer": "alpha", "screen": "0001/00.ansi" },
+        { "question": "alpha", "answer": "two", "screen": "0001/01.ansi" }
+      ],
+      "end": "run two"
+    },
+    {
+      "steps": [
+        { "question": "main", "answer": "beta", "screen": "0002/00.ansi" },
+        { "question": "beta", "answer": "three", "screen": "0002/01.ansi" }
+      ],
+      "end": "back"
+    },
+    {
+      "steps": [
+        { "question": "main", "answer": "gamma", "screen": "0003/00.ansi" },
+        { "question": "gamma", "answer": "four" }
+      ],
+      "end": "run four"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="224" viewBox="0 0 400 224">
+<defs><pattern id="elements-dots-overview" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#292b2b"/></pattern></defs>
+<rect width="400" height="224" fill="#0d0f0f"/>
+<rect width="400" height="224" fill="url(#elements-dots-overview)"/>
+<path d="M128 100 H160 V48 H224" fill="none" stroke="#3b3e3e" stroke-width="2"/>
+<circle cx="224" cy="48" r="3" fill="#3b3e3e"/>
+<path d="M128 100 H160 V112 H224" fill="none" stroke="#3b3e3e" stroke-width="2"/>
+<circle cx="224" cy="112" r="3" fill="#3b3e3e"/>
+<path d="M128 100 H160 V176 H224" fill="none" stroke="#3b3e3e" stroke-width="2"/>
+<circle cx="224" cy="176" r="3" fill="#3b3e3e"/>
+<g transform="translate(32 80) scale(0.5)">
+<g font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33">
+<rect width="192" height="80" rx="8" fill="#0d0f0f"/>
+<text x="16" y="24" textLength="64" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa" font-weight="700">pick one</text>
+<text x="16" y="40" textLength="8" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#27bbe5" font-weight="700">❯</text>
+<text x="32" y="40" textLength="40" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa">alpha</text>
+<text x="32" y="56" textLength="88" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa">beta  gamma</text>
+</g>
+</g>
+<rect x="32" y="80" width="96" height="40" rx="4" fill="none" stroke="#292b2b"/>
+<rect x="224" y="32" width="144" height="32" rx="16" fill="none" stroke="#292b2b" stroke-dasharray="4 4"/>
+<text x="236" y="48" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="40" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa" font-weight="700">alpha</text>
+<text x="292" y="48" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="56" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">2 paths</text>
+<rect x="224" y="96" width="128" height="32" rx="16" fill="none" stroke="#292b2b" stroke-dasharray="4 4"/>
+<text x="236" y="112" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="32" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa" font-weight="700">beta</text>
+<text x="284" y="112" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="48" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">1 path</text>
+<rect x="224" y="160" width="128" height="32" rx="16" fill="none" stroke="#292b2b" stroke-dasharray="4 4"/>
+<text x="236" y="176" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="40" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa" font-weight="700">gamma</text>
+<text x="292" y="176" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="48" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">1 path</text>
+</svg>

@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="80" viewBox="0 0 192 80" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33">
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="80" viewBox="0 0 192 80">
+<g font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33">
 <rect width="192" height="80" rx="8" fill="#0d0f0f"/>
 <rect x="16" y="32" width="40" height="16" fill="#27bbe5"/>
 <rect x="16" y="48" width="56" height="16" fill="#f5fafa"/>
@@ -11,4 +12,5 @@
 <text x="80" y="56" textLength="8" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#cc0000">r</text>
 <text x="88" y="56" textLength="8" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#4e9a06">g</text>
 <text x="96" y="56" textLength="32" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa">w 界</text>
+</g>
 </svg>
