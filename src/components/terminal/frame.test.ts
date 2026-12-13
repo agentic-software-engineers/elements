@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { document } from "../drawing/drawing.ts";
 import { frame } from "./frame.ts";
 import { read } from "./screen.ts";
 
@@ -14,7 +15,7 @@ async function styles(): Promise<string> {
 test("the frame draws every style", async (t) => {
   const screen = await read(await styles());
 
-  const svg = frame(screen);
+  const svg = document(frame(screen));
 
   t.assert.fileSnapshot(svg, fileURLToPath(new URL("testdata/styles.svg", import.meta.url)), {
     serializers: [(value: string) => value],
@@ -25,16 +26,16 @@ test("the frame draws every style", async (t) => {
 test("the frame snaps to the grid", async () => {
   const screen = await read(await styles());
 
-  const svg = frame(screen);
+  const drawing = frame(screen);
 
-  assert.match(svg, /^<svg [^>]*width="192" height="80" viewBox="0 0 192 80"/);
+  assert.deepEqual([drawing.width, drawing.height], [192, 80]);
 });
 
 // Text that reads as markup is escaped.
 test("the frame escapes markup", async () => {
   const screen = await read("<a & b>");
 
-  const svg = frame(screen);
+  const drawing = frame(screen);
 
-  assert.match(svg, />&lt;a &amp; b&gt;</);
+  assert.match(drawing.body, />&lt;a &amp; b&gt;</);
 });

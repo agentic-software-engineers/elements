@@ -6,9 +6,12 @@ Elements draws software as code: real terminal screens, the navigation trees the
 
 ```sh
 elements terminal screen.ansi > screen.svg
+elements navigation walk/ pictures/
 ```
 
 `elements terminal` reads a terminal screen kept as text with ANSI escape codes and draws it as an SVG frame in the ASE colors, on the 16 px grid.
+
+`elements navigation` reads a menu walk, a `walk.json` beside the screens it names, and draws its tree: an overview with every branch of the first question folded, and one picture per branch that unfolds it to every end.
 
 ## Develop
 

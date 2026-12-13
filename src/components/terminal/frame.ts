@@ -1,4 +1,5 @@
 import { colors, font } from "../../theme/tokens.ts";
+import { escape, type Drawing } from "../drawing/drawing.ts";
 import type { Cell, Screen } from "./screen.ts";
 
 // One cell measures half a grid step across and a full step down, and the padding is one step,
@@ -36,11 +37,6 @@ function runs(row: readonly Cell[], key: (cell: Cell) => string): Run[] {
     col += glyph.width;
   }
   return found;
-}
-
-// Escape writes text so markup characters read as text.
-function escape(text: string): string {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
 // Backgrounds draws each stretch of a row that sets its own background.
@@ -86,17 +82,17 @@ function texts(row: readonly Cell[], y: number): string[] {
   });
 }
 
-// Frame draws a screen as an SVG, a dark rounded panel with the screen's cells on the grid.
-export function frame(screen: Screen): string {
+// Frame draws a screen as a dark rounded panel with the screen's cells on the grid.
+export function frame(screen: Screen): Drawing {
   const width = screen.cols * cell.width + 2 * padding;
   const height = screen.rows * cell.height + 2 * padding;
   const rows = screen.cells.map((row, index) => ({ row, y: padding + index * cell.height }));
-  return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}" font-family='${font}' font-size="${String(size)}">`,
+  const body = [
+    `<g font-family='${font}' font-size="${String(size)}">`,
     `<rect width="${String(width)}" height="${String(height)}" rx="8" fill="${colors.harborNight}"/>`,
     ...rows.flatMap(({ row, y }) => backgrounds(row, y)),
     ...rows.flatMap(({ row, y }) => texts(row, y)),
-    `</svg>`,
-    "",
+    `</g>`,
   ].join("\n");
+  return { width, height, body };
 }
