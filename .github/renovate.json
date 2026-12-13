@@ -5,10 +5,10 @@
   ],
   "customManagers": [
     {
-      "description": "Node, pinned in the workflow that checks the code.",
+      "description": "Node, pinned in the workflows that check and publish the code.",
       "customType": "regex",
       "managerFilePatterns": [
-        "/^\\.github/workflows/check\\.yaml$/"
+        "/^\\.github/workflows/(check|publish)\\.yaml$/"
       ],
       "matchStrings": [
         "node-version: (?<currentValue>\\S+)"

@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import js from "@eslint/js";
 import type { Linter } from "eslint";
-import { defineConfig } from "eslint/config";
+import { defineConfig, globalIgnores } from "eslint/config";
 import importX from "eslint-plugin-import-x";
 import tseslint from "typescript-eslint";
 
@@ -47,6 +47,8 @@ export function boundaries(root: string): Linter.Config {
 }
 
 export default defineConfig(
+  // The build writes dist from the sources, which the lint already reads.
+  globalIgnores(["dist/"]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,

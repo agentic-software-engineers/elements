@@ -29,3 +29,18 @@ jobs:
 
       # check the types, lint on them, and run the tests
       - run: npm run check
+
+      # pack the package as npm publishes it, which builds it first
+      - run: npm pack --pack-destination "${RUNNER_TEMP}"
+
+      # run both commands from the packed package, which npx installs under node_modules as a user's copy, and compare
+      # them with the references
+      - name: Run the packed commands
+        env:
+          TESTDATA: ${{ github.workspace }}/src
+        working-directory: ${{ runner.temp }}
+        run: |
+          package="$(ls "${RUNNER_TEMP}"/agentic-software-engineers-elements-*.tgz)"
+          npx --yes --package "${package}" elements terminal "${TESTDATA}/components/terminal/testdata/styles.ansi" | cmp - "${TESTDATA}/components/terminal/testdata/styles.svg"
+          npx --yes --package "${package}" elements navigation "${TESTDATA}/features/navigation/testdata/walk" out
+          cmp out/overview.svg "${TESTDATA}/features/navigation/testdata/overview.svg"

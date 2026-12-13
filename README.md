@@ -5,8 +5,8 @@ Elements draws software as code: real terminal screens, the navigation trees the
 ## Use
 
 ```sh
-elements terminal screen.ansi > screen.svg
-elements navigation walk/ pictures/
+npx @agentic-software-engineers/elements terminal screen.ansi > screen.svg
+npx @agentic-software-engineers/elements navigation walk/ pictures/
 ```
 
 `elements terminal` reads a terminal screen kept as text with ANSI escape codes and draws it as an SVG frame in the ASE colors, on the 16 px grid.
@@ -15,7 +15,7 @@ elements navigation walk/ pictures/
 
 ## Develop
 
-Elements runs on Node, which executes the TypeScript directly.
+Elements runs on Node, which executes the TypeScript directly. The package on npm carries the JavaScript `npm run build` writes to `dist`.
 
 ```sh
 npm ci
