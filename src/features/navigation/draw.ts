@@ -1,11 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { elbow } from "../../components/connector/elbow.ts";
-import { escape, place, type Drawing } from "../../components/drawing/drawing.ts";
+import { background, place, type Drawing } from "../../components/drawing/drawing.ts";
 import { frame } from "../../components/terminal/frame.ts";
 import { read } from "../../components/terminal/screen.ts";
+import { fit, text } from "../../components/text/text.ts";
 import { neutral } from "../../theme/neutral.ts";
-import { colors, font } from "../../theme/tokens.ts";
+import { colors } from "../../theme/tokens.ts";
 import { layout, type Box, type Placed } from "./layout.ts";
 import { fold, type Question } from "./tree.ts";
 import { load } from "./walk.ts";
@@ -26,15 +27,8 @@ interface Shape extends Box {
 const scale = 0.5;
 const caption = 32;
 const glyph = 8;
-const size = 13.33;
 // The size of a screen where a walk kept none to measure.
 const screen = { width: 672, height: 416 } as const;
-
-// Text writes one line in the monospace font, held to its cells so it measures the same in any font.
-function text(x: number, y: number, words: string, fill: string, bold = false): string {
-  const weight = bold ? ` font-weight="700"` : "";
-  return `<text x="${String(x)}" y="${String(y)}" font-family='${font}' font-size="${String(size)}" textLength="${String(words.length * glyph)}" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="${fill}"${weight}>${escape(words)}</text>`;
-}
 
 // Label is a one-line box of two parts: a name in Foam and a detail after it.
 function label(name: string, detail: string, detailFill: string, dashed: boolean): Shape {
@@ -49,15 +43,9 @@ function label(name: string, detail: string, detailFill: string, dashed: boolean
       const outline = dashed
         ? `<rect x="${String(x)}" y="${String(y)}" width="${String(width)}" height="${String(height)}" rx="16" fill="none" stroke="${neutral.border}" stroke-dasharray="4 4"/>`
         : `<rect x="${String(x)}" y="${String(y)}" width="${String(width)}" height="${String(height)}" rx="6" fill="${neutral.panel}" stroke="${neutral.border}"/>`;
-      return [outline, text(x + 12, y + height / 2, name, colors.foam, true), text(x + 12 + (name.length + 2) * glyph, y + height / 2, detail, detailFill)].join("\n");
+      return [outline, text(x + 12, y + height / 2, name, colors.foam, { bold: true }), text(x + 12 + (name.length + 2) * glyph, y + height / 2, detail, detailFill)].join("\n");
     },
   };
-}
-
-// Fit shortens a line to the cells of a width, an ellipsis closing a line it cuts.
-function fit(words: string, width: number): string {
-  const cells = Math.floor(width / glyph);
-  return words.length <= cells ? words : `${words.slice(0, cells - 1)}…`;
 }
 
 // Panel is a screen at half size under the answer that leads to it, or its outline where no screen was kept.
@@ -120,11 +108,8 @@ function draw(root: Shape, name: string): Drawing {
       ),
     ),
   );
-  const dots = `elements-dots-${name}`;
   const body = [
-    `<defs><pattern id="${dots}" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="${neutral.border}"/></pattern></defs>`,
-    `<rect width="${String(width)}" height="${String(height)}" fill="${neutral.page}"/>`,
-    `<rect width="${String(width)}" height="${String(height)}" fill="url(#${dots})"/>`,
+    background(width, height, name, neutral.page, neutral.border),
     ...connectors,
     ...all(placed).map((at) => at.box.draw(at.x, at.y)),
   ].join("\n");

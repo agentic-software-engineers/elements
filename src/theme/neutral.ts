@@ -7,12 +7,17 @@ function channels(hex: string): readonly [number, number, number] {
   return [(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff];
 }
 
+// Blend moves one color toward another by a share from 0 to 1.
+export function blend(from: string, to: string, share: number): string {
+  const [r0, g0, b0] = channels(from);
+  const [r1, g1, b1] = channels(to);
+  const step = (start: number, end: number): number => Math.round(start + (end - start) * share);
+  return rgb((step(r0, r1) << 16) | (step(g0, g1) << 8) | step(b0, b1));
+}
+
 // Mix blends Harbor Night toward Foam by a share from 0 to 1, so every gray comes from the brand.
 export function mix(share: number): string {
-  const [r0, g0, b0] = channels(colors.harborNight);
-  const [r1, g1, b1] = channels(colors.foam);
-  const blend = (from: number, to: number): number => Math.round(from + (to - from) * share);
-  return rgb((blend(r0, r1) << 16) | (blend(g0, g1) << 8) | blend(b0, b1));
+  return blend(colors.harborNight, colors.foam, share);
 }
 
 // The grays the drawings build on, each a share of the way from Harbor Night to Foam.
@@ -27,4 +32,6 @@ export const neutral = {
   line: mix(0.2),
   // A caption under a panel.
   caption: mix(0.55),
+  // Running text inside a box, a step under Foam.
+  text: mix(0.8),
 } as const;
