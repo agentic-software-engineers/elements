@@ -12,7 +12,7 @@
 <h1 align="center">elements</h1>
 
 <p align="center">
-  <b>Real screens. Drawn as code. Always current.</b>
+  <b>Write the source. Push the code. Get the SVG.</b>
 </p>
 
 Elements draws software as code: real terminal screens, the navigation trees they form, and architecture diagrams, each as SVG from files kept in a repository.
