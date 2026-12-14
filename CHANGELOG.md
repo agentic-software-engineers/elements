@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/agentic-software-engineers/elements/compare/v0.1.0...v0.1.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **repo:** stage releases on npm for approval ([#23](https://github.com/agentic-software-engineers/elements/issues/23)) ([ce6a648](https://github.com/agentic-software-engineers/elements/commit/ce6a6483e567b042e31ebb4b458084b8dbbd13f9))
+
 ## 0.1.0 (2026-12-13)
 
 
