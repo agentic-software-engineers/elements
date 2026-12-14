@@ -51,6 +51,7 @@ jobs:
             echo "published=true" >> "${GITHUB_OUTPUT}"
           fi
 
-      # publish with provenance, which package.json's publishConfig asks for, built by prepack
+      # stage the release with provenance, which package.json's publishConfig asks for, built by prepack, so it goes live
+      # once a maintainer approves it with two-factor authentication
       - if: steps.known.outputs.published != 'true'
-        run: npm publish
+        run: npm stage publish

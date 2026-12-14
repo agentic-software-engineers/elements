@@ -17,7 +17,7 @@
 ## Releases
 
 - **Versions** are left to the release-please bot, whose pull request raises the first number for breaking changes, the second for new features, and the third for fixes.
-- **Releases** go out when that pull request merges, and its tag publishes the package to npm with provenance, trusted through the publish workflow alone.
+- **Releases** go out when that pull request merges. Its tag stages the package on npm with provenance, trusted through the publish workflow alone, and it goes live once a maintainer approves it under Staged Packages on npmjs.com with two-factor authentication.
 
 ## Tests
 
