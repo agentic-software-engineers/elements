@@ -2,7 +2,7 @@ name: Publish release
 on:
   push:
     tags:
-      # publish each stable release release-please tags
+      # publish each stable release tag
       - 'v[0-9]+.[0-9]+.[0-9]+'
 
 permissions: {}
@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # npm trusts this workflow through its OIDC token, so no npm token is stored
+      # the registry trusts this workflow by its own identity
       id-token: write
     steps:
       # check out the tagged release
@@ -20,21 +20,21 @@ jobs:
         with:
           persist-credentials: false
 
-      # provide the Node runtime and point npm at the public registry
+      # provide the runtime and point it at the public registry
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.15.0
           registry-url: https://registry.npmjs.org
-          # a release builds from the lockfile alone, with nothing restored from a cache
+          # a release builds from its pinned versions alone
           package-manager-cache: false
 
-      # install the tools at the versions the lockfile pins
+      # install the tools at their pinned versions
       - run: npm ci --ignore-scripts --no-audit --no-fund
 
       # check the release the way every pull request is checked
       - run: npm run check
 
-      # publish only the version package.json names, which release-please moves with the tag
+      # release only the version the tag names
       - name: Match the tag to package.json
         env:
           TAG: ${{ github.ref_name }}
@@ -42,7 +42,7 @@ jobs:
           version="$(node --print 'require("./package.json").version')"
           [ "${TAG}" = "v${version}" ] || { echo "::error::tag ${TAG} names a version other than package.json's ${version}"; exit 1; }
 
-      # leave a version npm already holds, so a rerun of the release stays safe
+      # leave a version the registry holds already, so a rerun stays safe
       - name: Look for the version on npm
         id: known
         run: |
@@ -51,7 +51,6 @@ jobs:
             echo "published=true" >> "${GITHUB_OUTPUT}"
           fi
 
-      # stage the release with provenance, which package.json's publishConfig asks for, built by prepack, so it goes live
-      # once a maintainer approves it with two-factor authentication
+      # stage the release, which goes live once a maintainer approves it
       - if: steps.known.outputs.published != 'true'
         run: npm stage publish
