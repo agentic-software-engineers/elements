@@ -15,6 +15,10 @@
   <b>Write the source. Push the code. Get the SVG.</b>
 </p>
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/@agentic-software-engineers/elements"><img src="https://img.shields.io/npm/v/@agentic-software-engineers/elements" alt="npm version"></a>
+</p>
+
 Elements draws software as code: real terminal screens, the navigation trees they form, and architecture diagrams, each as SVG from files kept in a repository.
 
 ## Use
