@@ -19,22 +19,21 @@ jobs:
         with:
           persist-credentials: false
 
-      # provide the Node runtime that runs the TypeScript directly
+      # provide the runtime that runs the sources directly
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.15.0
 
-      # install the tools at the versions the lockfile pins
+      # install the tools at their pinned versions
       - run: npm ci --ignore-scripts --no-audit --no-fund
 
       # check the types, lint on them, and run the tests
       - run: npm run check
 
-      # pack the package as npm publishes it, which builds it first
+      # pack the package as it ships
       - run: npm pack --pack-destination "${RUNNER_TEMP}"
 
-      # run every command from the packed package, which npx installs under node_modules as a user's copy, and compare
-      # them with the references
+      # run every command from the packed package as a user does, and compare each with its reference
       - name: Run the packed commands
         env:
           TESTDATA: ${{ github.workspace }}/src
