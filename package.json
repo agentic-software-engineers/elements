@@ -40,7 +40,7 @@
     "build": "tsc -p tsconfig.build.json",
     "check": "tsc && eslint . && node --test && npm run check:package",
     "prepack": "npm run build",
-    "check:package": "publint --strict && attw --pack --profile esm-only --exclude-entrypoints themes themes/tailwind"
+    "check:package": "npm run build && publint --strict && attw --pack --profile esm-only --exclude-entrypoints themes themes/tailwind"
   },
   "dependencies": {
     "@xterm/headless": "6.0.0",
