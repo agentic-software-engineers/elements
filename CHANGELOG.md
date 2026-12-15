@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/agentic-software-engineers/elements/compare/v0.4.0...v0.4.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **architecture:** show every label and card in full ([#40](https://github.com/agentic-software-engineers/elements/issues/40)) ([9677c43](https://github.com/agentic-software-engineers/elements/commit/9677c430d48fb277997af545fbb07be8b9e77186))
+
 ## [0.4.0](https://github.com/agentic-software-engineers/elements/compare/v0.3.0...v0.4.0) (2026-12-15)
 
 
