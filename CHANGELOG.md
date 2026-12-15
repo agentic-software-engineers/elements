@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/agentic-software-engineers/elements/compare/v0.2.0...v0.3.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **architecture:** name each element's runtime kind ([#33](https://github.com/agentic-software-engineers/elements/issues/33))
+
+### Features
+
+* **architecture:** name each element's runtime kind ([#33](https://github.com/agentic-software-engineers/elements/issues/33)) ([9aeb3e0](https://github.com/agentic-software-engineers/elements/commit/9aeb3e0281a1dc9097340f0b915c6a8e77701ae9))
+
 ## [0.2.0](https://github.com/agentic-software-engineers/elements/compare/v0.1.1...v0.2.0) (2026-12-15)
 
 
