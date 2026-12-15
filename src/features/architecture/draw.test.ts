@@ -12,7 +12,7 @@ test("a folder draws each of its views", async (t) => {
 
   assert.deepEqual(
     found.map((each) => each.name),
-    ["container", "deployment"],
+    ["container.light", "container.dark", "deployment.light", "deployment.dark"],
   );
   // Each picture matches the reference of its name.
   for (const each of found) {

@@ -51,12 +51,12 @@ test("the navigation command writes every view", async (t) => {
 test("the architecture command writes every view", async (t) => {
   const out = await mkdtemp(join(tmpdir(), "architecture-"));
   t.after(() => rm(out, { recursive: true, force: true }));
-  const want = await readFile(new URL("container.svg", architecture), "utf8");
+  const want = await readFile(new URL("container.dark.svg", architecture), "utf8");
 
   const { stdout } = await run(process.execPath, [cli, "architecture", fileURLToPath(new URL("model/", architecture)), out]);
 
   assert.deepEqual(
-    [stdout, await readFile(join(out, "container.svg"), "utf8")],
-    [["container", "deployment"].map((name) => `${join(out, `${name}.svg`)}\n`).join(""), want],
+    [stdout, await readFile(join(out, "container.dark.svg"), "utf8")],
+    [["container.light", "container.dark", "deployment.light", "deployment.dark"].map((name) => `${join(out, `${name}.svg`)}\n`).join(""), want],
   );
 });

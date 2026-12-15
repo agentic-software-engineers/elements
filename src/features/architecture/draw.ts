@@ -2,14 +2,15 @@ import { readdir, readFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { label } from "../../components/connector/label.ts";
 import { route, type Stroke } from "../../components/connector/route.ts";
-import { background, place, type Drawing } from "../../components/drawing/drawing.ts";
+import { place, type Drawing } from "../../components/drawing/drawing.ts";
 import { box } from "../../components/node/box.ts";
-import { panel, tag, type Bounds } from "../../components/node/panel.ts";
+import { glyph } from "../../components/node/icon.ts";
+import { shape, tag, type Bounds } from "../../components/node/panel.ts";
 import { caption, measure, text, title } from "../../components/text/text.ts";
-import { blend, neutral } from "../../theme/neutral.ts";
-import { colors } from "../../theme/tokens.ts";
+import { blend } from "../../theme/neutral.ts";
+import { kinds, measures, modes, palette, type Mode, type Palette } from "../../theme/style.ts";
 import { parse as model, type Element, type Tag } from "./model.ts";
-import { cell, parse as view, type View } from "./view.ts";
+import { cell, parse as view, type Placed, type View } from "./view.ts";
 
 // A picture is one view drawn, named for the file it goes to.
 export interface Picture {
@@ -17,80 +18,75 @@ export interface Picture {
   readonly drawing: Drawing;
 }
 
-// A look is how one type of element draws: the name C4 gives the type and its color of the theme.
-interface Look {
-  readonly name: string;
-  readonly color: string;
-}
-
-// Every type of element has one look, in this order in the legend.
-const looks = {
-  person: { name: "Person", color: colors.signalTeal },
-  system: { name: "Software System", color: colors.deepOcean },
-  external: { name: "External Software System", color: neutral.caption },
-  container: { name: "Container", color: colors.oceanBlue },
-  component: { name: "Component", color: colors.currentCyan },
-  node: { name: "Deployment Node", color: neutral.text },
-  infrastructure: { name: "Infrastructure Node", color: colors.foam },
-} as const satisfies Record<string, Look>;
-
-// LookOf finds the look of an element, an external system apart from the system it serves.
-function lookOf(element: Element): Look {
-  return element.type === "system" && element.external === true ? looks.external : looks[element.type];
-}
+// The name C4 gives each type of element, an external system apart from the systems it serves.
+const types = {
+  person: "Person",
+  system: "Software System",
+  external: "External Software System",
+  container: "Container",
+  component: "Component",
+  node: "Deployment Node",
+  infrastructure: "Infrastructure Node",
+} as const;
 
 // Detail writes the type of an element as C4 does, with its technology where it names one.
 function detail(element: Element): string {
-  const { name } = lookOf(element);
-  return element.technology === undefined ? `[${name}]` : `[${name}: ${element.technology}]`;
+  const type = element.type === "system" && element.external === true ? types.external : types[element.type];
+  return element.technology === undefined ? `[${type}]` : `[${type}: ${element.technology}]`;
 }
 
-// A view keeps two cells of margin, its title and legend above what it places.
+// Picture finds the icon of an element's kind.
+function picture(element: Element): string {
+  return kinds.get(element.kind)?.icon ?? element.kind;
+}
+
+// A view keeps two cells of margin, its title and legend above what it places, the legend's rows two cells apart.
 const margin = 2 * cell;
 const titleY = margin + cell / 2;
 const legendY = titleY + 3 * cell;
-const top = legendY + 2 * cell;
+const row = 2 * cell;
 
-// The share each panel moves its parent's fill toward its own color.
-const wash = 0.05;
+// A line is how a relationship draws by its tags: traffic in the accent at full width, control dashed, and every
+// other relationship as a plain hairline, each with its label saying what it does.
+type Line = "plain" | "traffic" | "control";
+const names: Record<Line, string> = { plain: "Relationship", traffic: "Traffic", control: "Control" };
 
-// A kind of line is how a relationship draws by its tags: traffic in the accent, control dashed, and every other
-// relationship as a plain arrow, each with its label saying what it does.
-interface Kind {
+// LineOf picks the line a relationship draws as, with traffic first where a line carries both.
+function lineOf(tags: readonly Tag[]): Line {
+  return tags.includes("traffic") ? "traffic" : tags.includes("control") ? "control" : "plain";
+}
+
+// StrokeOf gives the stroke of a line in a palette.
+function strokeOf(line: Line, colors: Palette): Stroke {
+  const leg = measures.leg;
+  return line === "traffic"
+    ? { color: colors.accentStroke, width: measures.stroke, dash: [], leg }
+    : { color: colors.muted, width: measures.hairline, dash: line === "control" ? [4, 4] : [], leg };
+}
+
+// An entry of the legend draws its key in a 24 pixel spot and names it.
+interface Entry {
+  readonly key: (x: number, y: number) => string;
   readonly name: string;
-  readonly stroke: Stroke;
 }
 
-const kinds = {
-  plain: { name: "Relationship", stroke: { color: neutral.caption, dashed: false, arrow: true } },
-  traffic: { name: "Traffic", stroke: { color: colors.currentCyan, dashed: false, arrow: true } },
-  control: { name: "Control", stroke: { color: neutral.caption, dashed: true, arrow: true } },
-} as const satisfies Record<string, Kind>;
-
-// KindOf picks the kind a line draws as, with traffic first where a line carries both.
-function kindOf(tags: readonly Tag[]): Kind {
-  return tags.includes("traffic") ? kinds.traffic : tags.includes("control") ? kinds.control : kinds.plain;
-}
-
-// Legend lays out a key for every look and every kind of line the view shows, side by side, and returns it with its
-// width.
-function legend(shown: readonly Look[], lines: readonly Kind[]): { body: string; width: number } {
+// Legend lays out its entries in rows that fit a width, and returns them with the height they take.
+function legend(entries: readonly Entry[], width: number, colors: Palette): { body: string; height: number } {
   const parts: string[] = [];
   let x = margin;
-  // Each look shows its outline and its name.
-  for (const each of shown) {
-    parts.push(
-      `<rect x="${String(x)}" y="${String(legendY - cell / 2)}" width="24" height="16" rx="4" fill="${blend(neutral.page, each.color, wash)}" stroke="${each.color}" stroke-width="1.5"/>`,
-      text(x + 32, legendY, each.name, neutral.caption, caption),
-    );
-    x += 32 + Math.ceil(measure(each.name, caption)) + 24;
+  let y = legendY;
+  // Each entry follows the one before, on the next row where the row is full.
+  for (const { key, name } of entries) {
+    const room = 32 + Math.ceil(measure(name, caption));
+    // A full row hands the entry to the next.
+    if (x > margin && x + room > margin + width) {
+      x = margin;
+      y += row;
+    }
+    parts.push(key(x, y), text(x + 32, y, name, colors.muted, caption));
+    x += room + 24;
   }
-  // Each kind of line shows its arrow and what it stands for.
-  for (const { name, stroke } of lines) {
-    parts.push(route([{ x, y: legendY }, { x: x + 24, y: legendY }], stroke), text(x + 32, legendY, name, neutral.caption, caption));
-    x += 32 + Math.ceil(measure(name, caption)) + 24;
-  }
-  return { body: parts.join("\n"), width: x - 24 };
+  return { body: parts.join("\n"), height: y - legendY + row };
 }
 
 // Inside tells whether a point lies within bounds.
@@ -98,40 +94,98 @@ function inside(bounds: Bounds, x: number, y: number): boolean {
   return x >= bounds.x && x <= bounds.x + bounds.width && y >= bounds.y && y <= bounds.y + bounds.height;
 }
 
-// Draw turns a view into a drawing: panels from the outside in, the lines and their labels over them, the panels'
-// names over the lines, and the boxes on top.
-export function draw(shown: View, name: string): Drawing {
-  const used = Object.values(looks).filter((each) => shown.placed.some((placed) => lookOf(placed.element) === each));
-  const lines = Object.values(kinds).filter((each) => shown.routes.some((route) => kindOf(route.tags) === each));
-  const key = legend(used, lines);
-  const width = Math.max(margin + shown.width + margin, key.width + margin);
-  const height = top + shown.height + margin;
+// Draw turns a view into a drawing in a mode: panels from the outside in, each a shade deeper as it nests and the
+// view's scope in the accent, the lines and their labels over them, the panels' chips over the lines, and the boxes
+// on top.
+export function draw(shown: View, mode: Mode): Drawing {
+  const colors = palette(mode);
   const panels = shown.placed.filter((each) => each.holds);
+  const leaves = shown.placed.filter((each) => !each.holds);
+  const scoped = (placed: Placed): boolean =>
+    placed.element.id === shown.scope || (placed.holds && placed.element.type === "system" && placed.element.external !== true);
   const fills = new Map<string, string>();
-  // Each panel takes its parent's fill a shade toward its own color, parents first as the view orders them.
+  // Each panel lays its shade over its parent's fill, parents first as the view orders them.
   for (const each of panels) {
-    fills.set(each.element.id, blend(fills.get(each.parent ?? "") ?? neutral.page, lookOf(each.element).color, wash));
+    const under = fills.get(each.parent ?? "") ?? colors.canvas;
+    const share = measures.depth.base + measures.depth.step * each.depth;
+    fills.set(each.element.id, scoped(each) ? blend(under, colors.accentFill, colors.accentOpacity) : each.depth === 0 ? under : blend(under, colors.muted, share));
   }
-  const fill = (id: string): string => fills.get(id) ?? neutral.page;
-  // Beneath finds the fill under a point: the innermost panel holding it, or the page.
+  // Beneath finds the fill under a point: the innermost panel holding it, or the canvas.
   const beneath = (x: number, y: number): string => {
     const holding = panels.filter((each) => inside(each, x, y)).at(-1);
-    return holding === undefined ? neutral.page : fill(holding.element.id);
+    return holding === undefined ? colors.canvas : (fills.get(holding.element.id) ?? colors.canvas);
   };
+  // Within tells whether an element stands inside the scope, where its icon takes the accent.
+  const within = (placed: Placed): boolean => {
+    let found: Placed | undefined = placed;
+    // Each step goes one placed parent out.
+    while (found !== undefined) {
+      // The scope or a system in view holds it.
+      if (scoped(found)) {
+        return true;
+      }
+      const parent: string | undefined = found.parent;
+      found = shown.placed.find((each) => each.element.id === parent);
+    }
+    return false;
+  };
+  const hair = { width: measures.hairline, dash: [], radius: measures.radius };
+  const lines = (["plain", "traffic", "control"] as const).filter((line) => shown.routes.some((each) => lineOf(each.tags) === line));
+  const used = [...new Set(shown.placed.map((each) => each.element.kind))].sort();
+  const nests = panels.some((each) => !scoped(each) && each.depth > 0);
+  const scope = panels.find(scoped);
+  const outside = leaves.some((each) => each.element.external === true);
+  const swatch = (fill: string, stroke: string, dash: readonly number[], width = measures.hairline) => (x: number, y: number) =>
+    shape({ x, y: y - 7, width: 24, height: 14 }, { fill, stroke, width, dash, radius: measures.chip });
+  const entries: Entry[] = [
+    ...(nests ? [{ key: swatch(blend(colors.canvas, colors.muted, measures.depth.base + measures.depth.step), colors.line, []), name: "Boundary, deeper as it nests" }] : []),
+    ...(scope === undefined ? [] : [{ key: swatch(blend(colors.canvas, colors.accentFill, colors.accentOpacity), colors.accentStroke, [], measures.stroke), name: scope.element.name }]),
+    ...(outside ? [{ key: swatch(colors.surface, colors.muted, [4, 4]), name: types.external }] : []),
+    ...used.map((kind) => ({ key: (x: number, y: number) => glyph(kinds.get(kind)?.icon ?? kind, x + 4, y - 8, 16, colors.muted), name: kind })),
+    ...lines.map((line) => ({ key: (x: number, y: number) => route([{ x, y }, { x: x + 24, y }], strokeOf(line, colors)), name: names[line] })),
+  ];
+  const key = legend(entries, Math.max(shown.width, 640), colors);
+  const top = legendY + key.height;
+  const width = margin + Math.max(shown.width, 640) + margin;
+  const height = top + shown.height + margin;
+  const ink = (placed: Placed) => ({ ink: colors.ink, muted: colors.muted, accent: within(placed) ? colors.accentStroke : colors.muted });
   const content = [
-    ...panels.map((each) => panel(each, lookOf(each.element).color, fill(each.element.id))),
-    ...shown.routes.map((each) => route(each.points, kindOf(each.tags).stroke)),
-    ...shown.routes.map((each) =>
-      label(each.label, each.label.lines, each.label.technology, beneath(each.label.x + each.label.width / 2, each.label.y + each.label.height / 2)),
+    ...panels.map((each) =>
+      shape(each, {
+        fill: fills.get(each.element.id) ?? colors.canvas,
+        stroke: scoped(each) ? colors.accentStroke : colors.line,
+        width: scoped(each) ? measures.stroke : measures.hairline,
+        dash: [],
+        radius: measures.radius,
+      }),
     ),
-    ...panels.map((each) => tag(each, each.element.name, detail(each.element), lookOf(each.element).color, fill(each.element.id))),
-    ...shown.placed
-      .filter((each) => !each.holds)
-      .map((each) => box(each, { name: each.element.name, detail: detail(each.element), description: each.element.description }, lookOf(each.element).color)),
+    ...shown.routes.map((each) => route(each.points, strokeOf(lineOf(each.tags), colors))),
+    ...shown.routes.map((each) =>
+      label(
+        each.label,
+        each.label.lines,
+        each.label.technology,
+        beneath(each.label.x + each.label.width / 2, each.label.y + each.label.height / 2),
+        colors.ink,
+        colors.muted,
+      ),
+    ),
+    ...panels.map((each) =>
+      tag(each, { icon: picture(each.element), name: each.element.name, detail: detail(each.element), fill: colors.canvas, radius: measures.chip, ...ink(each) }),
+    ),
+    ...leaves.map((each) =>
+      box(
+        each,
+        { icon: picture(each.element), name: each.element.name, detail: detail(each.element), description: each.element.description },
+        { fill: colors.surface, stroke: each.element.external === true ? colors.muted : colors.line, ...hair, dash: each.element.external === true ? [4, 4] : [] },
+        ink(each),
+        measures.icon,
+      ),
+    ),
   ].join("\n");
   const body = [
-    background(width, height, name, neutral.page, neutral.border),
-    text(margin, titleY, shown.title, colors.foam, title),
+    `<rect width="${String(width)}" height="${String(height)}" fill="${colors.canvas}"/>`,
+    text(margin, titleY, shown.title, colors.ink, title),
     key.body,
     place({ width: shown.width, height: shown.height, body: content }, margin, top),
   ].join("\n");
@@ -147,7 +201,7 @@ export async function pictures(folder: string): Promise<Picture[]> {
     files.map(async (file) => {
       const name = basename(file, extname(file));
       const shown = view(await readFile(join(folder, "views", file), "utf8"), read, `views/${file}`);
-      return { name, drawing: draw(shown, name) };
+      return modes.map((mode) => ({ name: `${name}.${mode}`, drawing: draw(shown, mode) }));
     }),
-  );
+  ).then((each) => each.flat());
 }

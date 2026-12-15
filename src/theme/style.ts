@@ -32,3 +32,77 @@ function read(): ReadonlyMap<string, Kind> {
 // The kinds an element may name, in the order the style lists them.
 export const kinds = read();
 
+
+// The two modes a drawing comes in, for a light page and a dark one.
+export type Mode = "light" | "dark";
+export const modes: readonly Mode[] = ["light", "dark"];
+
+// A palette is the colors of the roles of one mode.
+export interface Palette {
+  readonly canvas: string;
+  readonly surface: string;
+  readonly ink: string;
+  readonly muted: string;
+  readonly line: string;
+  readonly accentStroke: string;
+  readonly accentText: string;
+  readonly accentFill: string;
+  readonly accentOpacity: number;
+}
+
+// The parts of the style the drawings read, as artwork writes them.
+interface Tokens {
+  readonly modes: Record<Mode, Record<string, { readonly value: string; readonly opacity?: number }>>;
+  readonly stroke: { readonly width: number; readonly hairline: number };
+  readonly radius: { readonly element: number; readonly chip: number };
+  readonly icon: { readonly size: number; readonly set: string };
+  readonly depth: { readonly base: number; readonly step: number };
+  readonly lines: { readonly arrow: { readonly leg: number } };
+}
+
+const tokens = JSON.parse(readFileSync(new URL("style/tokens.json", artwork), "utf8")) as Tokens;
+
+// Palette reads the colors of a mode.
+export function palette(mode: Mode): Palette {
+  const roles = tokens.modes[mode];
+  // Value reads the color of a role the style names.
+  const value = (role: string): string => {
+    const found = roles[role];
+    // Every role the drawings use stands in the style.
+    if (found === undefined) {
+      throw new Error(`artwork/style/tokens.json: modes.${mode}.${role} is missing`);
+    }
+    return found.value;
+  };
+  return {
+    canvas: value("canvas"),
+    surface: value("surface"),
+    ink: value("ink"),
+    muted: value("muted"),
+    line: value("line"),
+    accentStroke: value("accentStroke"),
+    accentText: value("accentText"),
+    accentFill: value("accentFill"),
+    accentOpacity: roles["accentFill"]?.opacity ?? 1,
+  };
+}
+
+// The measures of the style: stroke widths, corner radii, the icon size, the depth shading and the arrow's legs.
+export const measures = {
+  stroke: tokens.stroke.width,
+  hairline: tokens.stroke.hairline,
+  radius: tokens.radius.element,
+  chip: tokens.radius.chip,
+  icon: tokens.icon.size,
+  depth: tokens.depth,
+  leg: tokens.lines.arrow.leg,
+} as const;
+
+// Icon reads the shapes of an icon of the set, drawn on a 16 pixel grid in the current color.
+export function icon(name: string): string {
+  const svg = readFileSync(new URL(`${tokens.icon.set}/${name}.svg`, artwork), "utf8");
+  return svg
+    .replace(/^<svg[^>]*>\s*/, "")
+    .replace(/\s*<\/svg>\s*$/, "")
+    .replaceAll(/\n\s*/g, "");
+}
