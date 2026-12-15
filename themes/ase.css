@@ -1,0 +1,40 @@
+/* The ASE theme, written from the artwork copy by src/features/kit/themes.ts. */
+:root {
+  --ase-harbor-night: #0d0f0f;
+  --ase-signal-teal: #4bdfcb;
+  --ase-current-cyan: #27bbe5;
+  --ase-ocean-blue: #3798dc;
+  --ase-deep-ocean: #3b6fe0;
+  --ase-foam: #f5fafa;
+  --ase-font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --ase-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ase-radius-element: 6px;
+  --ase-radius-chip: 3px;
+  --ase-stroke: 1.5px;
+  --ase-hairline: 1px;
+  color-scheme: light;
+  --ase-canvas: #f5fafa;
+  --ase-surface: #ffffff;
+  --ase-ink: #0d0f0f;
+  --ase-muted: #4a5262;
+  --ase-line: #c9d1da;
+  --ase-accent-stroke: #3b6fe0;
+  --ase-accent-text: #3b6fe0;
+  --ase-accent-fill: color-mix(in srgb, #27bbe5 12%, transparent);
+  --ase-alert: #ce3f3e;
+  --ase-caution: #a16500;
+}
+
+.dark {
+  color-scheme: dark;
+  --ase-canvas: #0d0f0f;
+  --ase-surface: #161c22;
+  --ase-ink: #f5fafa;
+  --ase-muted: #b4bec9;
+  --ase-line: #3a4450;
+  --ase-accent-stroke: #27bbe5;
+  --ase-accent-text: #27bbe5;
+  --ase-accent-fill: color-mix(in srgb, #27bbe5 12%, transparent);
+  --ase-alert: #ff7e77;
+  --ase-caution: #e29936;
+}

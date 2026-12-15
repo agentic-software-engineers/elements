@@ -88,6 +88,18 @@ export function palette(mode: Mode): Palette {
   };
 }
 
+// A role is one named color of a mode, with the share of it a fill shows.
+export interface Role {
+  readonly name: string;
+  readonly value: string;
+  readonly opacity: number;
+}
+
+// Roles reads every color of a mode in the order the style lists them.
+export function roles(mode: Mode): readonly Role[] {
+  return Object.entries(tokens.modes[mode]).map(([name, { value, opacity }]) => ({ name, value, opacity: opacity ?? 1 }));
+}
+
 // A terminal is the colors a screen draws in for a mode: its default text, its page, and the 16 named colors.
 export interface Terminal {
   readonly foreground: string;

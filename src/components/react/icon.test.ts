@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { icon, pascal } from "./icon.ts";
+
+const Dot = icon("dot-ring", [["circle", { cx: "8", cy: "8", r: "3" }]]);
+
+// An icon draws at the grid's size in the current color, hidden from assistive technology.
+test("an icon draws at its native size", () => {
+  const found = renderToStaticMarkup(createElement(Dot));
+
+  assert.equal(
+    found,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="ase-icon ase-icon-dot-ring" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle></svg>`,
+  );
+});
+
+// The props follow lucide-react, and an absolute stroke keeps its pixels at any size.
+test("an icon takes the lucide props", () => {
+  const found = renderToStaticMarkup(createElement(Dot, { size: 32, color: "red", absoluteStrokeWidth: true, className: "size-8", "aria-label": "dot" }));
+
+  assert.match(found, /width="32" height="32"/);
+  assert.match(found, /stroke="red" stroke-width="0.75"/);
+  assert.match(found, /class="ase-icon ase-icon-dot-ring size-8" aria-label="dot">/);
+});
+
+// A component carries the name it is exported by.
+test("an icon carries its PascalCase name", () => {
+  assert.deepEqual([Dot.displayName, pascal("chevrons-up-down")], ["DotRing", "ChevronsUpDown"]);
+});

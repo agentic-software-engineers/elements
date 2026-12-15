@@ -1,0 +1,25 @@
+/* The ASE theme for Tailwind v4, written from the artwork copy by src/features/kit/themes.ts. */
+@import "./ase.css";
+
+@theme inline {
+  --color-ase-harbor-night: var(--ase-harbor-night);
+  --color-ase-signal-teal: var(--ase-signal-teal);
+  --color-ase-current-cyan: var(--ase-current-cyan);
+  --color-ase-ocean-blue: var(--ase-ocean-blue);
+  --color-ase-deep-ocean: var(--ase-deep-ocean);
+  --color-ase-foam: var(--ase-foam);
+  --color-ase-canvas: var(--ase-canvas);
+  --color-ase-surface: var(--ase-surface);
+  --color-ase-ink: var(--ase-ink);
+  --color-ase-muted: var(--ase-muted);
+  --color-ase-line: var(--ase-line);
+  --color-ase-accent-stroke: var(--ase-accent-stroke);
+  --color-ase-accent-text: var(--ase-accent-text);
+  --color-ase-accent-fill: var(--ase-accent-fill);
+  --color-ase-alert: var(--ase-alert);
+  --color-ase-caution: var(--ase-caution);
+  --font-ase-sans: var(--ase-font-sans);
+  --font-ase-mono: var(--ase-font-mono);
+  --radius-ase-element: var(--ase-radius-element);
+  --radius-ase-chip: var(--ase-radius-chip);
+}
