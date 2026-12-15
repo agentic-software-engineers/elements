@@ -60,4 +60,5 @@ jobs:
           npx --yes --package "${package}" elements navigation "${TESTDATA}/features/navigation/testdata/walk" out
           cmp out/overview.svg "${TESTDATA}/features/navigation/testdata/overview.svg"
           npx --yes --package "${package}" elements architecture "${TESTDATA}/features/architecture/testdata/model" views
-          cmp views/container.svg "${TESTDATA}/features/architecture/testdata/container.svg"
+          cmp views/container.dark.svg "${TESTDATA}/features/architecture/testdata/container.dark.svg"
+          cmp views/container.light.svg "${TESTDATA}/features/architecture/testdata/container.light.svg"

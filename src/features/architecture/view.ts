@@ -39,9 +39,10 @@ export interface Route {
   readonly label: Label;
 }
 
-// A view is one picture of the model: its title, what it places, and the lines between them.
+// A view is one picture of the model: its title, the id of its scope, what it places, and the lines between them.
 export interface View {
   readonly title: string;
+  readonly scope: string;
   readonly placed: readonly Placed[];
   readonly routes: readonly Route[];
   readonly width: number;
@@ -422,6 +423,7 @@ export function parse(text: string, model: Model, file: string): View {
   ];
   return {
     title: shown.title,
+    scope: reader.text(top, "scope", ""),
     placed,
     routes,
     width: Math.max(0, ...corners.map((each) => each.x)),
