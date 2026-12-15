@@ -1,19 +1,48 @@
 import { readdir, readFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
+import { label } from "../../components/connector/label.ts";
 import { route, type Stroke } from "../../components/connector/route.ts";
 import { background, place, type Drawing } from "../../components/drawing/drawing.ts";
 import { box } from "../../components/node/box.ts";
-import { panel, tag } from "../../components/node/panel.ts";
+import { panel, tag, type Bounds } from "../../components/node/panel.ts";
 import { heading, text } from "../../components/text/text.ts";
 import { blend, neutral } from "../../theme/neutral.ts";
 import { colors } from "../../theme/tokens.ts";
-import { parse as model, type Kind, type Line } from "./model.ts";
+import { parse as model, type Element } from "./model.ts";
 import { cell, parse as view, type View } from "./view.ts";
 
 // A picture is one view drawn, named for the file it goes to.
 export interface Picture {
   readonly name: string;
   readonly drawing: Drawing;
+}
+
+// A look is how one type of element draws: the name C4 gives the type and its color of the theme.
+interface Look {
+  readonly name: string;
+  readonly color: string;
+}
+
+// Every type of element has one look, in this order in the legend.
+const looks = {
+  person: { name: "Person", color: colors.signalTeal },
+  system: { name: "Software System", color: colors.deepOcean },
+  external: { name: "External Software System", color: neutral.caption },
+  container: { name: "Container", color: colors.oceanBlue },
+  component: { name: "Component", color: colors.currentCyan },
+  node: { name: "Deployment Node", color: neutral.text },
+  infrastructure: { name: "Infrastructure Node", color: colors.foam },
+} as const satisfies Record<string, Look>;
+
+// LookOf finds the look of an element, an external system apart from the system it serves.
+function lookOf(element: Element): Look {
+  return element.type === "system" && element.external === true ? looks.external : looks[element.type];
+}
+
+// Detail writes the type of an element as C4 does, with its technology where it names one.
+function detail(element: Element): string {
+  const { name } = lookOf(element);
+  return element.technology === undefined ? `[${name}]` : `[${name}: ${element.technology}]`;
 }
 
 // A view keeps two cells of margin, its title and legend above what it places.
@@ -25,56 +54,64 @@ const top = legendY + 2 * cell;
 // The share each panel moves its parent's fill toward its own color.
 const wash = 0.05;
 
-// How each line draws: traffic flows along a solid arrow, control steers along a dashed line.
-const strokes: Readonly<Record<Line, Stroke>> = {
-  traffic: { color: neutral.caption, dashed: false, arrow: true },
-  control: { color: neutral.caption, dashed: true, arrow: false },
-};
+// Every relationship draws as one solid arrow, its label saying what it does.
+const stroke: Stroke = { color: neutral.caption, dashed: false, arrow: true };
 
-// Legend lays out a key for every kind and line the view shows, side by side, and returns it with its width.
-function legend(kinds: readonly Kind[], lines: readonly Line[]): { body: string; width: number } {
+// Legend lays out a key for every look and the line the view shows, side by side, and returns it with its width.
+function legend(shown: readonly Look[], lines: boolean): { body: string; width: number } {
   const parts: string[] = [];
   let x = margin;
-  // Each kind shows its outline and its name.
-  for (const kind of kinds) {
+  // Each look shows its outline and its name.
+  for (const each of shown) {
     parts.push(
-      `<rect x="${String(x)}" y="${String(legendY - cell / 2)}" width="24" height="16" rx="4" fill="${blend(neutral.page, kind.color, wash)}" stroke="${kind.color}" stroke-width="1.5"/>`,
-      text(x + 32, legendY, kind.name, neutral.caption),
+      `<rect x="${String(x)}" y="${String(legendY - cell / 2)}" width="24" height="16" rx="4" fill="${blend(neutral.page, each.color, wash)}" stroke="${each.color}" stroke-width="1.5"/>`,
+      text(x + 32, legendY, each.name, neutral.caption),
     );
-    x += 32 + kind.name.length * 8 + 24;
+    x += 32 + each.name.length * 8 + 24;
   }
-  // Each line shows its stroke and its name.
-  for (const line of lines) {
-    parts.push(route([{ x, y: legendY }, { x: x + 24, y: legendY }], strokes[line]), text(x + 32, legendY, line, neutral.caption));
-    x += 32 + line.length * 8 + 24;
+  // The line shows its arrow and what it stands for.
+  if (lines) {
+    const name = "Relationship";
+    parts.push(route([{ x, y: legendY }, { x: x + 24, y: legendY }], stroke), text(x + 32, legendY, name, neutral.caption));
+    x += 32 + name.length * 8 + 24;
   }
   return { body: parts.join("\n"), width: x - 24 };
 }
 
-// Draw turns a view into a drawing: panels from the outside in, the lines over them, and the boxes on top.
+// Inside tells whether a point lies within bounds.
+function inside(bounds: Bounds, x: number, y: number): boolean {
+  return x >= bounds.x && x <= bounds.x + bounds.width && y >= bounds.y && y <= bounds.y + bounds.height;
+}
+
+// Draw turns a view into a drawing: panels from the outside in, the lines and their labels over them, the panels'
+// names over the lines, and the boxes on top.
 export function draw(shown: View, name: string): Drawing {
-  const lines = (["traffic", "control"] as const).filter((line) => shown.routes.some((each) => each.relationship.line === line));
-  const key = legend(shown.kinds, lines);
+  const used = Object.values(looks).filter((each) => shown.placed.some((placed) => lookOf(placed.element) === each));
+  const key = legend(used, shown.routes.length > 0);
   const width = Math.max(margin + shown.width + margin, key.width + margin);
   const height = top + shown.height + margin;
   const panels = shown.placed.filter((each) => each.holds);
   const fills = new Map<string, string>();
   // Each panel takes its parent's fill a shade toward its own color, parents first as the view orders them.
   for (const each of panels) {
-    fills.set(each.element.id, blend(fills.get(each.parent ?? "") ?? neutral.page, each.element.kind.color, wash));
+    fills.set(each.element.id, blend(fills.get(each.parent ?? "") ?? neutral.page, lookOf(each.element).color, wash));
   }
   const fill = (id: string): string => fills.get(id) ?? neutral.page;
+  // Beneath finds the fill under a point: the innermost panel holding it, or the page.
+  const beneath = (x: number, y: number): string => {
+    const holding = panels.filter((each) => inside(each, x, y)).at(-1);
+    return holding === undefined ? neutral.page : fill(holding.element.id);
+  };
   const content = [
-    ...panels.map((each) => panel(each, each.element.kind.color, fill(each.element.id))),
-    ...shown.routes.map((each) => route(each.points, strokes[each.relationship.line])),
-    ...panels.map((each) => tag(each, each.element.name, each.element.kind.color, fill(each.element.id))),
+    ...panels.map((each) => panel(each, lookOf(each.element).color, fill(each.element.id))),
+    ...shown.routes.map((each) => route(each.points, stroke)),
+    ...shown.routes.map((each) =>
+      label(each.label, each.label.lines, each.label.technology, beneath(each.label.x + each.label.width / 2, each.label.y + each.label.height / 2)),
+    ),
+    ...panels.map((each) => tag(each, each.element.name, detail(each.element), lookOf(each.element).color, fill(each.element.id))),
     ...shown.placed
       .filter((each) => !each.holds)
-      .map((each) => {
-        const { kind, technology, name: called, description } = each.element;
-        const detail = technology === undefined ? `[${kind.name}]` : `[${kind.name}: ${technology}]`;
-        return box(each, { name: called, detail, ...(description === undefined ? {} : { description }) }, kind.color);
-      }),
+      .map((each) => box(each, { name: each.element.name, detail: detail(each.element), description: each.element.description }, lookOf(each.element).color)),
   ].join("\n");
   const body = [
     background(width, height, name, neutral.page, neutral.border),

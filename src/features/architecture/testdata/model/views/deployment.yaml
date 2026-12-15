@@ -1,0 +1,11 @@
+type: deployment
+scope: staging
+
+place:
+  machine: {at: [0, 0], size: [52, 31]}
+  balancer: {at: [1, 2], size: [18, 5]}
+  runtime: {at: [1, 12], size: [20, 18]}
+  gateway: {at: [1, 2], size: [18, 5]}
+  worker: {at: [1, 11], size: [18, 5]}
+  database: {at: [30, 19], size: [21, 9]}
+  store: {at: [1, 2], size: [18, 5]}
