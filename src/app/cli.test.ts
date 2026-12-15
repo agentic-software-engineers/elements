@@ -18,7 +18,7 @@ test("the terminal command prints the frame", async () => {
   const want = await Promise.all(["styles.dark.svg", "styles.light.svg"].map(async (name) => readFile(new URL(name, testdata), "utf8")));
   const file = fileURLToPath(new URL("styles.ansi", testdata));
 
-  const found = await Promise.all([run(process.execPath, [cli, "terminal", file]), run(process.execPath, [cli, "terminal", "--mode", "light", file])]);
+  const found = await Promise.all([run(process.execPath, [cli, "terminal", "--size", "20x3", file]), run(process.execPath, [cli, "terminal", "--mode", "light", "--size", "20x3", file])]);
 
   assert.deepEqual(
     found.map((each) => each.stdout),
@@ -32,7 +32,7 @@ test("an unknown command prints the usage", async () => {
 
   await assert.rejects(found, {
     code: 2,
-    stderr: "usage: elements terminal [--mode light|dark] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n",
+    stderr: "usage: elements terminal [--mode light|dark] [--size COLSxROWS] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n",
   });
 });
 

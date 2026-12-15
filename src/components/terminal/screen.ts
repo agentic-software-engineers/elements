@@ -22,8 +22,24 @@ export interface Screen {
   readonly cells: readonly (readonly Cell[])[];
 }
 
-// The emulator gets room for lines far wider than any terminal, so each line keeps its width.
-const room = 1000;
+// A size is a terminal's columns and rows.
+export interface Size {
+  readonly cols: number;
+  readonly rows: number;
+}
+
+// The standard terminal opens at 80 columns and 24 rows, as xterm and the VT100 do.
+export const standard: Size = { cols: 80, rows: 24 };
+
+// Size reads a size written as COLSxROWS.
+export function size(text: string): Size {
+  const [cols, rows, ...rest] = text.split("x").map(Number);
+  // A size reads as one whole count of columns and one of rows, each at least one.
+  if (cols === undefined || rows === undefined || rest.length > 0 || !Number.isInteger(cols) || !Number.isInteger(rows) || cols < 1 || rows < 1) {
+    throw new Error(`size "${text}", want COLSxROWS`);
+  }
+  return { cols, rows };
+}
 
 // Indexed reads an index of the 256-color palette: a named color by its index, and any other through the cube.
 function indexed(index: number): Color {
@@ -69,44 +85,31 @@ function resolve(cell: IBufferCell): Cell {
   };
 }
 
-// Read runs a screen kept as text with ANSI escape codes through a terminal emulator,
-// and returns the grid it shows.
-export async function read(ansi: string): Promise<Screen> {
-  const rows = ansi.split("\n").length;
+// Read runs a screen kept as text with ANSI escape codes through a terminal emulator of a size, and returns the grid
+// it shows. Long lines wrap at the last column, and the rows hold what a terminal of that height keeps in view.
+export async function read(ansi: string, { cols, rows }: Size = standard): Promise<Screen> {
   // The headless emulator marks its buffer as proposed API, which the pinned version and the tests hold.
-  const terminal = new xterm.Terminal({
-    allowProposedApi: true,
-    cols: room,
-    convertEol: true,
-    rows,
-    scrollback: 0,
-  });
+  const terminal = new xterm.Terminal({ allowProposedApi: true, cols, convertEol: true, rows, scrollback: 0 });
   await new Promise<void>((done) => {
     terminal.write(ansi, done);
   });
 
   const buffer = terminal.buffer.active;
   const grid: Cell[][] = [];
-  let cols = 0;
-  // Each row reads cell by cell, and the furthest cell the text wrote sets the width.
+  // Each row of the view reads cell by cell.
   for (let y = 0; y < rows; y++) {
-    const line = buffer.getLine(y);
+    const line = buffer.getLine(buffer.viewportY + y);
     const row: Cell[] = [];
-    // A cell nothing wrote has no text, while a written space has one.
-    for (let x = 0; x < room; x++) {
+    // The emulator holds a cell for every column of a line.
+    for (let x = 0; x < cols; x++) {
       const cell = line?.getCell(x);
-      // The emulator returns a cell for every place of a line it holds.
-      if (cell === undefined) {
-        break;
-      }
-      row.push(resolve(cell));
-      if (cell.getChars() !== "") {
-        cols = Math.max(cols, x + cell.getWidth());
+      if (cell !== undefined) {
+        row.push(resolve(cell));
       }
     }
     grid.push(row);
   }
   terminal.dispose();
 
-  return { cols, rows, cells: grid.map((row) => row.slice(0, cols)) };
+  return { cols, rows, cells: grid };
 }

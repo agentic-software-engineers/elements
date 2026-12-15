@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { elbow } from "../../components/connector/elbow.ts";
 import { place, type Drawing } from "../../components/drawing/drawing.ts";
 import { frame } from "../../components/terminal/frame.ts";
-import { read } from "../../components/terminal/screen.ts";
+import { read, type Size } from "../../components/terminal/screen.ts";
 import { body, caption, fit, measure, text } from "../../components/text/text.ts";
 import { measures, modes, palette, type Mode, type Palette } from "../../theme/style.ts";
 import { layout, type Box, type Placed } from "./layout.ts";
@@ -121,8 +121,8 @@ function name(answer: string): string {
   return answer.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-|-$/g, "") || "answer";
 }
 
-// Frames draws every screen the tree shows, by the name the walk gave it.
-async function frames(folder: string, root: Question, mode: Mode): Promise<Map<string, Drawing>> {
+// Frames draws every screen the tree shows, by the name the walk gave it, in a terminal of the walk's size.
+async function frames(folder: string, root: Question, size: Size, mode: Mode): Promise<Map<string, Drawing>> {
   const names: string[] = [];
   // Every question that kept a screen adds it, the questions after it too.
   const collect = (question: Question): void => {
@@ -139,19 +139,20 @@ async function frames(folder: string, root: Question, mode: Mode): Promise<Map<s
     }
   };
   collect(root);
-  const drawn = await Promise.all(names.map(async (file) => [file, frame(await read(await readFile(join(folder, file), "utf8")), mode)] as const));
+  const drawn = await Promise.all(names.map(async (file) => [file, frame(await read(await readFile(join(folder, file), "utf8"), size), mode)] as const));
   return new Map(drawn);
 }
 
 // Views draws a walk's folder in each mode: an overview with every branch folded, and one view for each branch of the
 // first question that leads on to another question.
 export async function views(folder: string): Promise<View[]> {
-  const root = fold(await load(folder));
+  const walk = await load(folder);
+  const root = fold(walk.paths);
   const branches = root.answers.filter((edge) => edge.to.kind === "question").map((edge) => edge.answer);
   const drawn = await Promise.all(
     modes.map(async (mode) => {
       const colors = palette(mode);
-      const kept = await frames(folder, root, mode);
+      const kept = await frames(folder, root, walk.size, mode);
       return [
         { name: `overview.${mode}`, drawing: draw(shape(root, kept, colors), colors) },
         ...branches.map((answer) => ({ name: `${name(answer)}.${mode}`, drawing: draw(shape(root, kept, colors, answer), colors) })),

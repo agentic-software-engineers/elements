@@ -1,27 +1,61 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { read } from "./screen.ts";
+import { read, size } from "./screen.ts";
 
 // Styles is the fixture screen, three lines of twenty cells in every style a screen uses.
 async function styles(): Promise<string> {
   return readFile(new URL("testdata/styles.ansi", import.meta.url), "utf8");
 }
 
-// A screen takes its size from its lines and from the cells they wrote.
-test("a screen measures its lines and cells", async () => {
+// A screen fills the standard terminal unless it names a size of its own.
+test("a screen takes the size of its terminal", async () => {
   const ansi = await styles();
 
-  const screen = await read(ansi);
+  const found = await Promise.all([read(ansi), read(ansi, { cols: 20, rows: 3 })]);
 
-  assert.deepEqual([screen.cols, screen.rows], [20, 3]);
+  assert.deepEqual(
+    found.map((screen) => [screen.cols, screen.rows, screen.cells.length, screen.cells[0]?.length]),
+    [
+      [80, 24, 24, 80],
+      [20, 3, 3, 20],
+    ],
+  );
+});
+
+// A line longer than the terminal goes on in the next row.
+test("a long line wraps at the last column", async () => {
+  const screen = await read("abcdefghij", { cols: 4, rows: 3 });
+
+  assert.deepEqual(
+    screen.cells.map((row) => row.map((cell) => cell.text || " ").join("")),
+    ["abcd", "efgh", "ij  "],
+  );
+});
+
+// Lines past the last row push the first ones out of view.
+test("a screen keeps the last rows in view", async () => {
+  const screen = await read("one\ntwo\nsix", { cols: 3, rows: 2 });
+
+  assert.deepEqual(
+    screen.cells.map((row) => row.map((cell) => cell.text).join("")),
+    ["two", "six"],
+  );
+});
+
+// A size reads from COLSxROWS and names that form where it reads as no terminal.
+test("a size reads as columns and rows", () => {
+  assert.deepEqual(size("100x30"), { cols: 100, rows: 30 });
+  for (const text of ["100", "0x30", "ax30", "100x30x2", "1.5x30"]) {
+    assert.throws(() => size(text), { message: `size "${text}", want COLSxROWS` });
+  }
 });
 
 // Bold and dim text keep the default colors.
 test("bold and dim text keep the default colors", async () => {
   const ansi = await styles();
 
-  const screen = await read(ansi);
+  const screen = await read(ansi, { cols: 20, rows: 3 });
 
   assert.deepEqual(
     [screen.cells[0]?.[0], screen.cells[0]?.[6]],
@@ -36,7 +70,7 @@ test("bold and dim text keep the default colors", async () => {
 test("colored text takes the palette colors", async () => {
   const ansi = await styles();
 
-  const screen = await read(ansi);
+  const screen = await read(ansi, { cols: 20, rows: 3 });
 
   assert.deepEqual(
     [screen.cells[1]?.[1], screen.cells[1]?.[8]],
@@ -51,7 +85,7 @@ test("colored text takes the palette colors", async () => {
 test("inverse text swaps the colors", async () => {
   const ansi = await styles();
 
-  const screen = await read(ansi);
+  const screen = await read(ansi, { cols: 20, rows: 3 });
 
   assert.deepEqual(screen.cells[2]?.[0], {
     text: "i",
@@ -67,7 +101,7 @@ test("inverse text swaps the colors", async () => {
 test("a wide glyph fills two cells", async () => {
   const ansi = await styles();
 
-  const screen = await read(ansi);
+  const screen = await read(ansi, { cols: 20, rows: 3 });
 
   assert.deepEqual(
     screen.cells[2]?.slice(12, 14).map((cell) => [cell.text, cell.width]),
