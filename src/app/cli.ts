@@ -18,7 +18,7 @@ async function write(drawings: readonly { name: string; drawing: Drawing }[], fo
   // Each drawing goes to a file of its name.
   for (const { name, drawing } of drawings) {
     const file = join(folder, `${name}.svg`);
-    await writeFile(file, document(drawing));
+    await writeFile(file, await document(drawing));
     files.push(`${file}\n`);
   }
   return files.join("");
@@ -30,7 +30,7 @@ async function main(args: string[]): Promise<string | undefined> {
   const [command, first, second, ...rest] = positionals;
   // The terminal command draws the screen a file keeps.
   if (command === "terminal" && first !== undefined && second === undefined) {
-    return document(frame(await read(await readFile(first, "utf8"))));
+    return await document(frame(await read(await readFile(first, "utf8"))));
   }
   // The navigation command writes each view of a walk to the out folder and lists the files.
   if (command === "navigation" && first !== undefined && second !== undefined && rest.length === 0) {

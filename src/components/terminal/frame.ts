@@ -1,4 +1,5 @@
-import { colors, font } from "../../theme/tokens.ts";
+import { stack } from "../../theme/fonts.ts";
+import { colors } from "../../theme/tokens.ts";
 import { escape, type Drawing } from "../drawing/drawing.ts";
 import type { Cell, Screen } from "./screen.ts";
 
@@ -88,7 +89,7 @@ export function frame(screen: Screen): Drawing {
   const height = screen.rows * cell.height + 2 * padding;
   const rows = screen.cells.map((row, index) => ({ row, y: padding + index * cell.height }));
   const body = [
-    `<g font-family='${font}' font-size="${String(size)}">`,
+    `<g font-family="${stack("mono")}" font-size="${String(size)}">`,
     `<rect width="${String(width)}" height="${String(height)}" rx="8" fill="${colors.harborNight}"/>`,
     ...rows.flatMap(({ row, y }) => backgrounds(row, y)),
     ...rows.flatMap(({ row, y }) => texts(row, y)),

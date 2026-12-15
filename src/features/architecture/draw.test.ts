@@ -16,7 +16,7 @@ test("a folder draws each of its views", async (t) => {
   );
   // Each picture matches the reference of its name.
   for (const each of found) {
-    t.assert.fileSnapshot(document(each.drawing), fileURLToPath(new URL(`testdata/${each.name}.svg`, import.meta.url)), {
+    t.assert.fileSnapshot(await document(each.drawing), fileURLToPath(new URL(`testdata/${each.name}.svg`, import.meta.url)), {
       serializers: [(value: string) => value],
     });
   }

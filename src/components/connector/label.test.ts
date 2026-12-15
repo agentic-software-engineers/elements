@@ -8,6 +8,6 @@ test("a label stacks its lines and technology", () => {
 
   assert.deepEqual(
     [...found.matchAll(/<text x="([\d.]+)" y="(\d+)"[^>]*>([^<]+)</g)].map((match) => `${match[1] ?? ""},${match[2] ?? ""} ${match[3] ?? ""}`),
-    ["28,8 reads", "28,24 [SQL]"],
+    ["31.4,8 reads", "31.5,24 [SQL]"],
   );
 });

@@ -13,8 +13,8 @@ test("a placed drawing moves and scales", () => {
 });
 
 // A document wraps a drawing in an SVG of its size.
-test("a document takes the drawing's size", () => {
-  const found = document(dot);
+test("a document takes the drawing's size", async () => {
+  const found = await document(dot);
 
   assert.equal(
     found,

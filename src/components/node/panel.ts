@@ -1,4 +1,4 @@
-import { text } from "../text/text.ts";
+import { body, caption, measure, text } from "../text/text.ts";
 import { neutral } from "../../theme/neutral.ts";
 
 // Where and how large a node of a diagram stands, in pixels.
@@ -20,10 +20,12 @@ export function panel(bounds: Bounds, color: string, fill: string): string {
 // the panel's fill, so lines that cross the panel pass under it.
 export function tag(bounds: Bounds, label: string, detail: string, color: string, fill: string): string {
   const { x, y } = bounds;
-  const cells = detail === "" ? label.length : label.length + 1 + detail.length;
+  const strong = { ...body, weight: 600 };
+  const named = measure(label, strong);
+  const width = detail === "" ? named : named + 8 + measure(detail, caption);
   return [
-    `<rect x="${String(x + 12)}" y="${String(y + 8)}" width="${String(cells * 8 + 8)}" height="16" fill="${fill}"/>`,
-    text(x + 16, y + 16, label, color, { bold: true }),
-    ...(detail === "" ? [] : [text(x + 16 + (label.length + 1) * 8, y + 16, detail, neutral.caption)]),
+    `<rect x="${String(x + 12)}" y="${String(y + 8)}" width="${String(Math.ceil(width) + 8)}" height="16" fill="${fill}"/>`,
+    text(x + 16, y + 16, label, color, strong),
+    ...(detail === "" ? [] : [text(Math.round(x + 16 + named + 8), y + 16, detail, neutral.caption, caption)]),
   ].join("\n");
 }

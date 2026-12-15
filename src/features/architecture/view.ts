@@ -1,6 +1,6 @@
 import type { Point } from "../../components/connector/elbow.ts";
 import type { Bounds } from "../../components/node/panel.ts";
-import { fit, wrap } from "../../components/text/text.ts";
+import { caption, fit, measure, wrap, body } from "../../components/text/text.ts";
 import type { Element, Model, Relationship, Tag } from "./model.ts";
 import { Reader, type Fields } from "./reader.ts";
 
@@ -403,8 +403,8 @@ export function parse(text: string, model: Model, file: string): View {
     const shape = shapes.get(`${line.from}>${line.to}`);
     const points = shape?.points ?? straight(locate(line.from), locate(line.to));
     const words = wrap(line.descriptions.join(", "), labelWidth, labelLines);
-    const technology = line.technologies.length === 0 ? undefined : fit(`[${line.technologies.join(", ")}]`, labelWidth);
-    const width = Math.max(...words.map((each) => each.length), technology?.length ?? 0) * 8 + 8;
+    const technology = line.technologies.length === 0 ? undefined : fit(`[${line.technologies.join(", ")}]`, labelWidth, caption);
+    const width = Math.ceil(Math.max(...words.map((each) => measure(each, body)), technology === undefined ? 0 : measure(technology, caption))) + 8;
     const height = (words.length + (technology === undefined ? 0 : 1)) * cell;
     const middle = shape?.label ?? centre(points);
     const label = { x: middle.x - width / 2, y: middle.y - height / 2, width, height, lines: words, ...(technology === undefined ? {} : { technology }) };

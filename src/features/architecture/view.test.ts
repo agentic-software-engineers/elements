@@ -166,6 +166,6 @@ test("a route moves a label to its spot", () => {
 
   assert.deepEqual(
     found.routes.map(({ label: { x, y } }) => [x, y]),
-    [[160 - 68, 128 - 16]],
+    [[160 - 49.5, 128 - 16]],
   );
 });

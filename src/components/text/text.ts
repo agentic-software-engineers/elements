@@ -1,54 +1,53 @@
 import { escape } from "../drawing/drawing.ts";
-import { font } from "../../theme/tokens.ts";
+import { measure, stack, types, type Type } from "../../theme/fonts.ts";
 
-// A type is a size of the monospace font and the width of one of its cells.
-export interface Type {
-  readonly glyph: number;
-  readonly size: number;
-}
+export type { Type } from "../../theme/fonts.ts";
 
-// Body sets running text, a cell of the terminal frames.
-export const body: Type = { glyph: 8, size: 13.33 };
+// The types of the style: running text, the quieter caption for types and technologies, the name of an element, and
+// the title of a drawing.
+export const { body, caption, name, title } = types;
 
-// Heading sets the title of a drawing, half again as large.
-export const heading: Type = { glyph: 12, size: 20 };
+export { measure } from "../../theme/fonts.ts";
 
-// The look of a line of text.
-export interface Style {
-  readonly bold?: boolean;
-  readonly type?: Type;
-}
-
-// Text writes one line in the monospace font from its left end, held to its cells so it measures the same in any
-// font.
-export function text(x: number, y: number, words: string, fill: string, style: Style = {}): string {
-  const { glyph, size } = style.type ?? body;
-  const weight = style.bold === true ? ` font-weight="700"` : "";
-  return `<text x="${String(x)}" y="${String(y)}" font-family='${font}' font-size="${String(size)}" textLength="${String(words.length * glyph)}" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="${fill}"${weight}>${escape(words)}</text>`;
+// Text writes one line from its left end, held to the width the font measures so it keeps its room in any font.
+export function text(x: number, y: number, words: string, fill: string, type: Type = body): string {
+  const width = measure(words, type);
+  return `<text x="${String(x)}" y="${String(y)}" font-family="${stack(type.family)}" font-size="${String(type.size)}" font-weight="${String(type.weight)}" textLength="${String(round(width))}" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="${fill}">${escape(words)}</text>`;
 }
 
 // Centered writes one line of text around a middle point.
-export function centered(x: number, y: number, words: string, fill: string, style: Style = {}): string {
-  const { glyph } = style.type ?? body;
-  return text(x - (words.length * glyph) / 2, y, words, fill, style);
+export function centered(x: number, y: number, words: string, fill: string, type: Type = body): string {
+  return text(round(x - measure(words, type) / 2), y, words, fill, type);
 }
 
-// Fit shortens a line to the cells of a width, an ellipsis closing a line it cuts.
+// Round keeps a measure to two decimals, so drawings stay short and stable.
+function round(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+// Fit shortens a line to a width, an ellipsis closing a line it cuts.
 export function fit(words: string, width: number, type: Type = body): string {
-  const cells = Math.floor(width / type.glyph);
-  return words.length <= cells ? words : `${words.slice(0, Math.max(cells - 1, 0))}…`;
+  // A line that fits stays whole.
+  if (measure(words, type) <= width) {
+    return words;
+  }
+  let kept = words;
+  // Each step drops one character until the line and its ellipsis fit.
+  while (kept !== "" && measure(`${kept}…`, type) > width) {
+    kept = kept.slice(0, -1);
+  }
+  return `${kept.trimEnd()}…`;
 }
 
 // Wrap breaks words into at most a count of lines of a width, an ellipsis closing the last line where text is left.
 export function wrap(words: string, width: number, count: number, type: Type = body): string[] {
-  const cells = Math.floor(width / type.glyph);
   const lines: string[] = [];
   let line = "";
   // Each word joins the line while it fits and starts the next one otherwise.
   for (const word of words.split(/\s+/).filter((each) => each !== "")) {
     const joined = line === "" ? word : `${line} ${word}`;
     // A word that fits stays on the line.
-    if (joined.length <= cells || line === "") {
+    if (measure(joined, type) <= width || line === "") {
       line = joined;
       continue;
     }
@@ -63,7 +62,7 @@ export function wrap(words: string, width: number, count: number, type: Type = b
   const last = kept.at(-1);
   // Text left over after the last line shows as an ellipsis on it.
   if (lines.length > count && last !== undefined && !last.endsWith("…")) {
-    kept[kept.length - 1] = last.length < cells ? `${last}…` : `${last.slice(0, cells - 1)}…`;
+    kept[kept.length - 1] = fit(`${last} …`, width, type).replace(/ …$/, "…");
   }
   return kept;
 }

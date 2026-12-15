@@ -5,7 +5,7 @@ import { route, type Stroke } from "../../components/connector/route.ts";
 import { background, place, type Drawing } from "../../components/drawing/drawing.ts";
 import { box } from "../../components/node/box.ts";
 import { panel, tag, type Bounds } from "../../components/node/panel.ts";
-import { heading, text } from "../../components/text/text.ts";
+import { caption, measure, text, title } from "../../components/text/text.ts";
 import { blend, neutral } from "../../theme/neutral.ts";
 import { colors } from "../../theme/tokens.ts";
 import { parse as model, type Element, type Tag } from "./model.ts";
@@ -81,14 +81,14 @@ function legend(shown: readonly Look[], lines: readonly Kind[]): { body: string;
   for (const each of shown) {
     parts.push(
       `<rect x="${String(x)}" y="${String(legendY - cell / 2)}" width="24" height="16" rx="4" fill="${blend(neutral.page, each.color, wash)}" stroke="${each.color}" stroke-width="1.5"/>`,
-      text(x + 32, legendY, each.name, neutral.caption),
+      text(x + 32, legendY, each.name, neutral.caption, caption),
     );
-    x += 32 + each.name.length * 8 + 24;
+    x += 32 + Math.ceil(measure(each.name, caption)) + 24;
   }
   // Each kind of line shows its arrow and what it stands for.
   for (const { name, stroke } of lines) {
-    parts.push(route([{ x, y: legendY }, { x: x + 24, y: legendY }], stroke), text(x + 32, legendY, name, neutral.caption));
-    x += 32 + name.length * 8 + 24;
+    parts.push(route([{ x, y: legendY }, { x: x + 24, y: legendY }], stroke), text(x + 32, legendY, name, neutral.caption, caption));
+    x += 32 + Math.ceil(measure(name, caption)) + 24;
   }
   return { body: parts.join("\n"), width: x - 24 };
 }
@@ -131,7 +131,7 @@ export function draw(shown: View, name: string): Drawing {
   ].join("\n");
   const body = [
     background(width, height, name, neutral.page, neutral.border),
-    text(margin, titleY, shown.title, colors.foam, { bold: true, type: heading }),
+    text(margin, titleY, shown.title, colors.foam, title),
     key.body,
     place({ width: shown.width, height: shown.height, body: content }, margin, top),
   ].join("\n");
