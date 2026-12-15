@@ -13,13 +13,17 @@ const testdata = new URL("../components/terminal/testdata/", import.meta.url);
 const walk = new URL("../features/navigation/testdata/", import.meta.url);
 const architecture = new URL("../features/architecture/testdata/", import.meta.url);
 
-// The terminal command prints a screen's frame.
+// The terminal command prints a screen's frame, dark unless it names the light mode.
 test("the terminal command prints the frame", async () => {
-  const want = await readFile(new URL("styles.svg", testdata), "utf8");
+  const want = await Promise.all(["styles.dark.svg", "styles.light.svg"].map(async (name) => readFile(new URL(name, testdata), "utf8")));
+  const file = fileURLToPath(new URL("styles.ansi", testdata));
 
-  const { stdout } = await run(process.execPath, [cli, "terminal", fileURLToPath(new URL("styles.ansi", testdata))]);
+  const found = await Promise.all([run(process.execPath, [cli, "terminal", file]), run(process.execPath, [cli, "terminal", "--mode", "light", file])]);
 
-  assert.equal(stdout, want);
+  assert.deepEqual(
+    found.map((each) => each.stdout),
+    want,
+  );
 });
 
 // A call without a known command prints the usage and fails.
@@ -28,7 +32,7 @@ test("an unknown command prints the usage", async () => {
 
   await assert.rejects(found, {
     code: 2,
-    stderr: "usage: elements terminal <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n",
+    stderr: "usage: elements terminal [--mode light|dark] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n",
   });
 });
 
@@ -36,14 +40,15 @@ test("an unknown command prints the usage", async () => {
 test("the navigation command writes every view", async (t) => {
   const out = await mkdtemp(join(tmpdir(), "navigation-"));
   t.after(() => rm(out, { recursive: true, force: true }));
-  const want = await readFile(new URL("overview.svg", walk), "utf8");
+  const want = await readFile(new URL("overview.dark.svg", walk), "utf8");
 
   const { stdout } = await run(process.execPath, [cli, "navigation", fileURLToPath(new URL("walk/", walk)), out]);
 
-  const names = ["alpha.svg", "beta.svg", "gamma.svg", "overview.svg"];
+  const views = ["overview", "alpha", "beta", "gamma"];
+  const names = ["light", "dark"].flatMap((mode) => views.map((view) => `${view}.${mode}`));
   assert.deepEqual(
-    [(await readdir(out)).sort(), stdout, await readFile(join(out, "overview.svg"), "utf8")],
-    [names, ["overview", "alpha", "beta", "gamma"].map((name) => join(out, `${name}.svg`) + "\n").join(""), want],
+    [(await readdir(out)).sort(), stdout, await readFile(join(out, "overview.dark.svg"), "utf8")],
+    [names.map((name) => `${name}.svg`).sort(), names.map((name) => join(out, `${name}.svg`) + "\n").join(""), want],
   );
 });
 

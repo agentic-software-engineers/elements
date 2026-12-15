@@ -1,13 +1,16 @@
 import xterm, { type IBufferCell } from "@xterm/headless";
-import { palette, rgb } from "../../theme/palette.ts";
-import { colors } from "../../theme/tokens.ts";
+import { cube, rgb } from "../../theme/palette.ts";
 
-// A cell is one place of the terminal grid, with its colors resolved and inverse applied.
+// A color of a cell: the terminal's default text or page, one of its 16 named colors by index, or a color of its own,
+// which a mode resolves when the screen draws.
+export type Color = "foreground" | "background" | `ansi ${string}` | `#${string}`;
+
+// A cell is one place of the terminal grid, with its colors read and inverse applied.
 export interface Cell {
   readonly text: string;
   readonly width: number;
-  readonly fg: string;
-  readonly bg: string;
+  readonly fg: Color;
+  readonly bg: Color;
   readonly bold: boolean;
   readonly dim: boolean;
 }
@@ -22,28 +25,33 @@ export interface Screen {
 // The emulator gets room for lines far wider than any terminal, so each line keeps its width.
 const room = 1000;
 
-// Foreground resolves a cell's text color, with the frame's text color as the default.
-function foreground(cell: IBufferCell): string {
-  // A palette index and a true color each carry their own value.
-  if (cell.isFgPalette()) {
-    return palette(cell.getFgColor());
-  }
-  if (cell.isFgRGB()) {
-    return rgb(cell.getFgColor());
-  }
-  return colors.foam;
+// Indexed reads an index of the 256-color palette: a named color by its index, and any other through the cube.
+function indexed(index: number): Color {
+  return index < 16 ? `ansi ${String(index)}` : (cube(index) as Color);
 }
 
-// Background resolves a cell's background, with the frame's background as the default.
-function background(cell: IBufferCell): string {
+// Foreground reads a cell's text color, with the terminal's text color as the default.
+function foreground(cell: IBufferCell): Color {
+  // A palette index and a true color each carry their own value.
+  if (cell.isFgPalette()) {
+    return indexed(cell.getFgColor());
+  }
+  if (cell.isFgRGB()) {
+    return rgb(cell.getFgColor()) as Color;
+  }
+  return "foreground";
+}
+
+// Background reads a cell's background, with the terminal's page as the default.
+function background(cell: IBufferCell): Color {
   // A palette index and a true color each carry their own value.
   if (cell.isBgPalette()) {
-    return palette(cell.getBgColor());
+    return indexed(cell.getBgColor());
   }
   if (cell.isBgRGB()) {
-    return rgb(cell.getBgColor());
+    return rgb(cell.getBgColor()) as Color;
   }
-  return colors.harborNight;
+  return "background";
 }
 
 // Resolve turns one emulator cell into a plain cell.

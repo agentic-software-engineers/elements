@@ -74,12 +74,15 @@ function font(family: Family, weight: number): hb.Font {
   return made;
 }
 
+// Text sets every character on its own, as the drawings ask of the browser too.
+const plain = [new hb.Feature("liga", 0), new hb.Feature("calt", 0)];
+
 // Measure gives the width of a line of text in pixels as the font shapes it.
 export function measure(words: string, type: Type): number {
   const buffer = new hb.Buffer();
   buffer.addText(words);
   buffer.guessSegmentProperties();
-  hb.shape(font(type.family, type.weight), buffer);
+  hb.shape(font(type.family, type.weight), buffer, plain);
   const units = buffer.getGlyphPositions().reduce((sum, each) => sum + each.xAdvance, 0);
   return (units * type.size) / faces[type.family].face.upem;
 }

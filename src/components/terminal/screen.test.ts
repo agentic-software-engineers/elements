@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { palette } from "../../theme/palette.ts";
-import { colors } from "../../theme/tokens.ts";
 import { read } from "./screen.ts";
 
 // Styles is the fixture screen, three lines of twenty cells in every style a screen uses.
@@ -28,8 +26,8 @@ test("bold and dim text keep the default colors", async () => {
   assert.deepEqual(
     [screen.cells[0]?.[0], screen.cells[0]?.[6]],
     [
-      { text: "a", width: 1, fg: colors.foam, bg: colors.harborNight, bold: true, dim: false },
-      { text: "b", width: 1, fg: colors.foam, bg: colors.harborNight, bold: false, dim: true },
+      { text: "a", width: 1, fg: "foreground", bg: "background", bold: true, dim: false },
+      { text: "b", width: 1, fg: "foreground", bg: "background", bold: false, dim: true },
     ],
   );
 });
@@ -43,8 +41,8 @@ test("colored text takes the palette colors", async () => {
   assert.deepEqual(
     [screen.cells[1]?.[1], screen.cells[1]?.[8]],
     [
-      { text: "t", width: 1, fg: colors.harborNight, bg: colors.currentCyan, bold: true, dim: false },
-      { text: "╭", width: 1, fg: palette(8), bg: colors.harborNight, bold: false, dim: false },
+      { text: "t", width: 1, fg: "ansi 0", bg: "ansi 6", bold: true, dim: false },
+      { text: "╭", width: 1, fg: "ansi 8", bg: "background", bold: false, dim: false },
     ],
   );
 });
@@ -58,8 +56,8 @@ test("inverse text swaps the colors", async () => {
   assert.deepEqual(screen.cells[2]?.[0], {
     text: "i",
     width: 1,
-    fg: colors.harborNight,
-    bg: colors.foam,
+    fg: "background",
+    bg: "foreground",
     bold: false,
     dim: false,
   });

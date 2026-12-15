@@ -1,12 +1,13 @@
 import { stack } from "../../theme/fonts.ts";
-import { colors } from "../../theme/tokens.ts";
+import { measures, palette, terminal, type Mode, type Terminal } from "../../theme/style.ts";
 import { escape, type Drawing } from "../drawing/drawing.ts";
-import type { Cell, Screen } from "./screen.ts";
+import type { Cell, Color, Screen } from "./screen.ts";
 
-// One cell measures half a grid step across and a full step down, and the padding is one step,
-// so a frame lands on the 16 px grid at any size.
+// One cell measures half a grid step across and a full step down, the padding is one step, and the window's bar of
+// three dots takes one more step above the screen, so a frame lands on the 16 px grid at any size.
 const cell = { width: 8, height: 16 } as const;
 const padding = 16;
+const bar = 16;
 // The font size whose monospace advance of 0.6 em fills one cell.
 const size = 13.33;
 
@@ -40,14 +41,26 @@ function runs(row: readonly Cell[], key: (cell: Cell) => string): Run[] {
   return found;
 }
 
+// Resolve gives the color a cell's color draws in for a terminal's colors.
+function resolve(color: Color, colors: Terminal): string {
+  // The defaults and the named colors take the mode's colors, and a color of its own stays as it is.
+  if (color === "foreground") {
+    return colors.foreground;
+  }
+  if (color === "background") {
+    return colors.background;
+  }
+  return color.startsWith("ansi ") ? (colors.named[Number(color.slice(5))] ?? colors.foreground) : color;
+}
+
 // Backgrounds draws each stretch of a row that sets its own background.
-function backgrounds(row: readonly Cell[], y: number): string[] {
+function backgrounds(row: readonly Cell[], y: number, colors: Terminal): string[] {
   return runs(row, (glyph) => glyph.bg)
-    .filter((run) => run.cells[0]?.bg !== colors.harborNight)
+    .filter((run) => run.cells[0]?.bg !== "background")
     .map((run) => {
       const x = padding + run.col * cell.width;
       const width = run.cols * cell.width;
-      return `<rect x="${String(x)}" y="${String(y)}" width="${String(width)}" height="${String(cell.height)}" fill="${run.cells[0]?.bg ?? colors.harborNight}"/>`;
+      return `<rect x="${String(x)}" y="${String(y)}" width="${String(width)}" height="${String(cell.height)}" fill="${resolve(run.cells[0]?.bg ?? "background", colors)}"/>`;
     });
 }
 
@@ -63,7 +76,7 @@ function span(glyphs: readonly Cell[]): number {
 
 // Texts draws each stretch of a row in one style, from its first to its last glyph,
 // stretched to its cells so it stays on the grid in any monospace font.
-function texts(row: readonly Cell[], y: number): string[] {
+function texts(row: readonly Cell[], y: number, colors: Terminal): string[] {
   return runs(row, (glyph) => `${glyph.fg} ${String(glyph.bold)} ${String(glyph.dim)}`).flatMap((run) => {
     const start = run.cells.findIndex(inked);
     const end = run.cells.findLastIndex(inked);
@@ -78,21 +91,27 @@ function texts(row: readonly Cell[], y: number): string[] {
     const bold = first.bold ? ` font-weight="700"` : "";
     const dim = first.dim ? ` fill-opacity="0.5"` : "";
     return [
-      `<text x="${String(x)}" y="${String(y + cell.height / 2)}" textLength="${String(span(drawn) * cell.width)}" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="${first.fg}"${bold}${dim}>${escape(text)}</text>`,
+      `<text x="${String(x)}" y="${String(y + cell.height / 2)}" textLength="${String(span(drawn) * cell.width)}" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="${resolve(first.fg, colors)}"${bold}${dim}>${escape(text)}</text>`,
     ];
   });
 }
 
-// Frame draws a screen as a dark rounded panel with the screen's cells on the grid.
-export function frame(screen: Screen): Drawing {
+// Frame draws a screen in a mode as a window: a rounded surface with a hairline edge, a bar of three dots, and the
+// screen's cells on the grid below it.
+export function frame(screen: Screen, mode: Mode): Drawing {
+  const colors = terminal(mode);
+  const { line } = palette(mode);
   const width = screen.cols * cell.width + 2 * padding;
-  const height = screen.rows * cell.height + 2 * padding;
-  const rows = screen.cells.map((row, index) => ({ row, y: padding + index * cell.height }));
+  const height = bar + screen.rows * cell.height + 2 * padding;
+  const rows = screen.cells.map((row, index) => ({ row, y: bar + padding + index * cell.height }));
+  const inset = measures.hairline / 2;
+  const dots = [0, 1, 2].map((index) => `<circle cx="${String(padding + index * 10)}" cy="${String(padding)}" r="3" fill="${line}"/>`);
   const body = [
     `<g font-family="${stack("mono")}" font-size="${String(size)}">`,
-    `<rect width="${String(width)}" height="${String(height)}" rx="8" fill="${colors.harborNight}"/>`,
-    ...rows.flatMap(({ row, y }) => backgrounds(row, y)),
-    ...rows.flatMap(({ row, y }) => texts(row, y)),
+    `<rect x="${String(inset)}" y="${String(inset)}" width="${String(width - 2 * inset)}" height="${String(height - 2 * inset)}" rx="${String(measures.radius)}" fill="${colors.background}" stroke="${line}" stroke-width="${String(measures.hairline)}"/>`,
+    ...dots,
+    ...rows.flatMap(({ row, y }) => backgrounds(row, y, colors)),
+    ...rows.flatMap(({ row, y }) => texts(row, y, colors)),
     `</g>`,
   ].join("\n");
   return { width, height, body };

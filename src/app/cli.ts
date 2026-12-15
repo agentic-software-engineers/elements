@@ -9,7 +9,7 @@ import { pictures } from "../features/architecture/draw.ts";
 import { views } from "../features/navigation/draw.ts";
 
 const usage =
-  "usage: elements terminal <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n";
+  "usage: elements terminal [--mode light|dark] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n";
 
 // Write puts each drawing in a file of its name in a folder and lists the files.
 async function write(drawings: readonly { name: string; drawing: Drawing }[], folder: string): Promise<string> {
@@ -26,11 +26,11 @@ async function write(drawings: readonly { name: string; drawing: Drawing }[], fo
 
 // Main runs one command and returns what it prints, or nothing when the call names none it knows.
 async function main(args: string[]): Promise<string | undefined> {
-  const { positionals } = parseArgs({ args, allowPositionals: true });
+  const { positionals, values } = parseArgs({ args, allowPositionals: true, options: { mode: { type: "string", default: "dark" } } });
   const [command, first, second, ...rest] = positionals;
   // The terminal command draws the screen a file keeps.
-  if (command === "terminal" && first !== undefined && second === undefined) {
-    return await document(frame(await read(await readFile(first, "utf8"))));
+  if (command === "terminal" && first !== undefined && second === undefined && (values.mode === "light" || values.mode === "dark")) {
+    return await document(frame(await read(await readFile(first, "utf8")), values.mode));
   }
   // The navigation command writes each view of a walk to the out folder and lists the files.
   if (command === "navigation" && first !== undefined && second !== undefined && rest.length === 0) {
