@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/agentic-software-engineers/elements/compare/v0.3.0...v0.4.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **architecture:** draw views in style C, light and dark ([#39](https://github.com/agentic-software-engineers/elements/issues/39))
+
+### Features
+
+* **architecture:** draw views in style C, light and dark ([#39](https://github.com/agentic-software-engineers/elements/issues/39)) ([fd85e7b](https://github.com/agentic-software-engineers/elements/commit/fd85e7bd9bf5ba007ed5b40a3475cd73ef4280c6))
+* **theme:** set text in Geist, embedded in each drawing ([#37](https://github.com/agentic-software-engineers/elements/issues/37)) ([db0488b](https://github.com/agentic-software-engineers/elements/commit/db0488b42b4ae6495115f8b85f2c006ef1d2d677))
+
 ## [0.3.0](https://github.com/agentic-software-engineers/elements/compare/v0.2.0...v0.3.0) (2026-12-15)
 
 
