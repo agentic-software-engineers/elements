@@ -56,13 +56,15 @@ export function theme(): string {
 }
 
 // Tailwind writes the Tailwind v4 theme that brings the ASE variables in as utilities, such as bg-ase-canvas,
-// font-ase-mono and rounded-ase-element.
+// font-ase-mono and rounded-ase-element, with the dark variant following the dark class.
 export function tailwind(): string {
   const role = roles("light").map((each) => `  --color-ase-${kebab(each.name)}: var(--ase-${kebab(each.name)});`);
   const brand = Object.keys(colors).map((name) => `  --color-ase-${kebab(name)}: var(--ase-${kebab(name)});`);
   return [
     "/* The ASE theme for Tailwind v4, written from the artwork copy by src/features/kit/themes.ts. */",
     '@import "./ase.css";',
+    "",
+    "@custom-variant dark (&:is(.dark *));",
     "",
     "@theme inline {",
     ...brand,

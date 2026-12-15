@@ -63,3 +63,25 @@ jobs:
           npx --yes --package "${package}" elements architecture "${TESTDATA}/features/architecture/testdata/model" views
           cmp views/container.dark.svg "${TESTDATA}/features/architecture/testdata/container.dark.svg"
           cmp views/container.light.svg "${TESTDATA}/features/architecture/testdata/container.light.svg"
+
+      # import the icons and resolve the themes from the packed package as a React project does
+      - name: Use the packed icons and themes
+        working-directory: ${{ runner.temp }}
+        run: |
+          package="$(ls "${RUNNER_TEMP}"/agentic-software-engineers-elements-*.tgz)"
+          mkdir kit && cd kit
+          npm init --yes > /dev/null
+          npm install --no-audit --no-fund "${package}" react@19.3.1 react-dom@19.3.1
+          node --input-type=module --eval '
+            import { readFileSync } from "node:fs";
+            import { fileURLToPath } from "node:url";
+            import { createElement } from "react";
+            import { renderToStaticMarkup } from "react-dom/server";
+            import { Check, CheckIcon } from "@agentic-software-engineers/elements/icons";
+            const markup = renderToStaticMarkup(createElement(Check));
+            if (CheckIcon !== Check || !markup.startsWith("<svg") || !markup.includes("ase-icon-check")) throw new Error(markup);
+            for (const name of ["themes", "themes/tailwind"]) {
+              const css = readFileSync(fileURLToPath(import.meta.resolve(`@agentic-software-engineers/elements/${name}`)), "utf8");
+              if (!css.includes("--ase-")) throw new Error(`${name} holds no --ase- variables`);
+            }
+          '

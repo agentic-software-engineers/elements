@@ -25,6 +25,16 @@ test("an icon takes the lucide props", () => {
   assert.match(found, /class="ase-icon ase-icon-dot-ring size-8" aria-label="dot">/);
 });
 
+// Only an accessibility prop with a value describes an icon, and content alone leaves it decoration.
+test("an accessibility prop with a value describes an icon", () => {
+  const hidden = (props: Record<string, unknown>): boolean => renderToStaticMarkup(createElement(Dot, props)).includes('aria-hidden="true"');
+
+  assert.deepEqual(
+    [hidden({ role: "img" }), hidden({ title: "dot" }), hidden({ "aria-label": undefined }), hidden({ children: createElement("title", null, "dot") })],
+    [false, false, true, true],
+  );
+});
+
 // A component carries the name it is exported by.
 test("an icon carries its PascalCase name", () => {
   assert.deepEqual([Dot.displayName, pascal("chevrons-up-down")], ["DotRing", "ChevronsUpDown"]);

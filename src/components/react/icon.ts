@@ -28,8 +28,9 @@ export function pascal(name: string): string {
 export function icon(name: string, shapes: readonly Shape[]): Icon {
   const component = forwardRef<SVGSVGElement, IconProps>(
     ({ size = grid, color = "currentColor", strokeWidth = stroke, absoluteStrokeWidth = false, className, children, ...rest }, ref) => {
-      // An icon without a label or content of its own is decoration, which assistive technology passes over.
-      const labelled = children !== undefined || Object.keys(rest).some((key) => key.startsWith("aria-"));
+      // An icon is decoration that assistive technology passes over, unless an aria, role or title prop with a value
+      // describes it, as lucide-react's hasA11yProp reads it.
+      const labelled = Object.entries(rest).some(([key, value]) => (key.startsWith("aria-") || key === "role" || key === "title") && value != null);
       return createElement(
         "svg",
         {
