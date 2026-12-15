@@ -8,6 +8,6 @@ test("a tag sits on a chip of the fill", () => {
 
   assert.deepEqual(
     [found.split("\n")[0], [...found.matchAll(/<text x="(\d+)"[^>]*>([^<]+)</g)].map((match) => `${match[1] ?? ""} ${match[2] ?? ""}`)],
-    ['<rect x="28" y="40" width="152" height="16" fill="#101414"/>', ["32 unit", "72 [Node: Linux]"]],
+    ['<rect x="28" y="40" width="126" height="16" fill="#101414"/>', ["32 unit", "64 [Node: Linux]"]],
   );
 });

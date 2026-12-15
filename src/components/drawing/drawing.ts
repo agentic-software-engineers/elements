@@ -1,3 +1,5 @@
+import { embed, stack } from "../../theme/fonts.ts";
+
 // A drawing is a piece of SVG with its own size, drawn from its top left corner, which a larger drawing places.
 export interface Drawing {
   readonly width: number;
@@ -10,10 +12,17 @@ export function place(drawing: Drawing, x: number, y: number, scale = 1): string
   return `<g transform="translate(${String(x)} ${String(y)}) scale(${String(scale)})">\n${drawing.body}\n</g>`;
 }
 
-// Document writes a drawing as an SVG file of its size.
-export function document(drawing: Drawing): string {
-  const { width, height } = drawing;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}">\n${drawing.body}\n</svg>\n`;
+// Document writes a drawing as an SVG file of its size, with the fonts its text uses cut to its characters.
+export async function document(drawing: Drawing): Promise<string> {
+  const { width, height, body } = drawing;
+  const words = body
+    .replaceAll(/<[^>]*>/g, "")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
+  const families = (["sans", "mono"] as const).filter((family) => body.includes(stack(family)));
+  const style = families.length === 0 ? "" : `<style>${await embed(words, families)}</style>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}">\n${style}${body}\n</svg>\n`;
 }
 
 // Escape writes text so markup characters read as text.

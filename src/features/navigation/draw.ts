@@ -4,7 +4,7 @@ import { elbow } from "../../components/connector/elbow.ts";
 import { background, place, type Drawing } from "../../components/drawing/drawing.ts";
 import { frame } from "../../components/terminal/frame.ts";
 import { read } from "../../components/terminal/screen.ts";
-import { fit, text } from "../../components/text/text.ts";
+import { body, caption, fit, measure, text } from "../../components/text/text.ts";
 import { neutral } from "../../theme/neutral.ts";
 import { colors } from "../../theme/tokens.ts";
 import { layout, type Box, type Placed } from "./layout.ts";
@@ -23,16 +23,17 @@ interface Shape extends Box {
   draw(x: number, y: number): string;
 }
 
-// Screens draw at half size, a caption sits under each, and text runs in cells of the monospace font.
+// Screens draw at half size, a line of text sits under each, and a label's name stands out in the strong type.
 const scale = 0.5;
-const caption = 32;
-const glyph = 8;
+const under = 32;
+const strong = { ...body, weight: 600 };
 // The size of a screen where a walk kept none to measure.
 const screen = { width: 672, height: 416 } as const;
 
 // Label is a one-line box of two parts: a name in Foam and a detail after it.
 function label(name: string, detail: string, detailFill: string, dashed: boolean): Shape {
-  const width = Math.ceil(((name.length + 2 + detail.length) * glyph + 24) / 16) * 16;
+  const named = measure(name, strong);
+  const width = Math.ceil((named + 16 + measure(detail, caption) + 24) / 16) * 16;
   const height = 32;
   return {
     width,
@@ -43,7 +44,7 @@ function label(name: string, detail: string, detailFill: string, dashed: boolean
       const outline = dashed
         ? `<rect x="${String(x)}" y="${String(y)}" width="${String(width)}" height="${String(height)}" rx="16" fill="none" stroke="${neutral.border}" stroke-dasharray="4 4"/>`
         : `<rect x="${String(x)}" y="${String(y)}" width="${String(width)}" height="${String(height)}" rx="6" fill="${neutral.panel}" stroke="${neutral.border}"/>`;
-      return [outline, text(x + 12, y + height / 2, name, colors.foam, { bold: true }), text(x + 12 + (name.length + 2) * glyph, y + height / 2, detail, detailFill)].join("\n");
+      return [outline, text(x + 12, y + height / 2, name, colors.foam, strong), text(Math.round(x + 12 + named + 16), y + height / 2, detail, detailFill, caption)].join("\n");
     },
   };
 }
@@ -56,7 +57,7 @@ function panel(question: Question, frames: ReadonlyMap<string, Drawing>, childre
   const words = fit(question.trail.at(-1) ?? "", width);
   return {
     width,
-    height: shown + caption,
+    height: shown + under,
     anchor: shown / 2,
     children,
     draw: (x, y) => {
@@ -72,7 +73,7 @@ function panel(question: Question, frames: ReadonlyMap<string, Drawing>, childre
       if (words === "") {
         return picture;
       }
-      return [picture, text(x, y + shown + caption / 2, words, neutral.caption)].join("\n");
+      return [picture, text(x, y + shown + under / 2, words, neutral.caption, caption)].join("\n");
     },
   };
 }

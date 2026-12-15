@@ -15,7 +15,7 @@ async function styles(): Promise<string> {
 test("the frame draws every style", async (t) => {
   const screen = await read(await styles());
 
-  const svg = document(frame(screen));
+  const svg = await document(frame(screen));
 
   t.assert.fileSnapshot(svg, fileURLToPath(new URL("testdata/styles.svg", import.meta.url)), {
     serializers: [(value: string) => value],

@@ -10,7 +10,7 @@ const folder = fileURLToPath(new URL("testdata/walk/", import.meta.url));
 async function view(name: string): Promise<string> {
   const found = (await views(folder)).find((each) => each.name === name);
   assert.ok(found, `no view ${name}`);
-  return document(found.drawing);
+  return await document(found.drawing);
 }
 
 // A walk draws an overview and one view for each branch of its first question.
