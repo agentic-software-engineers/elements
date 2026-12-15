@@ -187,7 +187,7 @@ function scene(reader: Reader, model: Model, kind: Kind, scope: string): Scene {
 // Parse reads the text of a view file and places it on the model.
 export function parse(text: string, model: Model, file: string): View {
   const reader = new Reader(file);
-  const top = reader.document(text);
+  const top = reader.known(reader.document(text), ["exclude", "place", "routes", "scope", "type"], "");
   const kind = reader.text(top, "type", "");
   // A view is one of the kinds C4 draws.
   if (!kinds.includes(kind)) {
@@ -197,6 +197,7 @@ export function parse(text: string, model: Model, file: string): View {
   const spots = new Map(
     reader.entries(top, "place", "").map(([id, fields]): [string, Spot] => {
       const where = `place.${id}`;
+      reader.known(fields, ["at", "size"], where);
       const element = shown.members.get(id);
       // A view places only what its kind shows around its scope.
       if (element === undefined) {
@@ -272,13 +273,13 @@ export function parse(text: string, model: Model, file: string): View {
       reader.fail(`place.${other.element.id}`, `overlaps place.${a.element.id}`);
     }
   }
-  const named = (item: unknown, where: string): Fields & { from: string; to: string } => {
-    const fields = reader.mapping(item, where);
+  const named = (item: unknown, where: string, keys: readonly string[]): Fields & { from: string; to: string } => {
+    const fields = reader.known(reader.mapping(item, where), ["from", "to", ...keys], where);
     return { ...fields, from: reader.text(fields, "from", where), to: reader.text(fields, "to", where) };
   };
   const excluded = reader.items(top, "exclude", "").map((item, index) => {
     const where = `exclude[${String(index)}]`;
-    const { from, to } = named(item, where);
+    const { from, to } = named(item, where, []);
     // A view leaves out only relationships the model has.
     if (!shown.relationships.some((each) => each.from === from && each.to === to)) {
       reader.fail(where, `names no relationship of the model from ${from} to ${to}`);
@@ -352,7 +353,7 @@ export function parse(text: string, model: Model, file: string): View {
   const shapes = new Map(
     reader.items(top, "routes", "").map((item, index): [string, { points?: Point[]; label?: Point; where: string }] => {
       const where = `routes[${String(index)}]`;
-      const fields = named(item, where);
+      const fields = named(item, where, ["label", "via"]);
       const line = lines.get(`${fields.from}>${fields.to}`);
       // A route shapes a line the view draws.
       if (line === undefined) {

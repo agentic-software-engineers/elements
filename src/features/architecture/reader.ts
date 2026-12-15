@@ -37,6 +37,20 @@ export class Reader {
     return value as Fields;
   }
 
+  // Known checks that a mapping holds only the keys its place takes, which also catches a value a bare comma split
+  // in two.
+  known(fields: Fields, keys: readonly string[], where: string): Fields {
+    const stray = Object.keys(fields).find((key) => !keys.includes(key));
+    // Every key is one the place takes.
+    if (stray !== undefined) {
+      this.fail(
+        where === "" ? stray : `${where}.${stray}`,
+        `is a key beyond ${keys.toSorted().join(", ")}, and a value holding a comma takes quotes`,
+      );
+    }
+    return fields;
+  }
+
   // Text reads a text field that must be there.
   text(fields: Fields, name: string, where: string): string {
     const value = fields[name];

@@ -60,7 +60,8 @@ interface Common {
 // Parse reads the text of a model.yaml into its model.
 export function parse(text: string, file = "model.yaml"): Model {
   const reader = new Reader(file);
-  const top = reader.document(text);
+  const top = reader.known(reader.document(text), ["deployments", "people", "relationships", "systems"], "");
+  const shared = ["description", "icon", "name"];
   const elements = new Map<string, Element>();
   // Add keeps an element under an id of its own in the static model.
   const add = (element: Element, where: string): void => {
@@ -82,11 +83,13 @@ export function parse(text: string, file = "model.yaml"): Model {
   };
   // Each person reads with what they do.
   for (const [id, fields] of reader.entries(top, "people", "")) {
+    reader.known(fields, shared, `people.${id}`);
     add({ id, type: "person", ...common(fields, `people.${id}`, false) }, `people.${id}`);
   }
   // Each software system reads with its containers and their components.
   for (const [id, fields] of reader.entries(top, "systems", "")) {
     const where = `systems.${id}`;
+    reader.known(fields, [...shared, "containers", "external"], where);
     const external = fields["external"];
     // An external system says so with true or false.
     if (external !== undefined && typeof external !== "boolean") {
@@ -96,10 +99,12 @@ export function parse(text: string, file = "model.yaml"): Model {
     // Each container reads with its technology and its components.
     for (const [container, inner] of reader.entries(fields, "containers", where)) {
       const at = `${where}.containers.${container}`;
+      reader.known(inner, [...shared, "components", "technology"], at);
       add({ id: container, type: "container", ...common(inner, at, true), parent: id }, at);
       // Each component reads with its technology.
       for (const [component, part] of reader.entries(inner, "components", at)) {
         const spot = `${at}.components.${component}`;
+        reader.known(part, [...shared, "technology"], spot);
         add({ id: component, type: "component", ...common(part, spot, true), parent: container }, spot);
       }
     }
@@ -113,7 +118,7 @@ export function parse(text: string, file = "model.yaml"): Model {
   const lines = (fields: Fields, where: string, known: (id: string) => boolean): Relationship[] =>
     reader.items(fields, "relationships", where).map((item, index) => {
       const at = `${where === "" ? "" : `${where}.`}relationships[${String(index)}]`;
-      const line = reader.mapping(item, at);
+      const line = reader.known(reader.mapping(item, at), ["description", "from", "tags", "technology", "to"], at);
       const from = reader.text(line, "from", at);
       const to = reader.text(line, "to", at);
       // A relationship joins elements the model lists.
@@ -156,6 +161,7 @@ export function parse(text: string, file = "model.yaml"): Model {
   const environments = new Map(
     reader.entries(top, "deployments", "").map(([id, fields]): [string, Environment] => {
       const where = `deployments.${id}`;
+      reader.known(fields, ["name", "nodes", "relationships"], where);
       const placed = new Map<string, Element>();
       // Keep holds an element of the deployment under an id the deployment holds once.
       const keep = (found: Element, at: string): void => {
@@ -167,6 +173,7 @@ export function parse(text: string, file = "model.yaml"): Model {
       };
       // Node reads a deployment node with its instances, its infrastructure and the nodes inside it.
       const node = (key: string, inner: Fields, at: string, parent?: string): void => {
+        reader.known(inner, [...shared, "infrastructure", "instances", "nodes", "technology"], at);
         keep({ id: key, type: "node", ...common(inner, at, true), ...(parent === undefined ? {} : { parent }) }, at);
         // Each instance runs a container or a system of the model.
         for (const [index, item] of reader.items(inner, "instances", at).entries()) {
@@ -181,6 +188,7 @@ export function parse(text: string, file = "model.yaml"): Model {
         // Each infrastructure node reads with its technology.
         for (const [part, fields] of reader.entries(inner, "infrastructure", at)) {
           const spot = `${at}.infrastructure.${part}`;
+          reader.known(fields, [...shared, "technology"], spot);
           keep({ id: part, type: "infrastructure", ...common(fields, spot, true), parent: key }, spot);
         }
         // Each node inside reads the same way.
