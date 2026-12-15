@@ -7,9 +7,9 @@ export interface Drawing {
   readonly body: string;
 }
 
-// Place puts a drawing at a spot of a larger one, at a scale.
-export function place(drawing: Drawing, x: number, y: number, scale = 1): string {
-  return `<g transform="translate(${String(x)} ${String(y)}) scale(${String(scale)})">\n${drawing.body}\n</g>`;
+// Place puts a drawing at a spot of a larger one.
+export function place(drawing: Drawing, x: number, y: number): string {
+  return `<g transform="translate(${String(x)} ${String(y)})">\n${drawing.body}\n</g>`;
 }
 
 // Document writes a drawing as an SVG file of its size, with the fonts its text uses cut to its characters.
@@ -21,7 +21,9 @@ export async function document(drawing: Drawing): Promise<string> {
     .replaceAll("&gt;", ">")
     .replaceAll("&amp;", "&");
   const families = (["sans", "mono"] as const).filter((family) => body.includes(stack(family)));
-  const style = families.length === 0 ? "" : `<style>${await embed(words, families)}</style>\n`;
+  // Text keeps every character as it is, so code and terminal output show their own characters.
+  const plain = "text{font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0}";
+  const style = families.length === 0 ? "" : `<style>${await embed(words, families)}${plain}</style>\n`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}">\n${style}${body}\n</svg>\n`;
 }
 

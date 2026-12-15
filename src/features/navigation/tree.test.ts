@@ -8,7 +8,7 @@ const folder = fileURLToPath(new URL("testdata/walk/", import.meta.url));
 
 // Tree folds the fixture walk.
 async function tree(): Promise<Question> {
-  return fold(await load(folder));
+  return fold((await load(folder)).paths);
 }
 
 // The question an answer leads to, failing where it leads elsewhere.

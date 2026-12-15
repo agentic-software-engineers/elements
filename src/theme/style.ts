@@ -58,6 +58,7 @@ interface Tokens {
   readonly icon: { readonly size: number; readonly set: string };
   readonly depth: { readonly base: number; readonly step: number };
   readonly lines: { readonly arrow: { readonly leg: number } };
+  readonly ansi: Record<Mode, Record<string, string>>;
 }
 
 const tokens = JSON.parse(readFileSync(new URL("style/tokens.json", artwork), "utf8")) as Tokens;
@@ -84,6 +85,33 @@ export function palette(mode: Mode): Palette {
     accentText: value("accentText"),
     accentFill: value("accentFill"),
     accentOpacity: roles["accentFill"]?.opacity ?? 1,
+  };
+}
+
+// A terminal is the colors a screen draws in for a mode: its default text, its page, and the 16 named colors.
+export interface Terminal {
+  readonly foreground: string;
+  readonly background: string;
+  readonly named: readonly string[];
+}
+
+// Terminal reads the colors of the screens of a mode, each named color a role of the mode or a color of its own,
+// on the surface a screen's window shows.
+export function terminal(mode: Mode): Terminal {
+  const map = tokens.ansi[mode];
+  // Color reads an entry of the map as a role of the mode or a color of its own.
+  const color = (key: string): string => {
+    const entry = map[key];
+    // Every entry a screen uses stands in the map.
+    if (entry === undefined) {
+      throw new Error(`artwork/style/tokens.json: ansi.${mode}.${key} is missing`);
+    }
+    return entry.startsWith("#") ? entry : (tokens.modes[mode][entry]?.value ?? entry);
+  };
+  return {
+    foreground: color("foreground"),
+    background: palette(mode).surface,
+    named: Array.from({ length: 16 }, (_, index) => color(String(index))),
   };
 }
 
