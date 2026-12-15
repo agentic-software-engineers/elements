@@ -64,14 +64,18 @@ jobs:
           cmp views/container.dark.svg "${TESTDATA}/features/architecture/testdata/container.dark.svg"
           cmp views/container.light.svg "${TESTDATA}/features/architecture/testdata/container.light.svg"
 
-      # import the icons and resolve the themes from the packed package as a React project does
+      # import the icons and resolve the themes from the packed package as a React project does, with React from the
+      # locked install
       - name: Use the packed icons and themes
         working-directory: ${{ runner.temp }}
+        env:
+          LOCKED: ${{ github.workspace }}/node_modules
         run: |
           package="$(ls "${RUNNER_TEMP}"/agentic-software-engineers-elements-*.tgz)"
-          mkdir kit && cd kit
-          npm init --yes > /dev/null
-          npm install --no-audit --no-fund "${package}" react@19.3.1 react-dom@19.3.1
+          mkdir -p kit/node_modules/@agentic-software-engineers/elements && cd kit
+          tar -xzf "${package}" --strip-components=1 -C node_modules/@agentic-software-engineers/elements
+          ln -s "${LOCKED}/react" "${LOCKED}/react-dom" "${LOCKED}/scheduler" node_modules/
+          echo '{"type":"module"}' > package.json
           node --input-type=module --eval '
             import { readFileSync } from "node:fs";
             import { fileURLToPath } from "node:url";
