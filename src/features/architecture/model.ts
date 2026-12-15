@@ -1,3 +1,4 @@
+import { kinds } from "../../theme/style.ts";
 import { Reader, type Fields } from "./reader.ts";
 
 // The types of element the C4 model knows: people and software systems, the containers a system runs and the
@@ -9,15 +10,15 @@ export const tags = ["control", "traffic"] as const;
 export type Tag = (typeof tags)[number];
 
 // An element is one thing of the model, inside the element it names as its parent. An element of a deployment that
-// runs a container or a system names it as the element it is an instance of. Its icon names a picture of the ASE
-// icon set, in place of the picture of its type.
+// runs a container or a system names it as the element it is an instance of. Its kind says what it is at run time,
+// one of the kinds of the ASE style, and picks its icon.
 export interface Element {
   readonly id: string;
   readonly type: Type;
   readonly name: string;
   readonly description: string;
   readonly technology?: string;
-  readonly icon?: string;
+  readonly kind: string;
   readonly external?: boolean;
   readonly parent?: string;
   readonly of?: string;
@@ -54,14 +55,14 @@ interface Common {
   name: string;
   description: string;
   technology?: string;
-  icon?: string;
+  kind: string;
 }
 
 // Parse reads the text of a model.yaml into its model.
 export function parse(text: string, file = "model.yaml"): Model {
   const reader = new Reader(file);
   const top = reader.known(reader.document(text), ["deployments", "people", "relationships", "systems"], "");
-  const shared = ["description", "icon", "name"];
+  const shared = ["description", "kind", "name"];
   const elements = new Map<string, Element>();
   // Add keeps an element under an id of its own in the static model.
   const add = (element: Element, where: string): void => {
@@ -71,20 +72,22 @@ export function parse(text: string, file = "model.yaml"): Model {
     }
     elements.set(element.id, element);
   };
-  // Common reads the fields every element shares, with a technology where its type asks for one.
-  const common = (fields: Fields, where: string, technology: boolean): Common => {
-    const icon = reader.maybe(fields, "icon", where);
-    const base = {
-      name: reader.text(fields, "name", where),
-      description: reader.text(fields, "description", where),
-      ...(icon === undefined ? {} : { icon }),
-    };
+  const listed = [...kinds.keys()].toSorted().join(", ");
+  // Common reads the fields every element shares, with a technology where its type asks for one, and its kind or the
+  // kind its type falls back on.
+  const common = (fields: Fields, where: string, technology: boolean, fallback?: string): Common => {
+    const kind = fallback === undefined ? reader.text(fields, "kind", where) : (reader.maybe(fields, "kind", where) ?? fallback);
+    // A kind is one the style draws.
+    if (!kinds.has(kind)) {
+      reader.fail(`${where}.kind`, `names a kind beyond ${listed}: ${kind}`);
+    }
+    const base = { name: reader.text(fields, "name", where), description: reader.text(fields, "description", where), kind };
     return technology ? { ...base, technology: reader.text(fields, "technology", where) } : base;
   };
   // Each person reads with what they do.
   for (const [id, fields] of reader.entries(top, "people", "")) {
     reader.known(fields, shared, `people.${id}`);
-    add({ id, type: "person", ...common(fields, `people.${id}`, false) }, `people.${id}`);
+    add({ id, type: "person", ...common(fields, `people.${id}`, false, "person") }, `people.${id}`);
   }
   // Each software system reads with its containers and their components.
   for (const [id, fields] of reader.entries(top, "systems", "")) {
@@ -95,7 +98,8 @@ export function parse(text: string, file = "model.yaml"): Model {
     if (external !== undefined && typeof external !== "boolean") {
       reader.fail(`${where}.external`, "is neither true nor false");
     }
-    add({ id, type: "system", ...common(fields, where, false), ...(external === true ? { external } : {}) }, where);
+    // An internal system falls back on the system kind, and an external one says what it is.
+    add({ id, type: "system", ...common(fields, where, false, external === true ? undefined : "system"), ...(external === true ? { external } : {}) }, where);
     // Each container reads with its technology and its components.
     for (const [container, inner] of reader.entries(fields, "containers", where)) {
       const at = `${where}.containers.${container}`;

@@ -12,6 +12,7 @@
     "elements": "dist/app/cli.js"
   },
   "files": [
+    "artwork",
     "dist"
   ],
   "engines": {

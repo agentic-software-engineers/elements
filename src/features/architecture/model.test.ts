@@ -10,13 +10,14 @@ systems:
     name: service
     description: serves
     containers:
-      api: {name: api, technology: Go, description: answers}
+      api: {name: api, kind: module, technology: Go, description: answers}
       store:
         name: store
+        kind: daemon
         technology: SQL
         description: keeps
         components:
-          index: {name: index, technology: B-tree, description: finds}
+          index: {name: index, kind: module, technology: B-tree, description: finds}
 `;
 
 const deployment = `deployments:
@@ -25,11 +26,12 @@ const deployment = `deployments:
     nodes:
       host:
         name: host
+        kind: machine
         technology: Linux
         description: runs it
         instances: [api]
         infrastructure:
-          wall: {name: wall, technology: nftables, description: filters}
+          wall: {name: wall, kind: module, technology: nftables, description: filters}
 `;
 
 // A model reads each element with its type and parent, its relationships, and its deployments.
@@ -54,24 +56,27 @@ test("a model reads elements, relationships and deployments", () => {
 test("a model names the field of each problem", () => {
   const cases: Record<string, RegExp> = {
     "people:\n  user: {name: user}\n": /model.yaml: people.user.description is missing/,
-    "systems:\n  s: {name: s, description: d, containers: {c: {name: c, description: d}}}\n": /systems.s.containers.c.technology is missing/,
+    "systems:\n  s: {name: s, description: d, containers: {c: {name: c, kind: module, description: d}}}\n": /systems.s.containers.c.technology is missing/,
     "systems:\n  s: {name: s, description: d, external: yes please}\n": /systems.s.external is neither true nor false/,
     "people:\n  a: {name: a, description: d}\nsystems:\n  a: {name: a, description: d}\n": /systems.a repeats the id a/,
     [`${system}relationships:\n  - {from: api, to: store, technology: SQL}\n`]: /relationships\[0\].description is missing/,
     [`${system}relationships:\n  - {from: api, to: store, description: writes to}\n`]: /relationships\[0\].technology is missing, a line between containers names its protocol/,
     [`${system}relationships:\n  - {from: api, to: ghost, description: d}\n`]: /relationships\[0\].to names no element of the model: ghost/,
-    [`${system}deployments:\n  live: {name: live, nodes: {host: {name: host, description: d}}}\n`]: /deployments.live.nodes.host.technology is missing/,
-    [`${system}deployments:\n  live: {name: live, nodes: {host: {name: host, technology: t, description: d, instances: [index]}}}\n`]:
+    [`${system}deployments:\n  live: {name: live, nodes: {host: {name: host, kind: machine, description: d}}}\n`]: /deployments.live.nodes.host.technology is missing/,
+    [`${system}deployments:\n  live: {name: live, nodes: {host: {name: host, kind: module, technology: t, description: d, instances: [index]}}}\n`]:
       /deployments.live.nodes.host.instances\[0\] names no container or software system of the model: index/,
-    [`${system}deployments:\n  live: {name: live, nodes: {host: {name: host, technology: t, description: d, instances: [api, api]}}}\n`]:
+    [`${system}deployments:\n  live: {name: live, nodes: {host: {name: host, kind: module, technology: t, description: d, instances: [api, api]}}}\n`]:
       /deployments.live.nodes.host.instances\[1\] repeats the id api in this deployment/,
     [`${system}relationships:\n  - {from: api, to: store, description: d, technology: t, tags: [loud]}\n`]:
       /relationships\[0\].tags\[0\] names a tag beyond control and traffic: loud/,
     [`${system}relationships:\n  - {from: api, to: store, description: d, technology: t, tags: [control, traffic]}\n`]:
       /relationships\[0\].tags holds more than one of control and traffic/,
-    "people:\n  user: {name: user, description: d, icon: [one]}\n": /people.user.icon is missing/,
+    "people:\n  user: {name: user, description: d, kind: [one]}\n": /people.user.kind is missing/,
+    [`${system}deployments:\n  live: {name: live, nodes: {host: {name: host, technology: t, description: d}}}\n`]: /deployments.live.nodes.host.kind is missing/,
+    "systems:\n  s: {name: s, description: d, external: true}\n": /systems.s.kind is missing/,
+    "people:\n  user: {name: user, description: d, kind: wizard}\n": /people.user.kind names a kind beyond app, cli, .*: wizard/,
     "people:\n  user: {name: user, description: builds the cage, and the VM}\n":
-      /people.user.and the VM is a key beyond description, icon, name, and a value holding a comma takes quotes/,
+      /people.user.and the VM is a key beyond description, kind, name, and a value holding a comma takes quotes/,
     [`${system}relationships:\n  - {from: api, to: store, description: d, technology: t, label: x}\n`]: /relationships\[0\].label is a key beyond/,
     "people: {}\nsystem: {}\n": /model.yaml: system is a key beyond deployments, people, relationships, systems/,
     "people: [one]\n": /model.yaml: people is not a mapping/,
@@ -87,20 +92,26 @@ test("a model names the field of each problem", () => {
 // Components in one container share a process, so their lines may leave the protocol open.
 test("a line inside one container leaves its technology open", () => {
   const found = parse(
-    `${system.replace("index: {name: index, technology: B-tree, description: finds}", "index: {name: index, technology: B-tree, description: finds}\n          cache: {name: cache, technology: LRU, description: holds}")}relationships:\n  - {from: index, to: cache, description: fills}\n`,
+    `${system.replace("index: {name: index, kind: module, technology: B-tree, description: finds}", "index: {name: index, kind: module, technology: B-tree, description: finds}\n          cache: {name: cache, kind: module, technology: LRU, description: holds}")}relationships:\n  - {from: index, to: cache, description: fills}\n`,
   );
 
   assert.deepEqual(found.relationships, [{ from: "index", to: "cache", description: "fills" }]);
 });
 
-// An element may name its own icon, which its instances keep, and a relationship may name what it carries.
-test("a model reads icons and tags", () => {
+// People and internal systems fall back on their own kind, instances keep the kind of what they run, and a
+// relationship may name what it carries.
+test("a model reads kinds and tags", () => {
   const found = parse(
-    `${system.replace("api: {name: api,", "api: {name: api, icon: filter,")}relationships:\n  - {from: api, to: store, description: writes to, technology: SQL, tags: [traffic]}\n${deployment}`,
+    `${system}relationships:\n  - {from: api, to: store, description: writes to, technology: SQL, tags: [traffic]}\n${deployment}`,
   );
 
   assert.deepEqual(
-    [found.elements.get("api")?.icon, found.environments.get("live")?.elements.get("api")?.icon, found.relationships[0]?.tags],
-    ["filter", "filter", ["traffic"]],
+    [
+      found.elements.get("user")?.kind,
+      found.elements.get("service")?.kind,
+      found.environments.get("live")?.elements.get("api")?.kind,
+      found.relationships[0]?.tags,
+    ],
+    ["person", "system", "module", ["traffic"]],
   );
 });
