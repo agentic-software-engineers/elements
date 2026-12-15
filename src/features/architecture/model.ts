@@ -4,14 +4,20 @@ import { Reader, type Fields } from "./reader.ts";
 // components a container holds, and for deployments the nodes things run on and the infrastructure beside them.
 export type Type = "person" | "system" | "container" | "component" | "node" | "infrastructure";
 
+// The tags a relationship may carry: traffic for the data it moves, control for the commands it gives.
+export const tags = ["control", "traffic"] as const;
+export type Tag = (typeof tags)[number];
+
 // An element is one thing of the model, inside the element it names as its parent. An element of a deployment that
-// runs a container or a system names it as the element it is an instance of.
+// runs a container or a system names it as the element it is an instance of. Its icon names a picture of the ASE
+// icon set, in place of the picture of its type.
 export interface Element {
   readonly id: string;
   readonly type: Type;
   readonly name: string;
   readonly description: string;
   readonly technology?: string;
+  readonly icon?: string;
   readonly external?: boolean;
   readonly parent?: string;
   readonly of?: string;
@@ -23,6 +29,7 @@ export interface Relationship {
   readonly to: string;
   readonly description: string;
   readonly technology?: string;
+  readonly tags?: readonly Tag[];
 }
 
 // An environment is one deployment: its nodes, infrastructure and instances by id, and the relationships among
@@ -47,6 +54,7 @@ interface Common {
   name: string;
   description: string;
   technology?: string;
+  icon?: string;
 }
 
 // Parse reads the text of a model.yaml into its model.
@@ -64,7 +72,12 @@ export function parse(text: string, file = "model.yaml"): Model {
   };
   // Common reads the fields every element shares, with a technology where its type asks for one.
   const common = (fields: Fields, where: string, technology: boolean): Common => {
-    const base = { name: reader.text(fields, "name", where), description: reader.text(fields, "description", where) };
+    const icon = reader.maybe(fields, "icon", where);
+    const base = {
+      name: reader.text(fields, "name", where),
+      description: reader.text(fields, "description", where),
+      ...(icon === undefined ? {} : { icon }),
+    };
     return technology ? { ...base, technology: reader.text(fields, "technology", where) } : base;
   };
   // Each person reads with what they do.
@@ -120,7 +133,24 @@ export function parse(text: string, file = "model.yaml"): Model {
       if (across && technology === undefined) {
         reader.fail(`${at}.technology`, "is missing, a line between containers names its protocol");
       }
-      return { from, to, description, ...(technology === undefined ? {} : { technology }) };
+      const marks = reader.items(line, "tags", at).map((tag, spot) => {
+        // Each tag is one the drawing knows.
+        if (!tags.some((known) => known === tag)) {
+          reader.fail(`${at}.tags[${String(spot)}]`, `names a tag beyond ${tags.join(" and ")}: ${String(tag)}`);
+        }
+        return tag as Tag;
+      });
+      // A line moves data or gives commands, one of the two.
+      if (marks.length > 1) {
+        reader.fail(`${at}.tags`, `holds more than one of ${tags.join(" and ")}`);
+      }
+      return {
+        from,
+        to,
+        description,
+        ...(technology === undefined ? {} : { technology }),
+        ...(marks.length === 0 ? {} : { tags: marks }),
+      };
     });
   const relationships = lines(top, "", (id) => elements.has(id));
   const environments = new Map(

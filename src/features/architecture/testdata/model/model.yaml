@@ -12,9 +12,9 @@ systems:
   partner: {name: partner, external: true, description: receives the finished work}
 
 relationships:
-  - {from: user, to: gateway, description: sends requests to, technology: HTTPS}
-  - {from: gateway, to: worker, description: passes requests to, technology: gRPC}
-  - {from: worker, to: store, description: reads from and writes to, technology: SQL}
+  - {from: user, to: gateway, description: sends requests to, technology: HTTPS, tags: [traffic]}
+  - {from: gateway, to: worker, description: starts jobs on, technology: gRPC, tags: [control]}
+  - {from: worker, to: store, description: reads from and writes to, technology: SQL, tags: [traffic]}
   - {from: worker, to: partner, description: delivers results to, technology: HTTPS}
 
 deployments:

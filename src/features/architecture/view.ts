@@ -1,7 +1,7 @@
 import type { Point } from "../../components/connector/elbow.ts";
 import type { Bounds } from "../../components/node/panel.ts";
 import { fit, wrap } from "../../components/text/text.ts";
-import type { Element, Model, Relationship } from "./model.ts";
+import type { Element, Model, Relationship, Tag } from "./model.ts";
 import { Reader, type Fields } from "./reader.ts";
 
 // One cell of the grid every view is placed on, in pixels.
@@ -29,10 +29,12 @@ export interface Label extends Bounds {
   readonly technology?: string;
 }
 
-// A route is one line of the view: the placed elements it joins, the points it runs through, and its label.
+// A route is one line of the view: the placed elements it joins, the tags of the relationships it stands for, the
+// points it runs through, and its label.
 export interface Route {
   readonly from: string;
   readonly to: string;
+  readonly tags: readonly Tag[];
   readonly points: readonly Point[];
   readonly label: Label;
 }
@@ -312,7 +314,7 @@ export function parse(text: string, model: Model, file: string): View {
     }
     return undefined;
   };
-  const lines = new Map<string, { from: string; to: string; descriptions: string[]; technologies: string[] }>();
+  const lines = new Map<string, { from: string; to: string; tags: Tag[]; descriptions: string[]; technologies: string[] }>();
   // Every relationship of the model shows between whatever stands for its ends, one line for each pair.
   for (const each of shown.relationships) {
     const from = stand(each.from);
@@ -329,11 +331,18 @@ export function parse(text: string, model: Model, file: string): View {
       continue;
     }
     const key = `${from}>${to}`;
-    const line = lines.get(key) ?? { from, to, descriptions: [], technologies: [] };
+    const line = lines.get(key) ?? { from, to, tags: [], descriptions: [], technologies: [] };
     lines.set(key, line);
     // Each description and technology shows once on the line.
     if (!line.descriptions.includes(each.description)) {
       line.descriptions.push(each.description);
+    }
+    // Each tag of a relationship marks the line it shares.
+    for (const tag of each.tags ?? []) {
+      // A tag marks the line once.
+      if (!line.tags.includes(tag)) {
+        line.tags.push(tag);
+      }
     }
     // A technology shows where the relationship names one.
     if (each.technology !== undefined && !line.technologies.includes(each.technology)) {
@@ -404,7 +413,7 @@ export function parse(text: string, model: Model, file: string): View {
     if (covered !== undefined) {
       reader.fail(shape?.where ?? `the line from ${line.from} to ${line.to}`, `has its label on place.${covered.element.id}, give it a spot with a route's label`);
     }
-    return { from: line.from, to: line.to, points, label };
+    return { from: line.from, to: line.to, tags: line.tags.toSorted(), points, label };
   });
   const corners = [
     ...placed.map((each) => ({ x: each.x + each.width, y: each.y + each.height })),

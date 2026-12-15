@@ -8,7 +8,7 @@ import { panel, tag, type Bounds } from "../../components/node/panel.ts";
 import { heading, text } from "../../components/text/text.ts";
 import { blend, neutral } from "../../theme/neutral.ts";
 import { colors } from "../../theme/tokens.ts";
-import { parse as model, type Element } from "./model.ts";
+import { parse as model, type Element, type Tag } from "./model.ts";
 import { cell, parse as view, type View } from "./view.ts";
 
 // A picture is one view drawn, named for the file it goes to.
@@ -54,11 +54,27 @@ const top = legendY + 2 * cell;
 // The share each panel moves its parent's fill toward its own color.
 const wash = 0.05;
 
-// Every relationship draws as one solid arrow, its label saying what it does.
-const stroke: Stroke = { color: neutral.caption, dashed: false, arrow: true };
+// A kind of line is how a relationship draws by its tags: traffic in the accent, control dashed, and every other
+// relationship as a plain arrow, each with its label saying what it does.
+interface Kind {
+  readonly name: string;
+  readonly stroke: Stroke;
+}
 
-// Legend lays out a key for every look and the line the view shows, side by side, and returns it with its width.
-function legend(shown: readonly Look[], lines: boolean): { body: string; width: number } {
+const kinds = {
+  plain: { name: "Relationship", stroke: { color: neutral.caption, dashed: false, arrow: true } },
+  traffic: { name: "Traffic", stroke: { color: colors.currentCyan, dashed: false, arrow: true } },
+  control: { name: "Control", stroke: { color: neutral.caption, dashed: true, arrow: true } },
+} as const satisfies Record<string, Kind>;
+
+// KindOf picks the kind a line draws as, with traffic first where a line carries both.
+function kindOf(tags: readonly Tag[]): Kind {
+  return tags.includes("traffic") ? kinds.traffic : tags.includes("control") ? kinds.control : kinds.plain;
+}
+
+// Legend lays out a key for every look and every kind of line the view shows, side by side, and returns it with its
+// width.
+function legend(shown: readonly Look[], lines: readonly Kind[]): { body: string; width: number } {
   const parts: string[] = [];
   let x = margin;
   // Each look shows its outline and its name.
@@ -69,9 +85,8 @@ function legend(shown: readonly Look[], lines: boolean): { body: string; width: 
     );
     x += 32 + each.name.length * 8 + 24;
   }
-  // The line shows its arrow and what it stands for.
-  if (lines) {
-    const name = "Relationship";
+  // Each kind of line shows its arrow and what it stands for.
+  for (const { name, stroke } of lines) {
     parts.push(route([{ x, y: legendY }, { x: x + 24, y: legendY }], stroke), text(x + 32, legendY, name, neutral.caption));
     x += 32 + name.length * 8 + 24;
   }
@@ -87,7 +102,8 @@ function inside(bounds: Bounds, x: number, y: number): boolean {
 // names over the lines, and the boxes on top.
 export function draw(shown: View, name: string): Drawing {
   const used = Object.values(looks).filter((each) => shown.placed.some((placed) => lookOf(placed.element) === each));
-  const key = legend(used, shown.routes.length > 0);
+  const lines = Object.values(kinds).filter((each) => shown.routes.some((route) => kindOf(route.tags) === each));
+  const key = legend(used, lines);
   const width = Math.max(margin + shown.width + margin, key.width + margin);
   const height = top + shown.height + margin;
   const panels = shown.placed.filter((each) => each.holds);
@@ -104,7 +120,7 @@ export function draw(shown: View, name: string): Drawing {
   };
   const content = [
     ...panels.map((each) => panel(each, lookOf(each.element).color, fill(each.element.id))),
-    ...shown.routes.map((each) => route(each.points, stroke)),
+    ...shown.routes.map((each) => route(each.points, kindOf(each.tags).stroke)),
     ...shown.routes.map((each) =>
       label(each.label, each.label.lines, each.label.technology, beneath(each.label.x + each.label.width / 2, each.label.y + each.label.height / 2)),
     ),

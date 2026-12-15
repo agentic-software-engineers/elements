@@ -65,6 +65,11 @@ test("a model names the field of each problem", () => {
       /deployments.live.nodes.host.instances\[0\] names no container or software system of the model: index/,
     [`${system}deployments:\n  live: {name: live, nodes: {host: {name: host, technology: t, description: d, instances: [api, api]}}}\n`]:
       /deployments.live.nodes.host.instances\[1\] repeats the id api in this deployment/,
+    [`${system}relationships:\n  - {from: api, to: store, description: d, technology: t, tags: [loud]}\n`]:
+      /relationships\[0\].tags\[0\] names a tag beyond control and traffic: loud/,
+    [`${system}relationships:\n  - {from: api, to: store, description: d, technology: t, tags: [control, traffic]}\n`]:
+      /relationships\[0\].tags holds more than one of control and traffic/,
+    "people:\n  user: {name: user, description: d, icon: [one]}\n": /people.user.icon is missing/,
     "people: [one]\n": /model.yaml: people is not a mapping/,
     "people: {a: {name: a}\n": /^Error: model.yaml: Flow map/,
   };
@@ -82,4 +87,16 @@ test("a line inside one container leaves its technology open", () => {
   );
 
   assert.deepEqual(found.relationships, [{ from: "index", to: "cache", description: "fills" }]);
+});
+
+// An element may name its own icon, which its instances keep, and a relationship may name what it carries.
+test("a model reads icons and tags", () => {
+  const found = parse(
+    `${system.replace("api: {name: api,", "api: {name: api, icon: filter,")}relationships:\n  - {from: api, to: store, description: writes to, technology: SQL, tags: [traffic]}\n${deployment}`,
+  );
+
+  assert.deepEqual(
+    [found.elements.get("api")?.icon, found.environments.get("live")?.elements.get("api")?.icon, found.relationships[0]?.tags],
+    ["filter", "filter", ["traffic"]],
+  );
 });
