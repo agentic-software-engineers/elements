@@ -1,19 +1,42 @@
-kinds:
-  site: {name: site, color: deepOcean}
-  unit: {name: unit, color: signalTeal}
-  part: {name: part, color: caption}
-  outside: {name: outside system, color: foam}
+people:
+  user: {name: user, description: works with the service}
 
-elements:
-  site: {kind: site, name: site}
-  unit: {kind: unit, name: unit, in: site}
-  gateway: {kind: part, name: gateway, in: unit, technology: Go, description: takes every request and passes it on}
-  worker: {kind: part, name: worker, in: unit}
-  store: {kind: part, name: store, in: site, technology: SQL}
-  client: {kind: outside, name: client}
+systems:
+  service:
+    name: service
+    description: answers every request
+    containers:
+      gateway: {name: gateway, technology: Go, description: takes every request}
+      worker: {name: worker, technology: Go, description: does the work a request asks for}
+      store: {name: store, technology: SQL, description: keeps what the work produces}
+  partner: {name: partner, external: true, description: receives the finished work}
 
 relationships:
-  - {from: client, to: gateway, line: traffic}
-  - {from: gateway, to: worker, line: traffic}
-  - {from: store, to: unit, line: control}
-  - {from: worker, to: store, line: traffic}
+  - {from: user, to: gateway, description: sends requests to, technology: HTTPS}
+  - {from: gateway, to: worker, description: passes requests to, technology: gRPC}
+  - {from: worker, to: store, description: reads from and writes to, technology: SQL}
+  - {from: worker, to: partner, description: delivers results to, technology: HTTPS}
+
+deployments:
+  staging:
+    name: staging
+    nodes:
+      machine:
+        name: machine
+        technology: Linux
+        description: runs the service for tests
+        infrastructure:
+          balancer: {name: balancer, technology: nginx, description: spreads requests over the gateways}
+        nodes:
+          runtime:
+            name: runtime
+            technology: Docker
+            description: runs the service's containers
+            instances: [gateway, worker]
+          database:
+            name: database
+            technology: PostgreSQL
+            description: keeps the data
+            instances: [store]
+    relationships:
+      - {from: balancer, to: gateway, description: forwards requests to, technology: HTTP}

@@ -1,0 +1,10 @@
+type: container
+scope: service
+
+place:
+  user: {at: [1, 0], size: [18, 5]}
+  service: {at: [0, 10], size: [50, 20]}
+  gateway: {at: [1, 2], size: [18, 5]}
+  worker: {at: [1, 13], size: [18, 5]}
+  store: {at: [30, 13], size: [18, 5]}
+  partner: {at: [1, 34], size: [18, 5]}

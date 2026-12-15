@@ -1,42 +1,85 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { neutral } from "../../theme/neutral.ts";
 import { parse } from "./model.ts";
 
-const kinds = "kinds:\n  part: {color: caption}\n";
+// A small system: a person, a system with two containers and a component, and a deployment of it.
+const system = `people:
+  user: {name: user, description: uses it}
+systems:
+  service:
+    name: service
+    description: serves
+    containers:
+      api: {name: api, technology: Go, description: answers}
+      store:
+        name: store
+        technology: SQL
+        description: keeps
+        components:
+          index: {name: index, technology: B-tree, description: finds}
+`;
 
-// A model reads its kinds with their theme colors, its elements and its relationships.
-test("a model reads kinds, elements and relationships", () => {
-  const found = parse(`${kinds}elements:\n  a: {kind: part, name: A}\n  b: {kind: part, name: B, in: a}\nrelationships:\n  - {from: a, to: b, line: traffic}\n`);
+const deployment = `deployments:
+  live:
+    name: live
+    nodes:
+      host:
+        name: host
+        technology: Linux
+        description: runs it
+        instances: [api]
+        infrastructure:
+          wall: {name: wall, technology: nftables, description: filters}
+`;
+
+// A model reads each element with its type and parent, its relationships, and its deployments.
+test("a model reads elements, relationships and deployments", () => {
+  const found = parse(`${system}relationships:\n  - {from: api, to: store, description: writes to, technology: SQL}\n${deployment}`);
 
   assert.deepEqual(
-    [found.kinds, found.elements.get("b"), found.relationships],
     [
-      [{ id: "part", name: "part", color: neutral.caption }],
-      { id: "b", kind: { id: "part", name: "part", color: neutral.caption }, name: "B", parent: "a" },
-      [{ from: "a", to: "b", line: "traffic" }],
+      [...found.elements.values()].map((each) => `${each.id}:${each.type}:${each.parent ?? ""}`),
+      found.relationships,
+      [...(found.environments.get("live")?.elements.values() ?? [])].map((each) => `${each.id}:${each.type}:${each.parent ?? ""}:${each.of ?? ""}`),
+    ],
+    [
+      ["user:person:", "service:system:", "api:container:service", "store:container:service", "index:component:store"],
+      [{ from: "api", to: "store", description: "writes to", technology: "SQL" }],
+      ["host:node::", "api:container:host:api", "wall:infrastructure:host:"],
     ],
   );
 });
 
-// Each slip names its file and the field it sits in.
+// Each element and relationship the C4 checklist asks about names its file and field where it falls short.
 test("a model names the field of each problem", () => {
-  const cases = {
-    "kinds:\n  part: {color: purple}\n": /model.yaml: kinds.part.color names no theme color, pick one of /,
-    [`${kinds}elements:\n  a: {kind: part}\n`]: /model.yaml: elements.a.name is missing/,
-    [`${kinds}elements:\n  a: {kind: box, name: A}\n`]: /model.yaml: elements.a.kind names no kind of the model: box/,
-    [`${kinds}elements:\n  a: {kind: part, name: A, in: z}\n`]: /model.yaml: elements.a.in names no element of the model: z/,
-    [`${kinds}elements:\n  a: {kind: part, name: A, in: b}\n  b: {kind: part, name: B, in: a}\n`]: /model.yaml: elements.a.in leads in a circle/,
-    [`${kinds}elements:\n  a: {kind: part, name: A}\nrelationships:\n  - {from: a, to: z, line: traffic}\n`]:
-      /model.yaml: relationships\[0\].to names no element of the model: z/,
-    [`${kinds}elements:\n  a: {kind: part, name: A}\nrelationships:\n  - {from: a, to: a, line: data}\n`]:
-      /model.yaml: relationships\[0\].line is neither control nor traffic/,
-    "kinds: [one]\n": /model.yaml: kinds is not a mapping/,
-    "kinds: {part: {color: caption}\n": /^Error: model.yaml: Flow map/,
+  const cases: Record<string, RegExp> = {
+    "people:\n  user: {name: user}\n": /model.yaml: people.user.description is missing/,
+    "systems:\n  s: {name: s, description: d, containers: {c: {name: c, description: d}}}\n": /systems.s.containers.c.technology is missing/,
+    "systems:\n  s: {name: s, description: d, external: yes please}\n": /systems.s.external is neither true nor false/,
+    "people:\n  a: {name: a, description: d}\nsystems:\n  a: {name: a, description: d}\n": /systems.a repeats the id a/,
+    [`${system}relationships:\n  - {from: api, to: store, technology: SQL}\n`]: /relationships\[0\].description is missing/,
+    [`${system}relationships:\n  - {from: api, to: store, description: writes to}\n`]: /relationships\[0\].technology is missing, a line between containers names its protocol/,
+    [`${system}relationships:\n  - {from: api, to: ghost, description: d}\n`]: /relationships\[0\].to names no element of the model: ghost/,
+    [`${system}deployments:\n  live: {name: live, nodes: {host: {name: host, description: d}}}\n`]: /deployments.live.nodes.host.technology is missing/,
+    [`${system}deployments:\n  live: {name: live, nodes: {host: {name: host, technology: t, description: d, instances: [index]}}}\n`]:
+      /deployments.live.nodes.host.instances\[0\] names no container or software system of the model: index/,
+    [`${system}deployments:\n  live: {name: live, nodes: {host: {name: host, technology: t, description: d, instances: [api, api]}}}\n`]:
+      /deployments.live.nodes.host.instances\[1\] repeats the id api in this deployment/,
+    "people: [one]\n": /model.yaml: people is not a mapping/,
+    "people: {a: {name: a}\n": /^Error: model.yaml: Flow map/,
   };
 
   // Each case fails with its own message.
   for (const [text, problem] of Object.entries(cases)) {
     assert.throws(() => parse(text), problem, text);
   }
+});
+
+// Components in one container share a process, so their lines may leave the protocol open.
+test("a line inside one container leaves its technology open", () => {
+  const found = parse(
+    `${system.replace("index: {name: index, technology: B-tree, description: finds}", "index: {name: index, technology: B-tree, description: finds}\n          cache: {name: cache, technology: LRU, description: holds}")}relationships:\n  - {from: index, to: cache, description: fills}\n`,
+  );
+
+  assert.deepEqual(found.relationships, [{ from: "index", to: "cache", description: "fills" }]);
 });
