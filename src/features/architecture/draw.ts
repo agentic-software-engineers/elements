@@ -10,29 +10,12 @@ import { caption, measure, text, title } from "../../components/text/text.ts";
 import { blend } from "../../theme/neutral.ts";
 import { kinds, measures, modes, palette, type Mode, type Palette } from "../../theme/style.ts";
 import { parse as model, type Element, type Tag } from "./model.ts";
-import { cell, parse as view, type Placed, type View } from "./view.ts";
+import { cell, detail, parse as view, type Placed, type View } from "./view.ts";
 
 // A picture is one view drawn, named for the file it goes to.
 export interface Picture {
   readonly name: string;
   readonly drawing: Drawing;
-}
-
-// The name C4 gives each type of element, an external system apart from the systems it serves.
-const types = {
-  person: "Person",
-  system: "Software System",
-  external: "External Software System",
-  container: "Container",
-  component: "Component",
-  node: "Deployment Node",
-  infrastructure: "Infrastructure Node",
-} as const;
-
-// Detail writes the type of an element as C4 does, with its technology where it names one.
-function detail(element: Element): string {
-  const type = element.type === "system" && element.external === true ? types.external : types[element.type];
-  return element.technology === undefined ? `[${type}]` : `[${type}: ${element.technology}]`;
 }
 
 // Picture finds the icon of an element's kind.
@@ -140,7 +123,7 @@ export function draw(shown: View, mode: Mode): Drawing {
   const entries: Entry[] = [
     ...(nests ? [{ key: swatch(blend(colors.canvas, colors.muted, measures.depth.base + measures.depth.step), colors.line, []), name: "Boundary, deeper as it nests" }] : []),
     ...(scope === undefined ? [] : [{ key: swatch(blend(colors.canvas, colors.accentFill, colors.accentOpacity), colors.accentStroke, [], measures.stroke), name: scope.element.name }]),
-    ...(outside ? [{ key: swatch(colors.surface, colors.muted, [4, 4]), name: types.external }] : []),
+    ...(outside ? [{ key: swatch(colors.surface, colors.muted, [4, 4]), name: "External Software System" }] : []),
     ...used.map((kind) => ({ key: (x: number, y: number) => glyph(kinds.get(kind)?.icon ?? kind, x + 4, y - 8, 16, colors.muted), name: kind })),
     ...lines.map((line) => ({ key: (x: number, y: number) => route([{ x, y }, { x: x + 24, y }], strokeOf(line, colors)), name: names[line] })),
   ];

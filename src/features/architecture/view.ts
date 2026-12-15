@@ -1,6 +1,8 @@
 import type { Point } from "../../components/connector/elbow.ts";
 import type { Bounds } from "../../components/node/panel.ts";
-import { caption, fit, measure, wrap, body } from "../../components/text/text.ts";
+import { needs } from "../../components/node/box.ts";
+import { body, caption, measure, wrap } from "../../components/text/text.ts";
+import { measures } from "../../theme/style.ts";
 import type { Element, Model, Relationship, Tag } from "./model.ts";
 import { Reader, type Fields } from "./reader.ts";
 
@@ -23,10 +25,10 @@ export interface Placed extends Bounds {
   readonly holds: boolean;
 }
 
-// A label names what a line does in its lines of text, and how in its technology, at its bounds.
+// A label names what a line does in its lines of text, and how in the lines of its technology, at its bounds.
 export interface Label extends Bounds {
   readonly lines: readonly string[];
-  readonly technology?: string;
+  readonly technology: readonly string[];
 }
 
 // A route is one line of the view: the placed elements it joins, the tags of the relationships it stands for, the
@@ -65,9 +67,25 @@ interface Scene {
   readonly deployment: boolean;
 }
 
-// A label runs at most this wide and this many lines of description.
+// The name C4 gives each type of element, an external system apart from the systems it serves.
+const types = {
+  person: "Person",
+  system: "Software System",
+  external: "External Software System",
+  container: "Container",
+  component: "Component",
+  node: "Deployment Node",
+  infrastructure: "Infrastructure Node",
+} as const;
+
+// Detail writes the type of an element as C4 does, with its technology where it names one.
+export function detail(element: Element): string {
+  const type = element.type === "system" && element.external === true ? types.external : types[element.type];
+  return element.technology === undefined ? `[${type}]` : `[${type}: ${element.technology}]`;
+}
+
+// A label wraps its text to this width, over as many lines as it takes.
 const labelWidth = 160;
-const labelLines = 3;
 
 // A label keeps this much room around it.
 const clearance = cell / 4;
@@ -267,6 +285,15 @@ export function parse(text: string, model: Model, file: string): View {
       };
     })
     .sort((a, b) => a.depth - b.depth);
+  // Every box is tall enough to show its whole card.
+  for (const each of placed.filter((one) => !one.holds)) {
+    const { element } = each;
+    const height = needs({ icon: element.kind, name: element.name, detail: detail(element), description: element.description }, each.width, measures.icon);
+    // A box short of its text would hide some of it.
+    if (height > each.height) {
+      reader.fail(`place.${element.id}.size`, `is short of the ${String(Math.ceil(height / cell))} rows its text takes`);
+    }
+  }
   // Elements side by side in one parent keep apart.
   for (const [index, a] of placed.entries()) {
     const other = placed.slice(index + 1).find((b) => b.parent === a.parent && overlaps(a, b));
@@ -404,12 +431,12 @@ export function parse(text: string, model: Model, file: string): View {
   const routes = [...lines.values()].map((line): Route => {
     const shape = shapes.get(`${line.from}>${line.to}`);
     const points = shape?.points ?? straight(locate(line.from), locate(line.to));
-    const words = wrap(line.descriptions.join(", "), labelWidth, labelLines);
-    const technology = line.technologies.length === 0 ? undefined : fit(`[${line.technologies.join(", ")}]`, labelWidth, caption);
-    const width = Math.ceil(Math.max(...words.map((each) => measure(each, body)), technology === undefined ? 0 : measure(technology, caption))) + 8;
-    const height = (words.length + (technology === undefined ? 0 : 1)) * cell;
+    const words = wrap(line.descriptions.join(", "), labelWidth, Number.POSITIVE_INFINITY);
+    const technology = line.technologies.length === 0 ? [] : wrap(`[${line.technologies.join(", ")}]`, labelWidth, Number.POSITIVE_INFINITY, caption);
+    const width = Math.ceil(Math.max(...words.map((each) => measure(each, body)), ...technology.map((each) => measure(each, caption)))) + 8;
+    const height = (words.length + technology.length) * cell;
     const middle = shape?.label ?? centre(points);
-    const label = { x: middle.x - width / 2, y: middle.y - height / 2, width, height, lines: words, ...(technology === undefined ? {} : { technology }) };
+    const label = { x: middle.x - width / 2, y: middle.y - height / 2, width, height, lines: words, technology };
     const room = { x: label.x - clearance, y: label.y - clearance, width: label.width + 2 * clearance, height: label.height + 2 * clearance };
     const covered = blocks.find((each) => overlaps(each, room));
     // A label keeps clear of every box and every panel's name so all stay readable.
