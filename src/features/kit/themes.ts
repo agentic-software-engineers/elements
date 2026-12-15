@@ -1,0 +1,77 @@
+import { stack } from "../../theme/fonts.ts";
+import { measures, modes, roles, type Mode } from "../../theme/style.ts";
+import { colors } from "../../theme/tokens.ts";
+
+// Kebab writes a camelCase name in kebab-case.
+function kebab(name: string): string {
+  return name.replaceAll(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+// Color writes a role as CSS, mixed toward transparent where it fills at a share.
+function color(value: string, opacity: number): string {
+  return opacity === 1 ? value : `color-mix(in srgb, ${value} ${String(Math.round(opacity * 100))}%, transparent)`;
+}
+
+// Names lists the roles of a mode, which every mode shares.
+function names(mode: Mode): string {
+  return roles(mode)
+    .map((role) => role.name)
+    .sort()
+    .join(" ");
+}
+
+// Variables writes the roles of a mode as --ase- variables.
+function variables(mode: Mode): string[] {
+  return roles(mode).map((role) => `  --ase-${kebab(role.name)}: ${color(role.value, role.opacity)};`);
+}
+
+// Theme writes the ASE theme as CSS variables: the brand colors, fonts and measures once, the light roles on the
+// root and the dark roles under the dark class.
+export function theme(): string {
+  // A mode that names other roles than the first leaves a variable without a value.
+  if (modes.some((mode) => names(mode) !== names("light"))) {
+    throw new Error("the modes name different roles");
+  }
+  const brand = Object.entries(colors).map(([name, value]) => `  --ase-${kebab(name)}: ${value};`);
+  return [
+    "/* The ASE theme, written from the artwork copy by src/features/kit/themes.ts. */",
+    ":root {",
+    ...brand,
+    `  --ase-font-sans: ${stack("sans")};`,
+    `  --ase-font-mono: ${stack("mono")};`,
+    `  --ase-radius-element: ${String(measures.radius)}px;`,
+    `  --ase-radius-chip: ${String(measures.chip)}px;`,
+    `  --ase-stroke: ${String(measures.stroke)}px;`,
+    `  --ase-hairline: ${String(measures.hairline)}px;`,
+    "  color-scheme: light;",
+    ...variables("light"),
+    "}",
+    "",
+    ".dark {",
+    "  color-scheme: dark;",
+    ...variables("dark"),
+    "}",
+    "",
+  ].join("\n");
+}
+
+// Tailwind writes the Tailwind v4 theme that brings the ASE variables in as utilities, such as bg-ase-canvas,
+// font-ase-mono and rounded-ase-element.
+export function tailwind(): string {
+  const role = roles("light").map((each) => `  --color-ase-${kebab(each.name)}: var(--ase-${kebab(each.name)});`);
+  const brand = Object.keys(colors).map((name) => `  --color-ase-${kebab(name)}: var(--ase-${kebab(name)});`);
+  return [
+    "/* The ASE theme for Tailwind v4, written from the artwork copy by src/features/kit/themes.ts. */",
+    '@import "./ase.css";',
+    "",
+    "@theme inline {",
+    ...brand,
+    ...role,
+    "  --font-ase-sans: var(--ase-font-sans);",
+    "  --font-ase-mono: var(--ase-font-mono);",
+    "  --radius-ase-element: var(--ase-radius-element);",
+    "  --radius-ase-chip: var(--ase-radius-chip);",
+    "}",
+    "",
+  ].join("\n");
+}
