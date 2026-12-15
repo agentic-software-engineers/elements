@@ -6,10 +6,10 @@ systems:
     name: service
     description: answers every request
     containers:
-      gateway: {name: gateway, technology: Go, description: takes every request}
-      worker: {name: worker, technology: Go, description: does the work a request asks for}
-      store: {name: store, technology: SQL, description: keeps what the work produces}
-  partner: {name: partner, external: true, description: receives the finished work}
+      gateway: {name: gateway, kind: daemon, technology: Go, description: takes every request}
+      worker: {name: worker, kind: daemon, technology: Go, description: does the work a request asks for}
+      store: {name: store, kind: daemon, technology: SQL, description: keeps what the work produces}
+  partner: {name: partner, external: true, kind: service, description: receives the finished work}
 
 relationships:
   - {from: user, to: gateway, description: sends requests to, technology: HTTPS, tags: [traffic]}
@@ -23,18 +23,21 @@ deployments:
     nodes:
       machine:
         name: machine
+        kind: machine
         technology: Linux
         description: runs the service for tests
         infrastructure:
-          balancer: {name: balancer, technology: nginx, description: spreads requests over the gateways}
+          balancer: {name: balancer, kind: daemon, technology: nginx, description: spreads requests over the gateways}
         nodes:
           runtime:
             name: runtime
+            kind: engine
             technology: Docker
             description: runs the service's containers
             instances: [gateway, worker]
           database:
             name: database
+            kind: machine
             technology: PostgreSQL
             description: keeps the data
             instances: [store]

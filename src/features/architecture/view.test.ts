@@ -11,14 +11,15 @@ systems:
     name: service
     description: serves
     containers:
-      api: {name: api, technology: Go, description: answers}
+      api: {name: api, kind: module, technology: Go, description: answers}
       store:
         name: store
+        kind: daemon
         technology: SQL
         description: keeps
         components:
-          index: {name: index, technology: B-tree, description: finds}
-  partner: {name: partner, external: true, description: receives}
+          index: {name: index, kind: module, technology: B-tree, description: finds}
+  partner: {name: partner, external: true, kind: service, description: receives}
 relationships:
   - {from: user, to: api, description: calls, technology: HTTPS}
   - {from: api, to: store, description: writes to, technology: SQL}
@@ -30,13 +31,14 @@ deployments:
     nodes:
       host:
         name: host
+        kind: machine
         technology: Linux
         description: runs it
         instances: [api]
         infrastructure:
-          wall: {name: wall, technology: nftables, description: filters}
+          wall: {name: wall, kind: module, technology: nftables, description: filters}
         nodes:
-          db: {name: db, technology: PostgreSQL, description: keeps data, instances: [store]}
+          db: {name: db, kind: module, technology: PostgreSQL, description: keeps data, instances: [store]}
     relationships:
       - {from: wall, to: api, description: lets in}
 `);
