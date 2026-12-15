@@ -70,6 +70,10 @@ test("a model names the field of each problem", () => {
     [`${system}relationships:\n  - {from: api, to: store, description: d, technology: t, tags: [control, traffic]}\n`]:
       /relationships\[0\].tags holds more than one of control and traffic/,
     "people:\n  user: {name: user, description: d, icon: [one]}\n": /people.user.icon is missing/,
+    "people:\n  user: {name: user, description: builds the cage, and the VM}\n":
+      /people.user.and the VM is a key beyond description, icon, name, and a value holding a comma takes quotes/,
+    [`${system}relationships:\n  - {from: api, to: store, description: d, technology: t, label: x}\n`]: /relationships\[0\].label is a key beyond/,
+    "people: {}\nsystem: {}\n": /model.yaml: system is a key beyond deployments, people, relationships, systems/,
     "people: [one]\n": /model.yaml: people is not a mapping/,
     "people: {a: {name: a}\n": /^Error: model.yaml: Flow map/,
   };
