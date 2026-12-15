@@ -12,7 +12,7 @@
 <h1 align="center">elements</h1>
 
 <p align="center">
-  <b>Write the source. Push the code. Get the SVG.</b>
+  <b>Pick the component. Build the view. Get the look.</b>
 </p>
 
 <p align="center">
