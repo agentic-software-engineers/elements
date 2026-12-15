@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="864" height="776" viewBox="0 0 864 776">
+<svg xmlns="http://www.w3.org/2000/svg" width="1072" height="776" viewBox="0 0 1072 776">
 <defs><pattern id="elements-dots-container" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#292b2b"/></pattern></defs>
-<rect width="864" height="776" fill="#0d0f0f"/>
-<rect width="864" height="776" fill="url(#elements-dots-container)"/>
+<rect width="1072" height="776" fill="#0d0f0f"/>
+<rect width="1072" height="776" fill="url(#elements-dots-container)"/>
 <text x="32" y="40" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="20" textLength="348" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa" font-weight="700">Container diagram for service</text>
 <rect x="32" y="80" width="24" height="16" rx="4" fill="#101918" stroke="#4bdfcb" stroke-width="1.5"/>
 <text x="64" y="88" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="48" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">Person</text>
@@ -14,21 +14,27 @@
 <path d="M688 88 L712 88" fill="none" stroke="#8d9090" stroke-width="1.5"/>
 <polygon points="712,88 704,92 704,84" fill="#8d9090"/>
 <text x="720" y="88" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="96" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">Relationship</text>
+<path d="M840 88 L864 88" fill="none" stroke="#27bbe5" stroke-width="1.5"/>
+<polygon points="864,88 856,92 856,84" fill="#27bbe5"/>
+<text x="872" y="88" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="56" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">Traffic</text>
+<path d="M952 88 L976 88" fill="none" stroke="#8d9090" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polygon points="976,88 968,92 968,84" fill="#8d9090"/>
+<text x="984" y="88" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="56" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">Control</text>
 <g transform="translate(32 120) scale(1)">
 <rect x="0" y="160" width="800" height="320" rx="8" fill="#0f1419" stroke="#3b6fe0" stroke-width="1.5"/>
-<path d="M160 80 L160 192" fill="none" stroke="#8d9090" stroke-width="1.5"/>
-<polygon points="160,192 156,184 164,184" fill="#8d9090"/>
-<path d="M160 272 L160 368" fill="none" stroke="#8d9090" stroke-width="1.5"/>
+<path d="M160 80 L160 192" fill="none" stroke="#27bbe5" stroke-width="1.5"/>
+<polygon points="160,192 156,184 164,184" fill="#27bbe5"/>
+<path d="M160 272 L160 368" fill="none" stroke="#8d9090" stroke-width="1.5" stroke-dasharray="6 4"/>
 <polygon points="160,368 156,360 164,360" fill="#8d9090"/>
-<path d="M304 408 L480 408" fill="none" stroke="#8d9090" stroke-width="1.5"/>
-<polygon points="480,408 472,412 472,404" fill="#8d9090"/>
+<path d="M304 408 L480 408" fill="none" stroke="#27bbe5" stroke-width="1.5"/>
+<polygon points="480,408 472,412 472,404" fill="#27bbe5"/>
 <path d="M160 448 L160 544" fill="none" stroke="#8d9090" stroke-width="1.5"/>
 <polygon points="160,544 156,536 164,536" fill="#8d9090"/>
 <rect x="88" y="120" width="144" height="32" rx="4" fill="#0d0f0f"/>
 <text x="92" y="128" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="136" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">sends requests to</text>
 <text x="132" y="144" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="56" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[HTTPS]</text>
-<rect x="84" y="304" width="152" height="32" rx="4" fill="#0f1419"/>
-<text x="88" y="312" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="144" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">passes requests to</text>
+<rect x="100" y="304" width="120" height="32" rx="4" fill="#0f1419"/>
+<text x="104" y="312" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="112" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">starts jobs on</text>
 <text x="136" y="328" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="48" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[gRPC]</text>
 <rect x="332" y="384" width="120" height="48" rx="4" fill="#0f1419"/>
 <text x="336" y="392" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="112" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">reads from and</text>
