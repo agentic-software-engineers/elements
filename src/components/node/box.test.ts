@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { box } from "./box.ts";
+import { box, needs } from "./box.ts";
 
 const card = { icon: "daemon", name: "gateway", detail: "[part: Go]", description: "takes every request" };
 const outline = { fill: "#ffffff", stroke: "#cccccc", width: 1, dash: [], radius: 6 };
@@ -13,9 +13,12 @@ test("a tall box shows its description", () => {
   assert.deepEqual([...found.matchAll(/>([^<]+)<\/text>/g)].map((match) => match[1]), ["gateway", "[part: Go]", "takes every request"]);
 });
 
-// A box of two lines leaves out the description.
-test("a short box keeps to its name and detail", () => {
-  const found = box({ x: 0, y: 0, width: 320, height: 48 }, card, outline, ink, 20);
+// A narrow box wraps its card and needs the height of every line.
+test("a narrow box wraps its whole card", () => {
+  const found = box({ x: 0, y: 0, width: 132, height: 96 }, card, outline, ink, 20);
 
-  assert.deepEqual([...found.matchAll(/>([^<]+)<\/text>/g)].map((match) => match[1]), ["gateway", "[part: Go]"]);
+  assert.deepEqual(
+    [[...found.matchAll(/>([^<]+)<\/text>/g)].map((match) => match[1]), needs(card, 132, 20)],
+    [["gateway", "[part: Go]", "takes every", "request"], 72],
+  );
 });
