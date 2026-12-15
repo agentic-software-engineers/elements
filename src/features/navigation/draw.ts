@@ -22,8 +22,8 @@ interface Shape extends Box {
   draw(x: number, y: number): string;
 }
 
-// Screens draw at half size, a line of text sits under each, and a label's name stands out in the strong type.
-const scale = 0.5;
+// Screens draw at the size of every other frame, a line of text sits under each, and a label's name stands out in the
+// strong type.
 const under = 32;
 const strong = { ...body, weight: 600 };
 // The size of a screen where a walk kept none to measure.
@@ -48,11 +48,11 @@ function label(name: string, detail: string, detailFill: string, dashed: boolean
   };
 }
 
-// Panel is a screen at half size under the answer that leads to it, or its outline where no screen was kept.
+// Panel is a screen under the answer that leads to it, or its outline where no screen was kept.
 function panel(question: Question, frames: ReadonlyMap<string, Drawing>, children: readonly Shape[], colors: Palette): Shape {
   const kept = question.screen === undefined ? undefined : frames.get(question.screen);
-  const width = (kept?.width ?? screen.width) * scale;
-  const shown = (kept?.height ?? screen.height) * scale;
+  const width = kept?.width ?? screen.width;
+  const shown = kept?.height ?? screen.height;
   const words = fit(question.trail.at(-1) ?? "", width);
   return {
     width,
@@ -67,7 +67,7 @@ function panel(question: Question, frames: ReadonlyMap<string, Drawing>, childre
               `<rect x="${String(x)}" y="${String(y)}" width="${String(width)}" height="${String(shown)}" rx="${String(measures.radius)}" fill="none" stroke="${colors.line}" stroke-dasharray="4 4"/>`,
               text(x + 16, y + shown / 2, "no screen kept", colors.muted),
             ].join("\n")
-          : place(kept, x, y, scale);
+          : place(kept, x, y);
       // The first screen stands at the start of the tree, with no answer before it.
       if (words === "") {
         return picture;

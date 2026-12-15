@@ -7,9 +7,9 @@ export interface Drawing {
   readonly body: string;
 }
 
-// Place puts a drawing at a spot of a larger one, at a scale.
-export function place(drawing: Drawing, x: number, y: number, scale = 1): string {
-  return `<g transform="translate(${String(x)} ${String(y)}) scale(${String(scale)})">\n${drawing.body}\n</g>`;
+// Place puts a drawing at a spot of a larger one.
+export function place(drawing: Drawing, x: number, y: number): string {
+  return `<g transform="translate(${String(x)} ${String(y)})">\n${drawing.body}\n</g>`;
 }
 
 // Document writes a drawing as an SVG file of its size, with the fonts its text uses cut to its characters.
