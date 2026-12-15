@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/agentic-software-engineers/elements/compare/v0.1.1...v0.2.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **architecture:** follow the C4 model in elements, lines and views ([#27](https://github.com/agentic-software-engineers/elements/issues/27))
+
+### Features
+
+* **architecture:** follow the C4 model in elements, lines and views ([#27](https://github.com/agentic-software-engineers/elements/issues/27)) ([c67d3f4](https://github.com/agentic-software-engineers/elements/commit/c67d3f4f1309c63c31a17de271a79fd3aed3e6f8))
+* **architecture:** read element icons and line tags ([#29](https://github.com/agentic-software-engineers/elements/issues/29)) ([e723cb0](https://github.com/agentic-software-engineers/elements/commit/e723cb0d596530e493465e912aab4a092f94ea0b))
+
 ## [0.1.1](https://github.com/agentic-software-engineers/elements/compare/v0.1.0...v0.1.1) (2026-12-14)
 
 
