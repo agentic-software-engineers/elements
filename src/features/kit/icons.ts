@@ -31,14 +31,16 @@ function shapes(file: string, svg: string): string[] {
   });
 }
 
-// Source writes the module of React components for every icon of a folder, one export for each in name order.
+// Source writes the module of React components for every icon of a folder in name order, each exported by its name and
+// by its name with Icon after it, so an icon such as Error or File can stand beside the global of its name.
 export async function source(folder: URL): Promise<string> {
   const files = (await readdir(folder)).filter((file) => file.endsWith(".svg")).sort();
   const exports = await Promise.all(
     files.map(async (file) => {
       const name = file.slice(0, -".svg".length);
       const drawn = shapes(file, await readFile(new URL(file, folder), "utf8"));
-      return `export const ${pascal(name)} = /* @__PURE__ */ icon("${name}", [${drawn.join(", ")}]);`;
+      const component = pascal(name);
+      return `export const ${component} = /* @__PURE__ */ icon("${name}", [${drawn.join(", ")}]);\nexport { ${component} as ${component}Icon };`;
     }),
   );
   return [

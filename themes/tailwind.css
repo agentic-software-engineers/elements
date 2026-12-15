@@ -1,6 +1,8 @@
 /* The ASE theme for Tailwind v4, written from the artwork copy by src/features/kit/themes.ts. */
 @import "./ase.css";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme inline {
   --color-ase-harbor-night: var(--ase-harbor-night);
   --color-ase-signal-teal: var(--ase-signal-teal);

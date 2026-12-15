@@ -7,7 +7,7 @@ export const stroke = 1.5;
 // A shape is one element of an icon: its tag and its attributes.
 export type Shape = readonly [tag: "circle" | "ellipse" | "path" | "rect", attributes: Readonly<Record<string, string>>];
 
-// The props of an icon follow lucide-react: a size, a color, a stroke width that can hold its pixels at any size, and
+// The props of an icon: a size, a color, a stroke width that can hold its pixels at any size, and
 // every prop of an SVG element.
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "ref"> {
   readonly size?: number | string;
@@ -28,8 +28,9 @@ export function pascal(name: string): string {
 export function icon(name: string, shapes: readonly Shape[]): Icon {
   const component = forwardRef<SVGSVGElement, IconProps>(
     ({ size = grid, color = "currentColor", strokeWidth = stroke, absoluteStrokeWidth = false, className, children, ...rest }, ref) => {
-      // An icon without a label or content of its own is decoration, which assistive technology passes over.
-      const labelled = children !== undefined || Object.keys(rest).some((key) => key.startsWith("aria-"));
+      // An icon is decoration that assistive technology passes over, unless an aria, role or title prop with a value
+      // describes it.
+      const labelled = Object.entries(rest).some(([key, value]) => (key.startsWith("aria-") || key === "role" || key === "title") && value != null);
       return createElement(
         "svg",
         {
