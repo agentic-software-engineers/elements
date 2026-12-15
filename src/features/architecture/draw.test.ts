@@ -6,14 +6,18 @@ import { pictures } from "./draw.ts";
 
 const folder = fileURLToPath(new URL("testdata/model/", import.meta.url));
 
-// A folder draws one picture for each view, named for its file.
+// A folder draws one picture for each view, named for its file, each matching its reference.
 test("a folder draws each of its views", async (t) => {
   const found = await pictures(folder);
 
-  const [first, ...rest] = found;
-  assert.ok(first);
-  assert.deepEqual([first.name, rest], ["overview", []]);
-  t.assert.fileSnapshot(document(first.drawing), fileURLToPath(new URL("testdata/overview.svg", import.meta.url)), {
-    serializers: [(value: string) => value],
-  });
+  assert.deepEqual(
+    found.map((each) => each.name),
+    ["container", "deployment"],
+  );
+  // Each picture matches the reference of its name.
+  for (const each of found) {
+    t.assert.fileSnapshot(document(each.drawing), fileURLToPath(new URL(`testdata/${each.name}.svg`, import.meta.url)), {
+      serializers: [(value: string) => value],
+    });
+  }
 });

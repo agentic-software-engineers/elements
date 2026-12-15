@@ -1,122 +1,170 @@
-import { neutral } from "../../theme/neutral.ts";
-import { colors } from "../../theme/tokens.ts";
-import { Reader } from "./reader.ts";
+import { Reader, type Fields } from "./reader.ts";
 
-// A kind groups elements that look alike, as a host, a container or a component, under one color of the theme.
-export interface Kind {
-  readonly id: string;
-  readonly name: string;
-  readonly color: string;
-}
+// The types of element the C4 model knows: people and software systems, the containers a system runs and the
+// components a container holds, and for deployments the nodes things run on and the infrastructure beside them.
+export type Type = "person" | "system" | "container" | "component" | "node" | "infrastructure";
 
-// An element is one thing of the system, inside the element it names as its parent.
+// An element is one thing of the model, inside the element it names as its parent. An element of a deployment that
+// runs a container or a system names it as the element it is an instance of.
 export interface Element {
   readonly id: string;
-  readonly kind: Kind;
+  readonly type: Type;
   readonly name: string;
-  readonly parent?: string;
+  readonly description: string;
   readonly technology?: string;
-  readonly description?: string;
+  readonly external?: boolean;
+  readonly parent?: string;
+  readonly of?: string;
 }
 
-// A line is what a relationship carries: traffic flows from one element to another, control steers one from
-// another.
-export type Line = "traffic" | "control";
-
-// A relationship joins two elements by a line.
+// A relationship is a one-way line from one element to another, with what it does and how.
 export interface Relationship {
   readonly from: string;
   readonly to: string;
-  readonly line: Line;
+  readonly description: string;
+  readonly technology?: string;
 }
 
-// A model is everything there is to draw, which each view picks from.
-export interface Model {
-  readonly kinds: readonly Kind[];
+// An environment is one deployment: its nodes, infrastructure and instances by id, and the relationships among
+// them.
+export interface Environment {
+  readonly id: string;
+  readonly name: string;
   readonly elements: ReadonlyMap<string, Element>;
   readonly relationships: readonly Relationship[];
 }
 
-// The theme colors a kind may take, by name.
-const palette: Readonly<Record<string, string>> = { ...colors, ...neutral };
+// A model is the static structure, its relationships, and the environments it runs in, which every view picks
+// from.
+export interface Model {
+  readonly elements: ReadonlyMap<string, Element>;
+  readonly relationships: readonly Relationship[];
+  readonly environments: ReadonlyMap<string, Environment>;
+}
 
-// The lines a relationship may carry.
-const lines: readonly string[] = ["control", "traffic"] satisfies Line[];
+// The fields every element shares.
+interface Common {
+  name: string;
+  description: string;
+  technology?: string;
+}
 
 // Parse reads the text of a model.yaml into its model.
 export function parse(text: string, file = "model.yaml"): Model {
   const reader = new Reader(file);
   const top = reader.document(text);
-  const kinds = reader.entries(top, "kinds", "").map(([id, fields]): Kind => {
-    const where = `kinds.${id}`;
-    const color = reader.text(fields, "color", where);
-    // A color comes from the theme so every drawing keeps the brand.
-    if (!(color in palette)) {
-      reader.fail(`${where}.color`, `names no theme color, pick one of ${Object.keys(palette).sort().join(", ")}`);
+  const elements = new Map<string, Element>();
+  // Add keeps an element under an id of its own in the static model.
+  const add = (element: Element, where: string): void => {
+    // Every view names an element by its id alone.
+    if (elements.has(element.id)) {
+      reader.fail(where, `repeats the id ${element.id}`);
     }
-    return { id, name: reader.maybe(fields, "name", where) ?? id, color: palette[color] ?? color };
-  });
-  const elements = new Map(
-    reader.entries(top, "elements", "").map(([id, fields]): [string, Element] => {
-      const where = `elements.${id}`;
-      const kind = reader.text(fields, "kind", where);
-      const found = kinds.find((each) => each.id === kind);
-      // An element takes the look of a kind the model lists.
-      if (found === undefined) {
-        return reader.fail(`${where}.kind`, `names no kind of the model: ${kind}`);
+    elements.set(element.id, element);
+  };
+  // Common reads the fields every element shares, with a technology where its type asks for one.
+  const common = (fields: Fields, where: string, technology: boolean): Common => {
+    const base = { name: reader.text(fields, "name", where), description: reader.text(fields, "description", where) };
+    return technology ? { ...base, technology: reader.text(fields, "technology", where) } : base;
+  };
+  // Each person reads with what they do.
+  for (const [id, fields] of reader.entries(top, "people", "")) {
+    add({ id, type: "person", ...common(fields, `people.${id}`, false) }, `people.${id}`);
+  }
+  // Each software system reads with its containers and their components.
+  for (const [id, fields] of reader.entries(top, "systems", "")) {
+    const where = `systems.${id}`;
+    const external = fields["external"];
+    // An external system says so with true or false.
+    if (external !== undefined && typeof external !== "boolean") {
+      reader.fail(`${where}.external`, "is neither true nor false");
+    }
+    add({ id, type: "system", ...common(fields, where, false), ...(external === true ? { external } : {}) }, where);
+    // Each container reads with its technology and its components.
+    for (const [container, inner] of reader.entries(fields, "containers", where)) {
+      const at = `${where}.containers.${container}`;
+      add({ id: container, type: "container", ...common(inner, at, true), parent: id }, at);
+      // Each component reads with its technology.
+      for (const [component, part] of reader.entries(inner, "components", at)) {
+        const spot = `${at}.components.${component}`;
+        add({ id: component, type: "component", ...common(part, spot, true), parent: container }, spot);
       }
-      const parent = reader.maybe(fields, "in", where);
-      const technology = reader.maybe(fields, "technology", where);
-      const description = reader.maybe(fields, "description", where);
-      return [
-        id,
-        {
-          id,
-          kind: found,
-          name: reader.text(fields, "name", where),
-          ...(parent === undefined ? {} : { parent }),
-          ...(technology === undefined ? {} : { technology }),
-          ...(description === undefined ? {} : { description }),
-        },
-      ];
-    }),
-  );
-  // Every parent is an element, and following the parents leads out of the model.
-  for (const element of elements.values()) {
-    const seen = new Set([element.id]);
-    let parent = element.parent;
-    // Each step goes one parent out until the element stands on its own.
-    while (parent !== undefined) {
-      const next = elements.get(parent);
-      // Every parent named is one the model lists.
-      if (next === undefined) {
-        return reader.fail(`elements.${element.id}.in`, `names no element of the model: ${parent}`);
-      }
-      // An element met twice closes a circle.
-      if (seen.has(parent)) {
-        return reader.fail(`elements.${element.id}.in`, "leads in a circle");
-      }
-      seen.add(parent);
-      parent = next.parent;
     }
   }
-  const relationships = reader.items(top, "relationships", "").map((item, index): Relationship => {
-    const where = `relationships[${String(index)}]`;
-    const fields = reader.mapping(item, where);
-    const ends = ["from", "to"].map((end) => {
-      const id = reader.text(fields, end, where);
+  // Process finds the container an element runs in, itself for a container.
+  const process = (id: string): string | undefined => {
+    const found = elements.get(id);
+    return found?.type === "container" ? id : found?.type === "component" ? found.parent : undefined;
+  };
+  // Lines reads a list of relationships whose ends the lookup knows.
+  const lines = (fields: Fields, where: string, known: (id: string) => boolean): Relationship[] =>
+    reader.items(fields, "relationships", where).map((item, index) => {
+      const at = `${where === "" ? "" : `${where}.`}relationships[${String(index)}]`;
+      const line = reader.mapping(item, at);
+      const from = reader.text(line, "from", at);
+      const to = reader.text(line, "to", at);
       // A relationship joins elements the model lists.
-      if (!elements.has(id)) {
-        reader.fail(`${where}.${end}`, `names no element of the model: ${id}`);
+      for (const [end, id] of [
+        ["from", from],
+        ["to", to],
+      ] as const) {
+        // Each end is an element the lookup knows.
+        if (!known(id)) {
+          reader.fail(`${at}.${end}`, `names no element of the model: ${id}`);
+        }
       }
-      return id;
+      const description = reader.text(line, "description", at);
+      const technology = reader.maybe(line, "technology", at);
+      const across = process(from) !== undefined && process(to) !== undefined && process(from) !== process(to);
+      // A line between containers names its protocol, since it crosses from one process to another.
+      if (across && technology === undefined) {
+        reader.fail(`${at}.technology`, "is missing, a line between containers names its protocol");
+      }
+      return { from, to, description, ...(technology === undefined ? {} : { technology }) };
     });
-    const line = reader.text(fields, "line", where);
-    // A line is one the legend knows.
-    if (!lines.includes(line)) {
-      reader.fail(`${where}.line`, `is neither ${lines.join(" nor ")}`);
-    }
-    return { from: ends[0] ?? "", to: ends[1] ?? "", line: line as Line };
-  });
-  return { kinds, elements, relationships };
+  const relationships = lines(top, "", (id) => elements.has(id));
+  const environments = new Map(
+    reader.entries(top, "deployments", "").map(([id, fields]): [string, Environment] => {
+      const where = `deployments.${id}`;
+      const placed = new Map<string, Element>();
+      // Keep holds an element of the deployment under an id the deployment holds once.
+      const keep = (found: Element, at: string): void => {
+        // Every view of the deployment names an element by its id alone.
+        if (placed.has(found.id)) {
+          reader.fail(at, `repeats the id ${found.id} in this deployment`);
+        }
+        placed.set(found.id, found);
+      };
+      // Node reads a deployment node with its instances, its infrastructure and the nodes inside it.
+      const node = (key: string, inner: Fields, at: string, parent?: string): void => {
+        keep({ id: key, type: "node", ...common(inner, at, true), ...(parent === undefined ? {} : { parent }) }, at);
+        // Each instance runs a container or a system of the model.
+        for (const [index, item] of reader.items(inner, "instances", at).entries()) {
+          const spot = `${at}.instances[${String(index)}]`;
+          const of = typeof item === "string" ? elements.get(item) : undefined;
+          // An instance names a container or a software system.
+          if (of === undefined || (of.type !== "container" && of.type !== "system")) {
+            return reader.fail(spot, `names no container or software system of the model: ${String(item)}`);
+          }
+          keep({ ...of, parent: key, of: of.id }, spot);
+        }
+        // Each infrastructure node reads with its technology.
+        for (const [part, fields] of reader.entries(inner, "infrastructure", at)) {
+          const spot = `${at}.infrastructure.${part}`;
+          keep({ id: part, type: "infrastructure", ...common(fields, spot, true), parent: key }, spot);
+        }
+        // Each node inside reads the same way.
+        for (const [child, fields] of reader.entries(inner, "nodes", at)) {
+          node(child, fields, `${at}.nodes.${child}`, key);
+        }
+      };
+      const name = reader.text(fields, "name", where);
+      // Each top node of the deployment reads with everything inside it.
+      for (const [key, inner] of reader.entries(fields, "nodes", where)) {
+        node(key, inner, `${where}.nodes.${key}`);
+      }
+      return [id, { id, name, elements: placed, relationships: lines(fields, where, (key) => placed.has(key)) }];
+    }),
+  );
+  return { elements, relationships, environments };
 }

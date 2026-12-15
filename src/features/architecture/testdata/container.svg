@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="776" viewBox="0 0 864 776">
+<defs><pattern id="elements-dots-container" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#292b2b"/></pattern></defs>
+<rect width="864" height="776" fill="#0d0f0f"/>
+<rect width="864" height="776" fill="url(#elements-dots-container)"/>
+<text x="32" y="40" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="20" textLength="348" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa" font-weight="700">Container diagram for service</text>
+<rect x="32" y="80" width="24" height="16" rx="4" fill="#101918" stroke="#4bdfcb" stroke-width="1.5"/>
+<text x="64" y="88" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="48" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">Person</text>
+<rect x="136" y="80" width="24" height="16" rx="4" fill="#0f1419" stroke="#3b6fe0" stroke-width="1.5"/>
+<text x="168" y="88" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="120" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">Software System</text>
+<rect x="312" y="80" width="24" height="16" rx="4" fill="#131515" stroke="#8d9090" stroke-width="1.5"/>
+<text x="344" y="88" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="192" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">External Software System</text>
+<rect x="560" y="80" width="24" height="16" rx="4" fill="#0f1619" stroke="#3798dc" stroke-width="1.5"/>
+<text x="592" y="88" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="72" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">Container</text>
+<path d="M688 88 L712 88" fill="none" stroke="#8d9090" stroke-width="1.5"/>
+<polygon points="712,88 704,92 704,84" fill="#8d9090"/>
+<text x="720" y="88" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="96" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">Relationship</text>
+<g transform="translate(32 120) scale(1)">
+<rect x="0" y="160" width="800" height="320" rx="8" fill="#0f1419" stroke="#3b6fe0" stroke-width="1.5"/>
+<path d="M160 80 L160 192" fill="none" stroke="#8d9090" stroke-width="1.5"/>
+<polygon points="160,192 156,184 164,184" fill="#8d9090"/>
+<path d="M160 272 L160 368" fill="none" stroke="#8d9090" stroke-width="1.5"/>
+<polygon points="160,368 156,360 164,360" fill="#8d9090"/>
+<path d="M304 408 L480 408" fill="none" stroke="#8d9090" stroke-width="1.5"/>
+<polygon points="480,408 472,412 472,404" fill="#8d9090"/>
+<path d="M160 448 L160 544" fill="none" stroke="#8d9090" stroke-width="1.5"/>
+<polygon points="160,544 156,536 164,536" fill="#8d9090"/>
+<rect x="88" y="120" width="144" height="32" rx="4" fill="#0d0f0f"/>
+<text x="92" y="128" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="136" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">sends requests to</text>
+<text x="132" y="144" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="56" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[HTTPS]</text>
+<rect x="84" y="304" width="152" height="32" rx="4" fill="#0f1419"/>
+<text x="88" y="312" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="144" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">passes requests to</text>
+<text x="136" y="328" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="48" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[gRPC]</text>
+<rect x="332" y="384" width="120" height="48" rx="4" fill="#0f1419"/>
+<text x="336" y="392" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="112" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">reads from and</text>
+<text x="356" y="408" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="72" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">writes to</text>
+<text x="372" y="424" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="40" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[SQL]</text>
+<rect x="80" y="480" width="160" height="32" rx="4" fill="#0d0f0f"/>
+<text x="84" y="488" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="152" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">delivers results to</text>
+<text x="132" y="504" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="56" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[HTTPS]</text>
+<rect x="12" y="168" width="208" height="16" fill="#0f1419"/>
+<text x="16" y="176" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="56" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#3b6fe0" font-weight="700">service</text>
+<text x="80" y="176" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="136" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[Software System]</text>
+<rect x="16" y="0" width="288" height="80" rx="6" fill="#161818" stroke="#4bdfcb"/>
+<text x="144" y="24" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="32" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa" font-weight="700">user</text>
+<text x="128" y="40" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="64" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[Person]</text>
+<text x="72" y="56" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="176" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">works with the service</text>
+<rect x="16" y="544" width="288" height="80" rx="6" fill="#161818" stroke="#8d9090"/>
+<text x="132" y="568" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="56" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa" font-weight="700">partner</text>
+<text x="56" y="584" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="208" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[External Software System]</text>
+<text x="56" y="600" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="208" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">receives the finished work</text>
+<rect x="16" y="192" width="288" height="80" rx="6" fill="#161818" stroke="#3798dc"/>
+<text x="132" y="216" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="56" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa" font-weight="700">gateway</text>
+<text x="100" y="232" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="120" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[Container: Go]</text>
+<text x="84" y="248" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="152" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">takes every request</text>
+<rect x="16" y="368" width="288" height="80" rx="6" fill="#161818" stroke="#3798dc"/>
+<text x="136" y="392" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="48" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa" font-weight="700">worker</text>
+<text x="100" y="408" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="120" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[Container: Go]</text>
+<text x="32" y="424" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="256" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">does the work a request asks for</text>
+<rect x="480" y="368" width="288" height="80" rx="6" fill="#161818" stroke="#3798dc"/>
+<text x="604" y="392" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="40" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#f5fafa" font-weight="700">store</text>
+<text x="560" y="408" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="128" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#8d9090">[Container: SQL]</text>
+<text x="512" y="424" font-family='ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' font-size="13.33" textLength="224" lengthAdjust="spacingAndGlyphs" dominant-baseline="central" xml:space="preserve" fill="#c7cbcb">keeps what the work produces</text>
+</g>
+</svg>

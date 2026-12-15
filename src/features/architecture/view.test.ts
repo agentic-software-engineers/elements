@@ -3,116 +3,164 @@ import { test } from "node:test";
 import { parse as model } from "./model.ts";
 import { parse } from "./view.ts";
 
-// A model of a box holding a part, a second part beside it, and one outside.
-const built = model(`kinds:
-  part: {color: caption}
-elements:
-  box: {kind: part, name: box}
-  inner: {kind: part, name: inner, in: box}
-  beside: {kind: part, name: beside, in: box}
-  outside: {kind: part, name: outside}
+// A person, a system with a container and a store holding a component, a partner, and one deployment.
+const built = model(`people:
+  user: {name: user, description: uses it}
+systems:
+  service:
+    name: service
+    description: serves
+    containers:
+      api: {name: api, technology: Go, description: answers}
+      store:
+        name: store
+        technology: SQL
+        description: keeps
+        components:
+          index: {name: index, technology: B-tree, description: finds}
+  partner: {name: partner, external: true, description: receives}
 relationships:
-  - {from: inner, to: beside, line: traffic}
-  - {from: inner, to: outside, line: traffic}
-  - {from: box, to: inner, line: control}
+  - {from: user, to: api, description: calls, technology: HTTPS}
+  - {from: api, to: store, description: writes to, technology: SQL}
+  - {from: api, to: index, description: reads, technology: SQL}
+  - {from: store, to: partner, description: sends, technology: HTTPS}
+deployments:
+  live:
+    name: live
+    nodes:
+      host:
+        name: host
+        technology: Linux
+        description: runs it
+        instances: [api]
+        infrastructure:
+          wall: {name: wall, technology: nftables, description: filters}
+        nodes:
+          db: {name: db, technology: PostgreSQL, description: keeps data, instances: [store]}
+    relationships:
+      - {from: wall, to: api, description: lets in}
 `);
 
-// View reads a view of the model with its places written after the title.
-function view(places: string, rest = ""): ReturnType<typeof parse> {
-  return parse(`title: test\nplace:\n${places}${rest}`, built, "views/test.yaml");
+// View reads a view of the model from its kind, scope and places.
+function view(kind: string, scope: string, places: string, rest = ""): ReturnType<typeof parse> {
+  return parse(`type: ${kind}\nscope: ${scope}\nplace:\n${places}${rest}`, built, "views/test.yaml");
 }
 
-const box = "  box: {at: [0, 0], size: [20, 10]}\n";
-const exclude = "exclude:\n  - {from: box, to: inner}\n";
+// Lines lists each line of a view as its ends and its label.
+function lines(found: ReturnType<typeof parse>): string[] {
+  return found.routes.map((each) => `${each.from}>${each.to}: ${[...each.label.lines, ...(each.label.technology === undefined ? [] : [each.label.technology])].join(" ")}`);
+}
 
-// A spot turns into pixels inside its parent, and the parent draws as a panel.
-test("places nest inside their parents", () => {
-  const found = view(`${box}  inner: {at: [1, 2], size: [8, 3]}\n`, exclude);
+const user = "  user: {at: [0, 0], size: [12, 3]}\n";
 
-  assert.deepEqual(
-    found.placed.map(({ element, x, y, width, height, holds }) => [element.id, x, y, width, height, holds]),
-    [
-      ["box", 0, 0, 320, 160, true],
-      ["inner", 16, 32, 128, 48, false],
-    ],
+// Every kind of view takes its title from its kind and scope, as C4 asks of every diagram.
+test("a view takes its title from its kind and scope", () => {
+  const found = [view("context", "service", user), view("container", "service", user), view("component", "store", user), view("deployment", "live", "  host: {at: [0, 0], size: [12, 4]}\n")].map(
+    (each) => each.title,
   );
+
+  assert.deepEqual(found, ["System Context diagram for service", "Container diagram for service", "Component diagram for store", "Deployment diagram for live"]);
 });
 
-// Parts side by side join by a straight line through the middle of what they share.
-test("facing parts join by a straight line", () => {
-  const found = view(`${box}  inner: {at: [1, 2], size: [8, 3]}\n  beside: {at: [11, 2], size: [8, 3]}\n`, exclude);
+// A context view joins the person to the system that holds the container they call.
+test("a context view lifts relationships to the systems", () => {
+  const found = view("context", "service", `${user}  service: {at: [0, 12], size: [12, 3]}\n`);
 
-  assert.deepEqual(found.routes.map((each) => each.points), [
-    [
-      { x: 144, y: 56 },
-      { x: 176, y: 56 },
-    ],
-  ]);
+  assert.deepEqual(lines(found), ["user>service: calls [HTTPS]"]);
 });
 
-// Parts apart on both axes join by a step through the middle of the gap.
-test("parts apart join by a step", () => {
-  const found = view(`${box}  inner: {at: [1, 2], size: [8, 3]}\n  outside: {at: [24, 12], size: [8, 3]}\n`, exclude);
-
-  assert.deepEqual(found.routes.map((each) => each.points), [
-    [
-      { x: 80, y: 80 },
-      { x: 80, y: 136 },
-      { x: 448, y: 136 },
-      { x: 448, y: 192 },
-    ],
-  ]);
-});
-
-// A route through points leaves and enters through the sides its first and last points face.
-test("a route runs through its points", () => {
+// Relationships to a component show on its container, merged into one line with each description.
+test("a container view merges the lines between one pair", () => {
   const found = view(
-    `${box}  inner: {at: [1, 2], size: [8, 3]}\n  outside: {at: [24, 12], size: [8, 3]}\n`,
-    `${exclude}routes:\n  - {from: inner, to: outside, via: [[5, 13]]}\n`,
+    "container",
+    "service",
+    `${user}  service: {at: [0, 10], size: [60, 8]}\n  api: {at: [1, 2], size: [12, 4]}\n  store: {at: [40, 2], size: [12, 4]}\n`,
   );
 
-  assert.deepEqual(found.routes.map((each) => each.points), [
-    [
-      { x: 80, y: 80 },
-      { x: 80, y: 208 },
-      { x: 384, y: 208 },
-    ],
-  ]);
+  assert.deepEqual(lines(found), ["user>api: calls [HTTPS]", "api>store: writes to, reads [SQL]"]);
+});
+
+// A deployment view draws the relationships between the instances it places and those of the deployment itself.
+test("a deployment view joins instances and infrastructure", () => {
+  const found = view(
+    "deployment",
+    "live",
+    "  host: {at: [0, 0], size: [70, 30]}\n  wall: {at: [1, 2], size: [12, 4]}\n  api: {at: [1, 14], size: [12, 4]}\n  db: {at: [40, 12], size: [20, 10]}\n  store: {at: [1, 2], size: [12, 4]}\n",
+  );
+
+  assert.deepEqual(lines(found), ["api>store: writes to, reads [SQL]", "wall>api: lets in"]);
 });
 
 // Each slip of a view names its file and where it sits.
 test("a view names the place of each problem", () => {
-  const inner = "  inner: {at: [1, 2], size: [8, 3]}\n";
-  const cases: [string, string, RegExp][] = [
-    ["  ghost: {at: [0, 0], size: [1, 1]}\n", "", /views\/test.yaml: place.ghost names no element of the model/],
-    ["  outside: {at: [0, 0], size: [0, 1]}\n", "", /place.outside.size is not at least one cell each way/],
-    ["  outside: {at: [0], size: [1, 1]}\n", "", /place.outside.at is not a pair of whole numbers/],
-    ["  outside: {at: [-1, 0], size: [1, 1]}\n", "", /place.outside.at is left of or above the view/],
-    [`${box}  inner: {at: [1, 1], size: [8, 3]}\n`, exclude, /place.inner does not fit inside box/],
-    [`${box}  inner: {at: [12, 2], size: [8, 3]}\n`, exclude, /place.inner does not fit inside box/],
-    [`${box}${inner}  beside: {at: [8, 3], size: [8, 3]}\n`, exclude, /place.beside overlaps place.inner/],
-    [`${box}${inner}`, "", /place.box holds or sits in inner, exclude the relationship between them from the view/],
-    [`${box}${inner}`, "exclude:\n  - {from: inner, to: box}\n", /exclude\[0\] names no relationship of the model from inner to box/],
-    [`${box}${inner}`, `${exclude}routes:\n  - {from: inner, to: outside, via: [[1, 1]]}\n`, /routes\[0\] names no relationship this view draws/],
+  const box = "  service: {at: [0, 0], size: [40, 10]}\n";
+  const cases: [string, string, string, string, RegExp][] = [
+    ["sketch", "service", "", "", /views\/test.yaml: type is none of component, container, context, deployment/],
+    ["context", "api", "", "", /scope names no software system of the model: api/],
+    ["component", "service", "", "", /scope names no container of the model: service/],
+    ["deployment", "service", "", "", /scope names no deployment of the model: service/],
+    ["container", "service", "  index: {at: [0, 0], size: [1, 1]}\n", "", /place.index is no part of this container view/],
+    ["container", "service", "  user: {at: [0, 0], size: [0, 1]}\n", "", /place.user.size is not at least one cell each way/],
+    ["container", "service", "  user: {at: [0], size: [1, 1]}\n", "", /place.user.at is not a pair of whole numbers/],
+    ["container", "service", "  user: {at: [-1, 0], size: [1, 1]}\n", "", /place.user.at is left of or above the view/],
+    ["container", "service", `${box}  api: {at: [1, 1], size: [8, 3]}\n`, "", /place.api does not fit inside service/],
+    ["container", "service", `${box}  api: {at: [1, 2], size: [8, 3]}\n  store: {at: [8, 3], size: [8, 3]}\n`, "", /place.store overlaps place.api/],
+    ["container", "service", user, "exclude:\n  - {from: user, to: store}\n", /exclude\[0\] names no relationship of the model from user to store/],
+    ["container", "service", user, "routes:\n  - {from: user, to: api, via: [[1, 1]]}\n", /routes\[0\] names no line this view draws from user to api/],
     [
-      `${box}${inner}  outside: {at: [24, 12], size: [8, 3]}\n`,
-      `${exclude}routes:\n  - {from: inner, to: outside, via: [[5, 13], [6, 14]]}\n`,
+      "container",
+      "service",
+      `${box}  api: {at: [1, 2], size: [8, 3]}\n  store: {at: [24, 2], size: [8, 3]}\n`,
+      "routes:\n  - {from: api, to: store}\n",
+      /routes\[0\] gives neither via nor label/,
+    ],
+    [
+      "container",
+      "service",
+      `${box}  api: {at: [1, 2], size: [8, 3]}\n  store: {at: [24, 6], size: [8, 3]}\n`,
+      "routes:\n  - {from: api, to: store, via: [[5, 8], [6, 9]]}\n",
       /routes\[0\].via\[1\] does not line up with via\[0\]/,
     ],
     [
-      `${box}${inner}  outside: {at: [24, 12], size: [8, 3]}\n`,
-      `${exclude}routes:\n  - {from: inner, to: outside, via: [[30, 13]]}\n`,
-      /routes\[0\].via\[0\] lines up with no side of inner/,
+      "container",
+      "service",
+      `${box}  api: {at: [1, 2], size: [8, 3]}\n  store: {at: [24, 6], size: [8, 3]}\n`,
+      "routes:\n  - {from: api, to: store, via: [[30, 12]]}\n",
+      /routes\[0\].via\[0\] lines up with no side of api/,
     ],
     [
-      `${box}${inner}  outside: {at: [24, 12], size: [8, 3]}\n`,
-      `${exclude}routes:\n  - {from: inner, to: outside, via: [[5, 20]]}\n`,
-      /routes\[0\].via\[0\] lines up with no side of outside/,
+      "container",
+      "service",
+      `${box}  api: {at: [1, 2], size: [8, 3]}\n  store: {at: [24, 6], size: [8, 3]}\n`,
+      "routes:\n  - {from: api, to: store, via: [[5, 0]]}\n",
+      /routes\[0\].via\[0\] lines up with no side of store/,
+    ],
+    [
+      "container",
+      "service",
+      `${box}  api: {at: [1, 2], size: [8, 3]}\n  store: {at: [11, 2], size: [8, 3]}\n`,
+      "",
+      /the line from api to store has its label on place.api, give it a spot with a route's label/,
     ],
   ];
 
   // Each case fails with its own message.
-  for (const [places, rest, problem] of cases) {
-    assert.throws(() => view(places, rest), problem, places + rest);
+  for (const [kind, scope, places, rest, problem] of cases) {
+    assert.throws(() => view(kind, scope, places, rest), problem, `${kind} ${scope}\n${places}${rest}`);
   }
+});
+
+// A route may move a label off the boxes to a spot of its own.
+test("a route moves a label to its spot", () => {
+  const found = view(
+    "container",
+    "service",
+    "  service: {at: [0, 0], size: [40, 10]}\n  api: {at: [1, 2], size: [8, 3]}\n  store: {at: [11, 2], size: [8, 3]}\n",
+    "routes:\n  - {from: api, to: store, label: [10, 8]}\n",
+  );
+
+  assert.deepEqual(
+    found.routes.map(({ label: { x, y } }) => [x, y]),
+    [[160 - 68, 128 - 16]],
+  );
 });
