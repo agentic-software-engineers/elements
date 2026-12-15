@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.0](https://github.com/agentic-software-engineers/elements/compare/v0.4.0...v0.5.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **terminal:** draw screens as windows, light and dark ([#44](https://github.com/agentic-software-engineers/elements/issues/44))
+
+### Features
+
+* **terminal:** draw screens as windows, light and dark ([#44](https://github.com/agentic-software-engineers/elements/issues/44)) ([653a362](https://github.com/agentic-software-engineers/elements/commit/653a36240327972e7f2232716354de8533762b02))
+
+
+### Bug Fixes
+
+* **architecture:** show every label and card in full ([#40](https://github.com/agentic-software-engineers/elements/issues/40)) ([9677c43](https://github.com/agentic-software-engineers/elements/commit/9677c430d48fb277997af545fbb07be8b9e77186))
+
 ## [0.4.0](https://github.com/agentic-software-engineers/elements/compare/v0.3.0...v0.4.0) (2026-12-15)
 
 
