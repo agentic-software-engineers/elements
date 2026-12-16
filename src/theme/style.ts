@@ -12,17 +12,17 @@ export interface Kind {
 
 // Kinds reads the kinds of the style, each with an icon of the icon set.
 function read(): ReadonlyMap<string, Kind> {
-  const tokens: unknown = JSON.parse(readFileSync(new URL("style/tokens.json", artwork), "utf8"));
+  const tokens: unknown = JSON.parse(readFileSync(new URL("brand/style/tokens.json", artwork), "utf8"));
   const found = typeof tokens === "object" && tokens !== null && "kinds" in tokens ? tokens.kinds : undefined;
   // The style lists its kinds as a mapping of names.
   if (typeof found !== "object" || found === null) {
-    throw new Error("artwork/style/tokens.json: kinds is not a mapping");
+    throw new Error("artwork/brand/style/tokens.json: kinds is not a mapping");
   }
   return new Map(
     Object.entries(found).map(([name, value]: [string, unknown]): [string, Kind] => {
       // Each kind names its icon and its use.
       if (typeof value !== "object" || value === null || !("icon" in value) || !("use" in value) || typeof value.icon !== "string" || typeof value.use !== "string") {
-        throw new Error(`artwork/style/tokens.json: kinds.${name} is not an icon and a use`);
+        throw new Error(`artwork/brand/style/tokens.json: kinds.${name} is not an icon and a use`);
       }
       return [name, { icon: value.icon, use: value.use }];
     }),
@@ -61,7 +61,7 @@ interface Tokens {
   readonly ansi: Record<Mode, Record<string, string>>;
 }
 
-const tokens = JSON.parse(readFileSync(new URL("style/tokens.json", artwork), "utf8")) as Tokens;
+const tokens = JSON.parse(readFileSync(new URL("brand/style/tokens.json", artwork), "utf8")) as Tokens;
 
 // Palette reads the colors of a mode.
 export function palette(mode: Mode): Palette {
@@ -71,7 +71,7 @@ export function palette(mode: Mode): Palette {
     const found = roles[role];
     // Every role the drawings use stands in the style.
     if (found === undefined) {
-      throw new Error(`artwork/style/tokens.json: modes.${mode}.${role} is missing`);
+      throw new Error(`artwork/brand/style/tokens.json: modes.${mode}.${role} is missing`);
     }
     return found.value;
   };
@@ -116,7 +116,7 @@ export function terminal(mode: Mode): Terminal {
     const entry = map[key];
     // Every entry a screen uses stands in the map.
     if (entry === undefined) {
-      throw new Error(`artwork/style/tokens.json: ansi.${mode}.${key} is missing`);
+      throw new Error(`artwork/brand/style/tokens.json: ansi.${mode}.${key} is missing`);
     }
     return entry.startsWith("#") ? entry : (tokens.modes[mode][entry]?.value ?? entry);
   };

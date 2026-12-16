@@ -24,7 +24,7 @@ const artwork = new URL("../../artwork/", import.meta.url);
 
 // Load reads the font file the style names for a family.
 function load(family: Family, fallback: string): Face {
-  const tokens = JSON.parse(readFileSync(new URL("style/tokens.json", artwork), "utf8")) as {
+  const tokens = JSON.parse(readFileSync(new URL("brand/style/tokens.json", artwork), "utf8")) as {
     fonts: Record<Family, { family: string; file: string }>;
   };
   const { family: name, file } = tokens.fonts[family];
@@ -34,7 +34,7 @@ function load(family: Family, fallback: string): Face {
 
 // The types of the style, each a family at a size and a weight.
 export const types = (() => {
-  const tokens = JSON.parse(readFileSync(new URL("style/tokens.json", artwork), "utf8")) as {
+  const tokens = JSON.parse(readFileSync(new URL("brand/style/tokens.json", artwork), "utf8")) as {
     type: Record<"body" | "caption" | "name" | "title", { font: Family; size: number; weight: number }>;
   };
   const pick = (name: keyof typeof tokens.type): Type => {
