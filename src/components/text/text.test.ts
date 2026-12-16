@@ -5,14 +5,14 @@ import { centered, fit, wrap } from "./text.ts";
 test("fit cuts a long line with an ellipsis", () => {
   const found = [fit("short", 80), fit("a line too long", 80)];
 
-  expect(found).toEqual(["short", "a line too lo…"]);
+  expect(found).toStrictEqual(["short", "a line too lo…"]);
 });
 
 // Words wrap at the width and keep to the count of lines, the last line marking the text left over.
 test("wrap breaks words into lines", () => {
   const found = [wrap("one two three four", 80, 3), wrap("one two three four five", 80, 2)];
 
-  expect(found).toEqual([["one two", "three four"], ["one two", "three four…"]]);
+  expect(found).toStrictEqual([["one two", "three four"], ["one two", "three four…"]]);
 });
 
 // Centered text starts half its length left of the middle.

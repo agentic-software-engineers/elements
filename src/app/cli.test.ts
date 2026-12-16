@@ -19,7 +19,7 @@ test("the terminal command prints the frame", async () => {
 
   const found = await Promise.all([run(process.execPath, [cli, "terminal", "--size", "20x3", file]), run(process.execPath, [cli, "terminal", "--mode", "light", "--size", "20x3", file])]);
 
-  expect(found.map((each) => each.stdout)).toEqual(want);
+  expect(found.map((each) => each.stdout)).toStrictEqual(want);
 });
 
 // A call without a known command prints the usage and fails.
@@ -42,7 +42,7 @@ test("the navigation command writes every view", async () => {
 
   const views = ["overview", "alpha", "beta", "gamma"];
   const names = ["light", "dark"].flatMap((mode) => views.map((view) => `${view}.${mode}`));
-  expect([(await readdir(out)).sort(), stdout, await readFile(join(out, "overview.dark.svg"), "utf8")]).toEqual([names.map((name) => `${name}.svg`).sort(), names.map((name) => join(out, `${name}.svg`) + "\n").join(""), want]);
+  expect([(await readdir(out)).sort(), stdout, await readFile(join(out, "overview.dark.svg"), "utf8")]).toStrictEqual([names.map((name) => `${name}.svg`).sort(), names.map((name) => join(out, `${name}.svg`) + "\n").join(""), want]);
 });
 
 // The architecture command writes a picture for each view of a model and lists them.
@@ -53,5 +53,5 @@ test("the architecture command writes every view", async () => {
 
   const { stdout } = await run(process.execPath, [cli, "architecture", fileURLToPath(new URL("model/", architecture)), out]);
 
-  expect([stdout, await readFile(join(out, "container.dark.svg"), "utf8")]).toEqual([["container.light", "container.dark", "deployment.light", "deployment.dark"].map((name) => `${join(out, `${name}.svg`)}\n`).join(""), want]);
+  expect([stdout, await readFile(join(out, "container.dark.svg"), "utf8")]).toStrictEqual([["container.light", "container.dark", "deployment.light", "deployment.dark"].map((name) => `${join(out, `${name}.svg`)}\n`).join(""), want]);
 });

@@ -25,10 +25,10 @@ test("an icon takes its props", () => {
 test("an accessibility prop with a value describes an icon", () => {
   const hidden = (props: Record<string, unknown>): boolean => renderToStaticMarkup(createElement(Dot, props)).includes('aria-hidden="true"');
 
-  expect([hidden({ role: "img" }), hidden({ title: "dot" }), hidden({ "aria-label": undefined }), hidden({ children: createElement("title", null, "dot") })]).toEqual([false, false, true, true]);
+  expect([hidden({ role: "img" }), hidden({ title: "dot" }), hidden({ "aria-label": undefined }), hidden({ children: createElement("title", null, "dot") })]).toStrictEqual([false, false, true, true]);
 });
 
 // A component carries the name it is exported by.
 test("an icon carries its PascalCase name", () => {
-  expect([Dot.displayName, pascal("chevrons-up-down")]).toEqual(["DotRing", "ChevronsUpDown"]);
+  expect([Dot.displayName, pascal("chevrons-up-down")]).toStrictEqual(["DotRing", "ChevronsUpDown"]);
 });

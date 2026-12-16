@@ -27,7 +27,7 @@ test("the frame snaps to the grid", async () => {
 
   const drawing = frame(screen, "dark");
 
-  expect([drawing.width, drawing.height]).toEqual([192, 96]);
+  expect([drawing.width, drawing.height]).toStrictEqual([192, 96]);
 });
 
 // Text that reads as markup is escaped.

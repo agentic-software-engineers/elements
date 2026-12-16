@@ -9,12 +9,12 @@ const ink = { ink: "#000000", muted: "#555555", accent: "#3b6fe0" };
 test("a tall box shows its description", () => {
   const found = box({ x: 0, y: 0, width: 320, height: 64 }, card, outline, ink, 20);
 
-  expect([...found.matchAll(/>([^<]+)<\/text>/g)].map((match) => match[1])).toEqual(["gateway", "[part: Go]", "takes every request"]);
+  expect([...found.matchAll(/>([^<]+)<\/text>/g)].map((match) => match[1])).toStrictEqual(["gateway", "[part: Go]", "takes every request"]);
 });
 
 // A narrow box wraps its card and needs the height of every line.
 test("a narrow box wraps its whole card", () => {
   const found = box({ x: 0, y: 0, width: 132, height: 96 }, card, outline, ink, 20);
 
-  expect([[...found.matchAll(/>([^<]+)<\/text>/g)].map((match) => match[1]), needs(card, 132, 20)]).toEqual([["gateway", "[part: Go]", "takes every", "request"], 72]);
+  expect([[...found.matchAll(/>([^<]+)<\/text>/g)].map((match) => match[1]), needs(card, 132, 20)]).toStrictEqual([["gateway", "[part: Go]", "takes every", "request"], 72]);
 });

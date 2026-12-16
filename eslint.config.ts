@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import js from "@eslint/js";
+import vitest from "@vitest/eslint-plugin";
 import type { Linter } from "eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 import importX from "eslint-plugin-import-x";
@@ -58,6 +59,14 @@ export default defineConfig(
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
+    },
+  },
+  {
+    // Tests compare values strictly, with undefined properties and prototypes counted.
+    files: ["**/*.test.ts", "**/*.test.tsx"],
+    plugins: { vitest },
+    rules: {
+      "vitest/prefer-strict-equal": "error",
     },
   },
   boundaries(import.meta.dirname),

@@ -6,7 +6,7 @@ import { colors } from "./tokens.ts";
 test("a mix at its ends keeps each color", () => {
   const found = [mix(0), mix(1)];
 
-  expect(found).toEqual([colors.harborNight, colors.foam]);
+  expect(found).toStrictEqual([colors.harborNight, colors.foam]);
 });
 
 // A mix halfway takes the middle of each channel.

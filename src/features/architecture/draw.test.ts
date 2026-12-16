@@ -9,7 +9,7 @@ const folder = fileURLToPath(new URL("testdata/model/", import.meta.url));
 test("a folder draws each of its views", async () => {
   const found = await pictures(folder);
 
-  expect(found.map((each) => each.name)).toEqual(["container.light", "container.dark", "deployment.light", "deployment.dark"]);
+  expect(found.map((each) => each.name)).toStrictEqual(["container.light", "container.dark", "deployment.light", "deployment.dark"]);
   // Each picture matches the reference of its name.
   for (const each of found) {
     await expect(await document(each.drawing)).toMatchFileSnapshot(fileURLToPath(new URL(`testdata/${each.name}.svg`, import.meta.url)));

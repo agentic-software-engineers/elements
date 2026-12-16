@@ -8,8 +8,8 @@ const folder = fileURLToPath(new URL("testdata/walk/", import.meta.url));
 test("a walk reads as its size and paths", async () => {
   const walk = await load(folder);
 
-  expect(walk.size).toEqual({ cols: 22, rows: 3 });
-  expect(walk.paths[3]).toEqual({
+  expect(walk.size).toStrictEqual({ cols: 22, rows: 3 });
+  expect(walk.paths[3]).toStrictEqual({
     steps: [
       { question: "main", answer: "gamma", screen: "0003/00.ansi" },
       { question: "gamma", answer: "four" },
@@ -36,7 +36,7 @@ test("a path without steps is turned away", () => {
 test("a walk without a size takes the standard one", () => {
   const text = JSON.stringify({ paths: [{ steps: [{ question: "main", answer: "alpha" }], end: "back" }] });
 
-  expect(parse(text).size).toEqual({ cols: 80, rows: 24 });
+  expect(parse(text).size).toStrictEqual({ cols: 80, rows: 24 });
 });
 
 // A size that reads as no terminal names the form it wants.

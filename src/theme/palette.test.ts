@@ -5,14 +5,14 @@ import { cube, rgb } from "./palette.ts";
 test("a cube color resolves through the cube", () => {
   const found = [cube(16), cube(110), cube(231)];
 
-  expect(found).toEqual(["#000000", "#87afd7", "#ffffff"]);
+  expect(found).toStrictEqual(["#000000", "#87afd7", "#ffffff"]);
 });
 
 // A gray of the 256 palette resolves along the gray ramp.
 test("a gray resolves along the ramp", () => {
   const found = [cube(232), cube(255)];
 
-  expect(found).toEqual(["#080808", "#eeeeee"]);
+  expect(found).toStrictEqual(["#080808", "#eeeeee"]);
 });
 
 // A true color keeps its own value.

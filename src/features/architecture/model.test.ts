@@ -38,14 +38,14 @@ test("a model reads elements, relationships and deployments", () => {
   const found = parse(`${system}relationships:\n  - {from: api, to: store, description: writes to, technology: SQL}\n${deployment}`);
 
   expect([
-      [...found.elements.values()].map((each) => `${each.id}:${each.type}:${each.parent ?? ""}`),
-      found.relationships,
-      [...(found.environments.get("live")?.elements.values() ?? [])].map((each) => `${each.id}:${each.type}:${each.parent ?? ""}:${each.of ?? ""}`),
-    ]).toEqual([
-      ["user:person:", "service:system:", "api:container:service", "store:container:service", "index:component:store"],
-      [{ from: "api", to: "store", description: "writes to", technology: "SQL" }],
-      ["host:node::", "api:container:host:api", "wall:infrastructure:host:"],
-    ]);
+    [...found.elements.values()].map((each) => `${each.id}:${each.type}:${each.parent ?? ""}`),
+    found.relationships,
+    [...(found.environments.get("live")?.elements.values() ?? [])].map((each) => `${each.id}:${each.type}:${each.parent ?? ""}:${each.of ?? ""}`),
+  ]).toStrictEqual([
+    ["user:person:", "service:system:", "api:container:service", "store:container:service", "index:component:store"],
+    [{ from: "api", to: "store", description: "writes to", technology: "SQL" }],
+    ["host:node::", "api:container:host:api", "wall:infrastructure:host:"],
+  ]);
 });
 
 // Each element and relationship the C4 checklist asks about names its file and field where it falls short.
@@ -91,7 +91,7 @@ test("a line inside one container leaves its technology open", () => {
     `${system.replace("index: {name: index, kind: module, technology: B-tree, description: finds}", "index: {name: index, kind: module, technology: B-tree, description: finds}\n          cache: {name: cache, kind: module, technology: LRU, description: holds}")}relationships:\n  - {from: index, to: cache, description: fills}\n`,
   );
 
-  expect(found.relationships).toEqual([{ from: "index", to: "cache", description: "fills" }]);
+  expect(found.relationships).toStrictEqual([{ from: "index", to: "cache", description: "fills" }]);
 });
 
 // People and internal systems fall back on their own kind, instances keep the kind of what they run, and a
@@ -102,9 +102,9 @@ test("a model reads kinds and tags", () => {
   );
 
   expect([
-      found.elements.get("user")?.kind,
-      found.elements.get("service")?.kind,
-      found.environments.get("live")?.elements.get("api")?.kind,
-      found.relationships[0]?.tags,
-    ]).toEqual(["person", "system", "module", ["traffic"]]);
+    found.elements.get("user")?.kind,
+    found.elements.get("service")?.kind,
+    found.environments.get("live")?.elements.get("api")?.kind,
+    found.relationships[0]?.tags,
+  ]).toStrictEqual(["person", "system", "module", ["traffic"]]);
 });

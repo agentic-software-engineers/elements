@@ -20,7 +20,7 @@ test("each depth takes a column", () => {
 
   const found = [...new Set(all(root).map((placed) => placed.x))];
 
-  expect(found).toEqual([32, 464, 896]);
+  expect(found).toStrictEqual([32, 464, 896]);
 });
 
 // Every box lands on the 16 px grid.
@@ -29,7 +29,7 @@ test("every box lands on the grid", () => {
 
   const off = all(root).filter((placed) => placed.x % 16 !== 0 || placed.y % 16 !== 0);
 
-  expect([off, width % 16, height % 16]).toEqual([[], 0, 0]);
+  expect([off, width % 16, height % 16]).toStrictEqual([[], 0, 0]);
 });
 
 // Boxes in one column keep a gap between them.
@@ -48,5 +48,5 @@ test("the layout holds every box", () => {
 
   const outside = all(root).filter((placed) => placed.x + placed.box.width + 32 > width || placed.y + placed.box.height + 32 > height || placed.y < 32);
 
-  expect(outside).toEqual([]);
+  expect(outside).toStrictEqual([]);
 });

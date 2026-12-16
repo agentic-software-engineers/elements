@@ -6,5 +6,5 @@ import { kinds } from "./style.ts";
 test("every kind has an icon of its own in the icon set", () => {
   const icons = [...kinds.values()].map((each) => each.icon);
 
-  expect([new Set(icons).size, icons.filter((each) => !existsSync(new URL(`../../artwork/icons/line/${each}.svg`, import.meta.url)))]).toEqual([kinds.size, []]);
+  expect([new Set(icons).size, icons.filter((each) => !existsSync(new URL(`../../artwork/icons/line/${each}.svg`, import.meta.url)))]).toStrictEqual([kinds.size, []]);
 });

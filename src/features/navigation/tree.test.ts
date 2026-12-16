@@ -26,7 +26,7 @@ test("shared answers merge into one branch", async () => {
 
   const found = root.answers.map((edge) => [edge.answer, edge.to.paths]);
 
-  expect(found).toEqual([
+  expect(found).toStrictEqual([
     ["alpha", 2],
     ["beta", 1],
     ["gamma", 1],
@@ -39,7 +39,7 @@ test("ends become leaves", async () => {
 
   const found = next(root, "alpha").answers.map((edge) => [edge.answer, edge.to]);
 
-  expect(found).toEqual([
+  expect(found).toStrictEqual([
     ["one", { kind: "end", end: "run one", paths: 1 }],
     ["two", { kind: "end", end: "run two", paths: 1 }],
   ]);
@@ -51,7 +51,7 @@ test("a question keeps its trail and screen", async () => {
 
   const alpha = next(root, "alpha");
 
-  expect([root.screen, alpha.question, alpha.trail, alpha.screen]).toEqual(["0000/00.ansi", "alpha", ["alpha"], "0000/01.ansi"]);
+  expect([root.screen, alpha.question, alpha.trail, alpha.screen]).toStrictEqual(["0000/00.ansi", "alpha", ["alpha"], "0000/01.ansi"]);
 });
 
 // A question no path kept a screen of still leads on.
@@ -60,5 +60,5 @@ test("a question without a screen keeps its answers", async () => {
 
   const gamma = next(root, "gamma");
 
-  expect([gamma.screen, gamma.answers.map((edge) => edge.answer)]).toEqual([undefined, ["four"]]);
+  expect([gamma.screen, gamma.answers.map((edge) => edge.answer)]).toStrictEqual([undefined, ["four"]]);
 });

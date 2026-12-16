@@ -16,7 +16,7 @@ async function view(name: string): Promise<string> {
 test("a walk draws an overview and its branches", async () => {
   const found = (await views(folder)).map((each) => each.name);
 
-  expect(found).toEqual(["overview.light", "alpha.light", "beta.light", "gamma.light", "overview.dark", "alpha.dark", "beta.dark", "gamma.dark"]);
+  expect(found).toStrictEqual(["overview.light", "alpha.light", "beta.light", "gamma.light", "overview.dark", "alpha.dark", "beta.dark", "gamma.dark"]);
 });
 
 // The overview shows the first screen with each branch folded.

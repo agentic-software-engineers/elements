@@ -40,7 +40,7 @@ test("a feature importing another feature breaks the boundary", async () => {
 
   const found = await messages(root, "src/features/navigation/tree.ts");
 
-  expect(found).toEqual(["import-x/no-restricted-paths"]);
+  expect(found).toStrictEqual(["import-x/no-restricted-paths"]);
 });
 
 // A feature that imports a shared folder keeps the boundary.
@@ -52,7 +52,7 @@ test("a feature importing a shared folder keeps the boundary", async () => {
 
   const found = await messages(root, "src/features/navigation/tree.ts");
 
-  expect(found).toEqual([]);
+  expect(found).toStrictEqual([]);
 });
 
 // A shared folder that imports a feature breaks the boundary.
@@ -64,5 +64,5 @@ test("a shared folder importing a feature breaks the boundary", async () => {
 
   const found = await messages(root, "src/theme/tokens.ts");
 
-  expect(found).toEqual(["import-x/no-restricted-paths"]);
+  expect(found).toStrictEqual(["import-x/no-restricted-paths"]);
 });

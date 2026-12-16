@@ -13,29 +13,29 @@ test("a screen takes the size of its terminal", async () => {
 
   const found = await Promise.all([read(ansi), read(ansi, { cols: 20, rows: 3 })]);
 
-  expect(found.map((screen) => [screen.cols, screen.rows, screen.cells.length, screen.cells[0]?.length])).toEqual([
-      [80, 24, 24, 80],
-      [20, 3, 3, 20],
-    ]);
+  expect(found.map((screen) => [screen.cols, screen.rows, screen.cells.length, screen.cells[0]?.length])).toStrictEqual([
+    [80, 24, 24, 80],
+    [20, 3, 3, 20],
+  ]);
 });
 
 // A line longer than the terminal goes on in the next row.
 test("a long line wraps at the last column", async () => {
   const screen = await read("abcdefghij", { cols: 4, rows: 3 });
 
-  expect(screen.cells.map((row) => row.map((cell) => cell.text || " ").join(""))).toEqual(["abcd", "efgh", "ij  "]);
+  expect(screen.cells.map((row) => row.map((cell) => cell.text || " ").join(""))).toStrictEqual(["abcd", "efgh", "ij  "]);
 });
 
 // Lines past the last row push the first ones out of view.
 test("a screen keeps the last rows in view", async () => {
   const screen = await read("one\ntwo\nsix", { cols: 3, rows: 2 });
 
-  expect(screen.cells.map((row) => row.map((cell) => cell.text).join(""))).toEqual(["two", "six"]);
+  expect(screen.cells.map((row) => row.map((cell) => cell.text).join(""))).toStrictEqual(["two", "six"]);
 });
 
 // A size reads from COLSxROWS and names that form where it reads as no terminal.
 test("a size reads as columns and rows", () => {
-  expect(size("100x30")).toEqual({ cols: 100, rows: 30 });
+  expect(size("100x30")).toStrictEqual({ cols: 100, rows: 30 });
   for (const text of ["100", "0x30", "ax30", "100x30x2", "1.5x30"]) {
     expect(() => size(text)).toThrow(expect.objectContaining({ message: `size "${text}", want COLSxROWS` }));
   }
@@ -47,10 +47,10 @@ test("bold and dim text keep the default colors", async () => {
 
   const screen = await read(ansi, { cols: 20, rows: 3 });
 
-  expect([screen.cells[0]?.[0], screen.cells[0]?.[6]]).toEqual([
-      { text: "a", width: 1, fg: "foreground", bg: "background", bold: true, dim: false },
-      { text: "b", width: 1, fg: "foreground", bg: "background", bold: false, dim: true },
-    ]);
+  expect([screen.cells[0]?.[0], screen.cells[0]?.[6]]).toStrictEqual([
+    { text: "a", width: 1, fg: "foreground", bg: "background", bold: true, dim: false },
+    { text: "b", width: 1, fg: "foreground", bg: "background", bold: false, dim: true },
+  ]);
 });
 
 // Colored text takes its foreground and background from the palette.
@@ -59,10 +59,10 @@ test("colored text takes the palette colors", async () => {
 
   const screen = await read(ansi, { cols: 20, rows: 3 });
 
-  expect([screen.cells[1]?.[1], screen.cells[1]?.[8]]).toEqual([
-      { text: "t", width: 1, fg: "ansi 0", bg: "ansi 6", bold: true, dim: false },
-      { text: "╭", width: 1, fg: "ansi 8", bg: "background", bold: false, dim: false },
-    ]);
+  expect([screen.cells[1]?.[1], screen.cells[1]?.[8]]).toStrictEqual([
+    { text: "t", width: 1, fg: "ansi 0", bg: "ansi 6", bold: true, dim: false },
+    { text: "╭", width: 1, fg: "ansi 8", bg: "background", bold: false, dim: false },
+  ]);
 });
 
 // Inverse text swaps the default colors.
@@ -71,7 +71,7 @@ test("inverse text swaps the colors", async () => {
 
   const screen = await read(ansi, { cols: 20, rows: 3 });
 
-  expect(screen.cells[2]?.[0]).toEqual({
+  expect(screen.cells[2]?.[0]).toStrictEqual({
     text: "i",
     width: 1,
     fg: "background",
@@ -87,8 +87,8 @@ test("a wide glyph fills two cells", async () => {
 
   const screen = await read(ansi, { cols: 20, rows: 3 });
 
-  expect(screen.cells[2]?.slice(12, 14).map((cell) => [cell.text, cell.width])).toEqual([
-      ["界", 2],
-      ["", 0],
-    ]);
+  expect(screen.cells[2]?.slice(12, 14).map((cell) => [cell.text, cell.width])).toStrictEqual([
+    ["界", 2],
+    ["", 0],
+  ]);
 });
