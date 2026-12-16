@@ -30,10 +30,9 @@ jobs:
           source="${RUNNER_TEMP}/artwork"
           git clone --quiet --filter=blob:none --no-checkout https://github.com/agentic-software-engineers/artwork "${source}"
           git -C "${source}" checkout --quiet "$(cat artwork/commit)"
-          cmp artwork/LICENSE "${source}/LICENSE"
-          cmp artwork/style/tokens.json "${source}/style/tokens.json"
-          diff <(cd artwork/icons/line && sha256sum -- *.svg) <(cd "${source}/icons/line" && sha256sum -- *.svg)
-          diff <(cd artwork/fonts && sha256sum -- */*) <(cd "${source}/fonts" && sha256sum -- */*)
+          # every copied file matches its path in artwork, and the icon set is whole
+          (cd artwork && find . -type f ! -name commit -print0) | while IFS= read -r -d '' file; do cmp "artwork/${file}" "${source}/${file}" || exit 1; done
+          diff <(cd artwork/brand/icons/line && ls -- *.svg) <(cd "${source}/brand/icons/line" && ls -- *.svg)
 
       # provide the runtime that runs the sources directly
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
