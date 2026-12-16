@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.1](https://github.com/agentic-software-engineers/elements/compare/v0.5.0...v0.5.1) (2026-12-16)
+
+
+### Features
+
+* **theme:** ship the ASE icons as React components and the theme as CSS ([#49](https://github.com/agentic-software-engineers/elements/issues/49)) ([6f7262a](https://github.com/agentic-software-engineers/elements/commit/6f7262a9af1a5a5512d006de4334e0b7aaf5a712))
+
+
+### Bug Fixes
+
+* **theme:** add Icon aliases and fuller accessibility props ([#52](https://github.com/agentic-software-engineers/elements/issues/52)) ([2246d41](https://github.com/agentic-software-engineers/elements/commit/2246d41e658535d150fadd00ab5b60d590154559))
+
 ## [0.5.0](https://github.com/agentic-software-engineers/elements/compare/v0.4.0...v0.5.0) (2026-12-15)
 
 
