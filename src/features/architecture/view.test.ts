@@ -1,5 +1,4 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 import { parse as model } from "./model.ts";
 import { parse } from "./view.ts";
 
@@ -61,14 +60,14 @@ test("a view takes its title from its kind and scope", () => {
     (each) => each.title,
   );
 
-  assert.deepEqual(found, ["System Context diagram for service", "Container diagram for service", "Component diagram for store", "Deployment diagram for live"]);
+  expect(found).toEqual(["System Context diagram for service", "Container diagram for service", "Component diagram for store", "Deployment diagram for live"]);
 });
 
 // A context view joins the person to the system that holds the container they call.
 test("a context view lifts relationships to the systems", () => {
   const found = view("context", "service", `${user}  service: {at: [0, 12], size: [12, 4]}\n`);
 
-  assert.deepEqual(lines(found), ["user>service: calls [HTTPS]"]);
+  expect(lines(found)).toEqual(["user>service: calls [HTTPS]"]);
 });
 
 // Relationships to a component show on its container, merged into one line with each description.
@@ -79,7 +78,7 @@ test("a container view merges the lines between one pair", () => {
     `${user}  service: {at: [0, 10], size: [60, 8]}\n  api: {at: [1, 2], size: [12, 4]}\n  store: {at: [40, 2], size: [12, 4]}\n`,
   );
 
-  assert.deepEqual(lines(found), ["user>api: calls [HTTPS]", "api>store: writes to, reads [SQL]"]);
+  expect(lines(found)).toEqual(["user>api: calls [HTTPS]", "api>store: writes to, reads [SQL]"]);
 });
 
 // A deployment view draws the relationships between the instances it places and those of the deployment itself.
@@ -90,7 +89,7 @@ test("a deployment view joins instances and infrastructure", () => {
     "  host: {at: [0, 0], size: [70, 30]}\n  wall: {at: [1, 2], size: [18, 4]}\n  api: {at: [1, 14], size: [12, 4]}\n  db: {at: [40, 12], size: [20, 10]}\n  store: {at: [1, 2], size: [12, 4]}\n",
   );
 
-  assert.deepEqual(lines(found), ["api>store: writes to, reads [SQL]", "wall>api: lets in"]);
+  expect(lines(found)).toEqual(["api>store: writes to, reads [SQL]", "wall>api: lets in"]);
 });
 
 // Each slip of a view names its file and where it sits.
@@ -151,7 +150,7 @@ test("a view names the place of each problem", () => {
 
   // Each case fails with its own message.
   for (const [kind, scope, places, rest, problem] of cases) {
-    assert.throws(() => view(kind, scope, places, rest), problem, `${kind} ${scope}\n${places}${rest}`);
+    expect(() => view(kind, scope, places, rest), `${kind} ${scope}\n${places}${rest}`).toThrow(problem);
   }
 });
 
@@ -164,8 +163,5 @@ test("a route moves a label to its spot", () => {
     "routes:\n  - {from: api, to: store, label: [10, 8]}\n",
   );
 
-  assert.deepEqual(
-    found.routes.map(({ label: { x, y } }) => [x, y]),
-    [[160 - 49.5, 128 - 16]],
-  );
+  expect(found.routes.map(({ label: { x, y } }) => [x, y])).toEqual([[160 - 49.5, 128 - 16]]);
 });

@@ -1,7 +1,6 @@
-import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 import { document } from "../drawing/drawing.ts";
 import { modes } from "../../theme/style.ts";
 import { frame } from "./frame.ts";
@@ -13,14 +12,12 @@ async function styles(): Promise<string> {
 }
 
 // The frame draws every style in each mode as the reference SVGs show it.
-test("the frame draws every style", async (t) => {
+test("the frame draws every style", async () => {
   const screen = await read(await styles(), { cols: 20, rows: 3 });
 
   // Each mode draws the screen as its reference shows it.
   for (const mode of modes) {
-    t.assert.fileSnapshot(await document(frame(screen, mode)), fileURLToPath(new URL(`testdata/styles.${mode}.svg`, import.meta.url)), {
-      serializers: [(value: string) => value],
-    });
+    await expect(await document(frame(screen, mode))).toMatchFileSnapshot(fileURLToPath(new URL(`testdata/styles.${mode}.svg`, import.meta.url)));
   }
 });
 
@@ -30,7 +27,7 @@ test("the frame snaps to the grid", async () => {
 
   const drawing = frame(screen, "dark");
 
-  assert.deepEqual([drawing.width, drawing.height], [192, 96]);
+  expect([drawing.width, drawing.height]).toEqual([192, 96]);
 });
 
 // Text that reads as markup is escaped.
@@ -39,5 +36,5 @@ test("the frame escapes markup", async () => {
 
   const drawing = frame(screen, "dark");
 
-  assert.match(drawing.body, />&lt;a &amp; b&gt;</);
+  expect(drawing.body).toMatch(/>&lt;a &amp; b&gt;</);
 });

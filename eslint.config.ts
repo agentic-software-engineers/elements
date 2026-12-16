@@ -59,17 +59,6 @@ export default defineConfig(
         tsconfigRootDir: import.meta.dirname,
       },
     },
-    rules: {
-      // node:test runs and awaits each test it registers, so its calls stand on their own.
-      "@typescript-eslint/no-floating-promises": [
-        "error",
-        {
-          allowForKnownSafeCalls: [
-            { from: "package", name: ["describe", "it", "suite", "test"], package: "node:test" },
-          ],
-        },
-      ],
-    },
   },
   boundaries(import.meta.dirname),
 );

@@ -1,5 +1,4 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 import { route } from "./route.ts";
 
 const look = `fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"`;
@@ -15,7 +14,7 @@ test("a route points its arrow along the last step", () => {
     { color: "#333333", width: 1.5, dash: [], leg: 6 },
   );
 
-  assert.equal(found, `<path d="M0 0 L0 32 L64 32" ${look}/>\n<path d="M59.76 36.24 L64 32 L59.76 27.76" ${look}/>`);
+  expect(found).toBe(`<path d="M0 0 L0 32 L64 32" ${look}/>\n<path d="M59.76 36.24 L64 32 L59.76 27.76" ${look}/>`);
 });
 
 // A dashed route of a plain end stops at its last point.
@@ -28,5 +27,5 @@ test("a dashed route ends plainly", () => {
     { color: "#333333", width: 1.5, dash: [4, 4] },
   );
 
-  assert.equal(found, `<path d="M0 0 L32 0" ${look} stroke-dasharray="4 4"/>`);
+  expect(found).toBe(`<path d="M0 0 L32 0" ${look} stroke-dasharray="4 4"/>`);
 });
