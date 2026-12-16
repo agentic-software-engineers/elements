@@ -35,7 +35,7 @@ const open = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" vie
 test("an icon becomes one component", async (t) => {
   const found = await icons(t, `${open}\n  <circle cx="8" cy="8" r="3"/>\n  <path d="M2 2 L14 14"/>\n</svg>\n`);
 
-  assert.match(found, /^export const Shape = \/\* @__PURE__ \*\/ icon\("shape", \[\["circle", \{ cx: "8", cy: "8", r: "3" \}\], \["path", \{ d: "M2 2 L14 14" \}\]\]\);$/m);
+  assert.match(found, /^export const Shape = \/\* @__PURE__ \*\/ icon\("shape", \[\["circle", \{ cx: "8", cy: "8", r: "3" \}\], \["path", \{ d: "M2 2 L14 14" \}\]\]\);\nexport \{ Shape as ShapeIcon \};$/m);
 });
 
 // An icon whose root leaves the set's form is turned away.

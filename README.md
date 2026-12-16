@@ -18,3 +18,9 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@agentic-software-engineers/elements"><img src="https://img.shields.io/npm/v/@agentic-software-engineers/elements" alt="npm version"></a>
 </p>
+
+## Install
+
+```sh
+npm install @agentic-software-engineers/elements
+```
