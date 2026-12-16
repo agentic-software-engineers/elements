@@ -1,5 +1,4 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 import { layout, type Box, type Placed } from "./layout.ts";
 
 // A box of a size, joined at its middle, with the children given.
@@ -21,7 +20,7 @@ test("each depth takes a column", () => {
 
   const found = [...new Set(all(root).map((placed) => placed.x))];
 
-  assert.deepEqual(found, [32, 464, 896]);
+  expect(found).toStrictEqual([32, 464, 896]);
 });
 
 // Every box lands on the 16 px grid.
@@ -30,7 +29,7 @@ test("every box lands on the grid", () => {
 
   const off = all(root).filter((placed) => placed.x % 16 !== 0 || placed.y % 16 !== 0);
 
-  assert.deepEqual([off, width % 16, height % 16], [[], 0, 0]);
+  expect([off, width % 16, height % 16]).toStrictEqual([[], 0, 0]);
 });
 
 // Boxes in one column keep a gap between them.
@@ -40,7 +39,7 @@ test("boxes in a column keep apart", () => {
   const column = root.children.map((placed) => [placed.y, placed.y + placed.box.height]);
   const gaps = column.slice(1).map(([top], index) => (top ?? 0) - (column[index]?.[1] ?? 0));
 
-  assert.ok(gaps.every((gap) => gap >= 16), `gaps ${gaps.join(", ")}`);
+  expect(gaps.every((gap) => gap >= 16), `gaps ${gaps.join(", ")}`).toBeTruthy();
 });
 
 // The layout's size holds every box with a margin.
@@ -49,5 +48,5 @@ test("the layout holds every box", () => {
 
   const outside = all(root).filter((placed) => placed.x + placed.box.width + 32 > width || placed.y + placed.box.height + 32 > height || placed.y < 32);
 
-  assert.deepEqual(outside, []);
+  expect(outside).toStrictEqual([]);
 });

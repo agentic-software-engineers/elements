@@ -1,6 +1,5 @@
-import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 import { fold, type Question } from "./tree.ts";
 import { load } from "./walk.ts";
 
@@ -14,7 +13,10 @@ async function tree(): Promise<Question> {
 // The question an answer leads to, failing where it leads elsewhere.
 function next(question: Question, answer: string): Question {
   const to = question.answers.find((edge) => edge.answer === answer)?.to;
-  assert.equal(to?.kind, "question");
+  // An answer that ends the path has no question to go on to.
+  if (to?.kind !== "question") {
+    throw new Error(`${answer} leads to no question`);
+  }
   return to;
 }
 
@@ -24,7 +26,7 @@ test("shared answers merge into one branch", async () => {
 
   const found = root.answers.map((edge) => [edge.answer, edge.to.paths]);
 
-  assert.deepEqual(found, [
+  expect(found).toStrictEqual([
     ["alpha", 2],
     ["beta", 1],
     ["gamma", 1],
@@ -37,7 +39,7 @@ test("ends become leaves", async () => {
 
   const found = next(root, "alpha").answers.map((edge) => [edge.answer, edge.to]);
 
-  assert.deepEqual(found, [
+  expect(found).toStrictEqual([
     ["one", { kind: "end", end: "run one", paths: 1 }],
     ["two", { kind: "end", end: "run two", paths: 1 }],
   ]);
@@ -49,7 +51,7 @@ test("a question keeps its trail and screen", async () => {
 
   const alpha = next(root, "alpha");
 
-  assert.deepEqual([root.screen, alpha.question, alpha.trail, alpha.screen], ["0000/00.ansi", "alpha", ["alpha"], "0000/01.ansi"]);
+  expect([root.screen, alpha.question, alpha.trail, alpha.screen]).toStrictEqual(["0000/00.ansi", "alpha", ["alpha"], "0000/01.ansi"]);
 });
 
 // A question no path kept a screen of still leads on.
@@ -58,5 +60,5 @@ test("a question without a screen keeps its answers", async () => {
 
   const gamma = next(root, "gamma");
 
-  assert.deepEqual([gamma.screen, gamma.answers.map((edge) => edge.answer)], [undefined, ["four"]]);
+  expect([gamma.screen, gamma.answers.map((edge) => edge.answer)]).toStrictEqual([undefined, ["four"]]);
 });

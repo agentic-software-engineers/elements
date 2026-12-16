@@ -1,5 +1,4 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 import { parse } from "./model.ts";
 
 // A small system: a person, a system with two containers and a component, and a deployment of it.
@@ -38,18 +37,15 @@ const deployment = `deployments:
 test("a model reads elements, relationships and deployments", () => {
   const found = parse(`${system}relationships:\n  - {from: api, to: store, description: writes to, technology: SQL}\n${deployment}`);
 
-  assert.deepEqual(
-    [
-      [...found.elements.values()].map((each) => `${each.id}:${each.type}:${each.parent ?? ""}`),
-      found.relationships,
-      [...(found.environments.get("live")?.elements.values() ?? [])].map((each) => `${each.id}:${each.type}:${each.parent ?? ""}:${each.of ?? ""}`),
-    ],
-    [
-      ["user:person:", "service:system:", "api:container:service", "store:container:service", "index:component:store"],
-      [{ from: "api", to: "store", description: "writes to", technology: "SQL" }],
-      ["host:node::", "api:container:host:api", "wall:infrastructure:host:"],
-    ],
-  );
+  expect([
+    [...found.elements.values()].map((each) => `${each.id}:${each.type}:${each.parent ?? ""}`),
+    found.relationships,
+    [...(found.environments.get("live")?.elements.values() ?? [])].map((each) => `${each.id}:${each.type}:${each.parent ?? ""}:${each.of ?? ""}`),
+  ]).toStrictEqual([
+    ["user:person:", "service:system:", "api:container:service", "store:container:service", "index:component:store"],
+    [{ from: "api", to: "store", description: "writes to", technology: "SQL" }],
+    ["host:node::", "api:container:host:api", "wall:infrastructure:host:"],
+  ]);
 });
 
 // Each element and relationship the C4 checklist asks about names its file and field where it falls short.
@@ -80,12 +76,12 @@ test("a model names the field of each problem", () => {
     [`${system}relationships:\n  - {from: api, to: store, description: d, technology: t, label: x}\n`]: /relationships\[0\].label is a key beyond/,
     "people: {}\nsystem: {}\n": /model.yaml: system is a key beyond deployments, people, relationships, systems/,
     "people: [one]\n": /model.yaml: people is not a mapping/,
-    "people: {a: {name: a}\n": /^Error: model.yaml: Flow map/,
+    "people: {a: {name: a}\n": /^model.yaml: Flow map/,
   };
 
   // Each case fails with its own message.
   for (const [text, problem] of Object.entries(cases)) {
-    assert.throws(() => parse(text), problem, text);
+    expect(() => parse(text), text).toThrow(problem);
   }
 });
 
@@ -95,7 +91,7 @@ test("a line inside one container leaves its technology open", () => {
     `${system.replace("index: {name: index, kind: module, technology: B-tree, description: finds}", "index: {name: index, kind: module, technology: B-tree, description: finds}\n          cache: {name: cache, kind: module, technology: LRU, description: holds}")}relationships:\n  - {from: index, to: cache, description: fills}\n`,
   );
 
-  assert.deepEqual(found.relationships, [{ from: "index", to: "cache", description: "fills" }]);
+  expect(found.relationships).toStrictEqual([{ from: "index", to: "cache", description: "fills" }]);
 });
 
 // People and internal systems fall back on their own kind, instances keep the kind of what they run, and a
@@ -105,13 +101,10 @@ test("a model reads kinds and tags", () => {
     `${system}relationships:\n  - {from: api, to: store, description: writes to, technology: SQL, tags: [traffic]}\n${deployment}`,
   );
 
-  assert.deepEqual(
-    [
-      found.elements.get("user")?.kind,
-      found.elements.get("service")?.kind,
-      found.environments.get("live")?.elements.get("api")?.kind,
-      found.relationships[0]?.tags,
-    ],
-    ["person", "system", "module", ["traffic"]],
-  );
+  expect([
+    found.elements.get("user")?.kind,
+    found.elements.get("service")?.kind,
+    found.environments.get("live")?.elements.get("api")?.kind,
+    found.relationships[0]?.tags,
+  ]).toStrictEqual(["person", "system", "module", ["traffic"]]);
 });
