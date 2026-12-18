@@ -16,5 +16,6 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@agentic-software-engineers/elements"><img src="https://img.shields.io/npm/v/@agentic-software-engineers/elements" alt="npm version"></a>
+  <a href="https://github.com/agentic-software-engineers/elements/actions/workflows/check.yaml"><img src="https://img.shields.io/github/actions/workflow/status/agentic-software-engineers/elements/check.yaml?branch=main&event=push&label=ci" alt="ci"></a>
+  <a href="https://github.com/agentic-software-engineers/elements/blob/main/LICENSE"><img src="https://img.shields.io/github/license/agentic-software-engineers/elements" alt="license"></a>
 </p>
