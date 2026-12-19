@@ -21,13 +21,13 @@ test("the frame draws every style", async () => {
   }
 });
 
-// The frame measures its cells, padding and bar in whole steps of the 16 px grid.
-test("the frame snaps to the grid", async () => {
+// The window measures its bar, the padding of one grid step around the cells, and the cells.
+test("the window measures its bar, padding and cells", async () => {
   const screen = await read(await styles(), { cols: 20, rows: 3 });
 
   const drawing = frame(screen, "dark");
 
-  expect([drawing.width, drawing.height]).toStrictEqual([192, 96]);
+  expect([drawing.width, drawing.height]).toStrictEqual([192, 108]);
 });
 
 // Text that reads as markup is escaped.
@@ -45,7 +45,7 @@ test("the window places its grid below the bar", async () => {
 
   const found = frame(screen, "dark");
 
-  expect(found.grid).toStrictEqual({ cols: 20, rows: 3, cell: { width: 8, height: 16 }, origin: { x: 16, y: 32 } });
+  expect(found.grid).toStrictEqual({ cols: 20, rows: 3, cell: { width: 8, height: 16 }, origin: { x: 16, y: 44 } });
 });
 
 // The bare frame is the grid of cells alone, from the top left corner.
@@ -66,7 +66,17 @@ test("the theme draws in the page's variables", async () => {
   const found = frame(screen, "theme").body;
 
   expect(found).toContain(`fill="var(--ase-terminal-1)"`);
-  expect(found).toContain(`fill="var(--ase-terminal-background)"`);
-  expect(found).toContain(`stroke="var(--ase-line)"`);
+  expect(found).toContain(`fill="var(--ase-window-body-fill)"`);
+  expect(found).toContain(`stroke="var(--ase-window-border)"`);
+  expect(found).toContain(`fill="var(--ase-window-lights-close)"`);
   expect(found).toContain(`fill="#010203"`);
+});
+
+// A title names the window in the middle of its bar.
+test("the window names its title in the bar", async () => {
+  const screen = await read("a", { cols: 20, rows: 1 });
+
+  const found = frame(screen, "dark", "window", "o3s <home>").body;
+
+  expect(found).toMatch(/<text x="96" y="14" text-anchor="middle"[^>]*>o3s &lt;home&gt;<\/text>/);
 });

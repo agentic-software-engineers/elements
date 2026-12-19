@@ -12,6 +12,15 @@
   --ase-radius-chip: 3px;
   --ase-stroke: 1.5px;
   --ase-hairline: 1px;
+  --ase-window-bar-height: 28px;
+  --ase-window-bar-padding: 8px;
+  --ase-window-lights-size: 12px;
+  --ase-window-lights-gap: 8px;
+  --ase-window-title-font: var(--ase-font-sans);
+  --ase-window-title-size: 13px;
+  --ase-window-title-weight: 600;
+  --ase-window-radius: 16px;
+  --ase-window-stroke: 1px;
   color-scheme: light;
   --ase-canvas: #f5fafa;
   --ase-surface: #ffffff;
@@ -24,7 +33,7 @@
   --ase-alert: #ce3f3e;
   --ase-caution: #a16500;
   --ase-terminal-foreground: #0d0f0f;
-  --ase-terminal-background: #ffffff;
+  --ase-terminal-background: #f5fafa;
   --ase-terminal-0: #0d0f0f;
   --ase-terminal-1: #ce3f3e;
   --ase-terminal-2: #3b6fe0;
@@ -41,6 +50,18 @@
   --ase-terminal-13: #3b6fe0;
   --ase-terminal-14: #3b6fe0;
   --ase-terminal-15: #0d0f0f;
+  --ase-window-bar-fill: #ffffff;
+  --ase-window-bar-rule: #c9d1da;
+  --ase-window-lights-close: #ff5f56;
+  --ase-window-lights-minimize: #ffbd2e;
+  --ase-window-lights-zoom: #27c93f;
+  --ase-window-lights-close-ring: #e0443e;
+  --ase-window-lights-minimize-ring: #dea123;
+  --ase-window-lights-zoom-ring: #1aab29;
+  --ase-window-title-color: #4a5262;
+  --ase-window-border: #c9d1da;
+  --ase-window-body-fill: #f5fafa;
+  --ase-window-shadow: 0 1px 2px color-mix(in srgb, #0d0f0f 6%, transparent), 0 8px 24px color-mix(in srgb, #0d0f0f 14%, transparent);
 }
 
 .dark {
@@ -56,7 +77,7 @@
   --ase-alert: #ff7e77;
   --ase-caution: #e29936;
   --ase-terminal-foreground: #f5fafa;
-  --ase-terminal-background: #161c22;
+  --ase-terminal-background: #0d0f0f;
   --ase-terminal-0: #0d0f0f;
   --ase-terminal-1: #ff7e77;
   --ase-terminal-2: #4bdfcb;
@@ -73,4 +94,16 @@
   --ase-terminal-13: #3798dc;
   --ase-terminal-14: #27bbe5;
   --ase-terminal-15: #f5fafa;
+  --ase-window-bar-fill: #161c22;
+  --ase-window-bar-rule: #3a4450;
+  --ase-window-lights-close: #ff5f56;
+  --ase-window-lights-minimize: #ffbd2e;
+  --ase-window-lights-zoom: #27c93f;
+  --ase-window-lights-close-ring: #ff5f56;
+  --ase-window-lights-minimize-ring: #ffbd2e;
+  --ase-window-lights-zoom-ring: #27c93f;
+  --ase-window-title-color: #b4bec9;
+  --ase-window-border: #3a4450;
+  --ase-window-body-fill: #0d0f0f;
+  --ase-window-shadow: 0 1px 2px color-mix(in srgb, #0d0f0f 6%, transparent), 0 8px 24px color-mix(in srgb, #0d0f0f 14%, transparent);
 }
