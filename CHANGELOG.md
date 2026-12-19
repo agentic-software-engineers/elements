@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/agentic-software-engineers/elements/compare/v0.5.2...v0.5.3) (2026-12-19)
+
+
+### Features
+
+* **components:** accordion, avatars, compare table and window for React ([#68](https://github.com/agentic-software-engineers/elements/issues/68)) ([@hansehart](https://github.com/hansehart)) ([54c074c](https://github.com/agentic-software-engineers/elements/commit/54c074c283c60f96e4dbc056ea44046605d3bf7a))
+
 ## [0.5.2](https://github.com/agentic-software-engineers/elements/compare/v0.5.1...v0.5.2) (2026-12-19)
 
 
