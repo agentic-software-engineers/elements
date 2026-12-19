@@ -90,7 +90,7 @@
     "@types/subset-font": "2.3.0",
     "@vitest/eslint-plugin": "1.6.28",
     "eslint": "10.17.0",
-    "eslint-plugin-import-x": "4.20.2",
+    "eslint-plugin-import-x": "4.20.3",
     "jiti": "2.7.0",
     "jsdom": "31.3.0",
     "publint": "0.3.25",
