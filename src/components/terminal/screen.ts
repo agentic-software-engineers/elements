@@ -1,4 +1,4 @@
-import xterm, { type IBufferCell } from "@xterm/headless";
+import xterm, { type IBuffer, type IBufferCell } from "@xterm/headless";
 import { cube, rgb } from "../../theme/palette.ts";
 
 // A color of a cell: the terminal's default text or page, one of its 16 named colors by index, or a color of its own,
@@ -85,16 +85,9 @@ function resolve(cell: IBufferCell): Cell {
   };
 }
 
-// Read runs a screen kept as text with ANSI escape codes through a terminal emulator of a size, and returns the grid
-// it shows. Long lines wrap at the last column, and the rows hold what a terminal of that height keeps in view.
-export async function read(ansi: string, { cols, rows }: Size = standard): Promise<Screen> {
-  // The headless emulator marks its buffer as proposed API, which the pinned version and the tests hold.
-  const terminal = new xterm.Terminal({ allowProposedApi: true, cols, convertEol: true, rows, scrollback: 0 });
-  await new Promise<void>((done) => {
-    terminal.write(ansi, done);
-  });
-
-  const buffer = terminal.buffer.active;
+// Screen reads the grid a terminal of a size keeps in view from its active buffer, the headless emulator's or a live
+// terminal's on a page alike.
+export function screen(buffer: IBuffer, { cols, rows }: Size): Screen {
   const grid: Cell[][] = [];
   // Each row of the view reads cell by cell.
   for (let y = 0; y < rows; y++) {
@@ -109,7 +102,31 @@ export async function read(ansi: string, { cols, rows }: Size = standard): Promi
     }
     grid.push(row);
   }
-  terminal.dispose();
-
   return { cols, rows, cells: grid };
+}
+
+// Read runs a screen kept as text with ANSI escape codes through a terminal emulator of a size, and returns the grid
+// it shows. Long lines wrap at the last column, and the rows hold what a terminal of that height keeps in view.
+export async function read(ansi: string, { cols, rows }: Size = standard): Promise<Screen> {
+  // The headless emulator marks its buffer as proposed API, which the pinned version and the tests hold.
+  const terminal = new xterm.Terminal({ allowProposedApi: true, cols, convertEol: true, rows, scrollback: 0 });
+  await new Promise<void>((done) => {
+    terminal.write(ansi, done);
+  });
+  const found = screen(terminal.buffer.active, { cols, rows });
+  terminal.dispose();
+  return found;
+}
+
+// Used says whether a cell shows anything: ink of its own or a background of its own.
+function used(cell: Cell): boolean {
+  return cell.text.trim() !== "" || cell.bg !== "background";
+}
+
+// Trim cuts the rows below the last one that shows anything, keeping at least one row, so a screen takes only the
+// room its content needs.
+export function trim(screen: Screen): Screen {
+  const last = screen.cells.findLastIndex((row) => row.some(used));
+  const rows = Math.max(last + 1, 1);
+  return { cols: screen.cols, rows, cells: screen.cells.slice(0, rows) };
 }

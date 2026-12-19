@@ -1,5 +1,5 @@
-import { stack } from "../../theme/fonts.ts";
-import { measures, modes, roles, type Mode } from "../../theme/style.ts";
+import { stack } from "../../theme/families.ts";
+import { measures, modes, roles, terminal, type Mode } from "../../theme/style.ts";
 import { colors } from "../../theme/tokens.ts";
 
 // Kebab writes a camelCase name in kebab-case.
@@ -20,9 +20,16 @@ function names(mode: Mode): string {
     .join(" ");
 }
 
-// Variables writes the roles of a mode as --ase- variables.
+// Variables writes the roles of a mode as --ase- variables, then the colors its terminal screens draw in as
+// --ase-terminal- variables: the default text, the page, and the 16 named colors by index.
 function variables(mode: Mode): string[] {
-  return roles(mode).map((role) => `  --ase-${kebab(role.name)}: ${color(role.value, role.opacity)};`);
+  const screen = terminal(mode);
+  return [
+    ...roles(mode).map((role) => `  --ase-${kebab(role.name)}: ${color(role.value, role.opacity)};`),
+    `  --ase-terminal-foreground: ${screen.foreground};`,
+    `  --ase-terminal-background: ${screen.background};`,
+    ...screen.named.map((value, index) => `  --ase-terminal-${String(index)}: ${value};`),
+  ];
 }
 
 // Theme writes the ASE theme as CSS variables: the brand colors, fonts and measures once, the light roles on the

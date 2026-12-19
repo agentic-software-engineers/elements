@@ -1,7 +1,8 @@
 import { escape } from "../drawing/drawing.ts";
-import { measure, stack, types, type Type } from "../../theme/fonts.ts";
+import { stack, types, type Type } from "../../theme/families.ts";
+import { measure } from "../../theme/fonts.ts";
 
-export type { Type } from "../../theme/fonts.ts";
+export type { Type } from "../../theme/families.ts";
 
 // The types of the style: running text, the quieter caption for types and technologies, the name of an element, and
 // the title of a drawing.

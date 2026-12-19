@@ -14,6 +14,10 @@
       "default": "./dist/app/icons.js"
     },
     "./package.json": "./package.json",
+    "./terminal": {
+      "types": "./dist/app/terminal.d.ts",
+      "default": "./dist/app/terminal.js"
+    },
     "./themes": "./themes/ase.css",
     "./themes/tailwind": "./themes/tailwind.css"
   },
