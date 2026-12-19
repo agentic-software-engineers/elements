@@ -1,13 +1,12 @@
 import { stack } from "../../theme/families.ts";
-import { measures, palette, terminal, type Mode, type Terminal } from "../../theme/style.ts";
+import { terminal, windowStyle, type Mode, type Terminal, type Window } from "../../theme/style.ts";
 import { escape, type Drawing } from "../drawing/drawing.ts";
 import type { Cell, Color, Screen } from "./screen.ts";
 
-// One cell measures half a grid step across and a full step down, the padding is one step, and the window's bar of
-// three dots takes one more step above the screen, so a frame lands on the 16 px grid at any size.
+// One cell measures half a grid step across and a full step down, and the padding around the cells is one step, so
+// the cells land on the 16 px grid at any size.
 const cell = { width: 8, height: 16 } as const;
 const padding = 16;
-const bar = 16;
 // The font size whose monospace advance of 0.6 em fills one cell.
 const size = 13.33;
 
@@ -119,41 +118,93 @@ export interface Frame extends Drawing {
   readonly grid: Grid;
 }
 
-// Paint is the colors of a screen and the line of its window's edge.
+// Paint is the colors of a screen and the window it shows in.
 interface Paint extends Terminal {
-  readonly line: string;
+  readonly window: Window;
+}
+
+// Variable names a theme variable of the page.
+function variable(name: string): string {
+  return `var(--ase-${name})`;
 }
 
 // Paints gives the colors a frame draws in, written out for a mode or named as the theme's variables.
 function paints(colors: Colors): Paint {
-  // The theme names each color by its variable, which the page sets for its mode.
-  if (colors === "theme") {
-    return {
-      foreground: "var(--ase-terminal-foreground)",
-      background: "var(--ase-terminal-background)",
-      named: Array.from({ length: 16 }, (_, index) => `var(--ase-terminal-${String(index)})`),
-      line: "var(--ase-line)",
-    };
+  // A mode writes its colors out.
+  if (colors !== "theme") {
+    return { ...terminal(colors), window: windowStyle(colors) };
   }
-  return { ...terminal(colors), line: palette(colors).line };
+  // The theme names each color by its variable, which the page sets for its mode, and keeps the measures, which every
+  // mode shares.
+  const measures = windowStyle("light");
+  const light = (name: string): string => variable(`window-lights-${name}`);
+  return {
+    foreground: variable("terminal-foreground"),
+    background: variable("terminal-background"),
+    named: Array.from({ length: 16 }, (_, index) => variable(`terminal-${String(index)}`)),
+    window: {
+      ...measures,
+      bar: { ...measures.bar, fill: variable("window-bar-fill"), rule: variable("window-bar-rule") },
+      lights: {
+        ...measures.lights,
+        colors: { close: light("close"), minimize: light("minimize"), zoom: light("zoom"), closeRing: light("close-ring"), minimizeRing: light("minimize-ring"), zoomRing: light("zoom-ring") },
+      },
+      title: { ...measures.title, color: variable("window-title-color") },
+      border: variable("window-border"),
+      body: variable("window-body-fill"),
+    },
+  };
 }
 
-// Frame draws a screen in its colors. The window variant draws a rounded surface with a hairline edge, a bar of three
-// dots, and the cells on the grid below it. The bare variant draws the cells alone on their background.
-export function frame(screen: Screen, colors: Colors, variant: Variant = "window"): Frame {
+// Number writes a measure for an attribute.
+function n(value: number): string {
+  return String(value);
+}
+
+// Chrome draws a window of a size around its body: the body, the bar with its rounded top, the rule below the bar,
+// the three lights, the title in the middle of the bar, and the border over all of it.
+function chrome(width: number, height: number, style: Window, title: string): string[] {
+  const inset = style.stroke / 2;
+  const right = width - inset;
+  const radius = style.radius - inset;
+  const bar = style.bar.height;
+  const top = `M${n(inset)} ${n(bar)}V${n(inset + radius)}A${n(radius)} ${n(radius)} 0 0 1 ${n(inset + radius)} ${n(inset)}H${n(right - radius)}A${n(radius)} ${n(radius)} 0 0 1 ${n(right)} ${n(inset + radius)}V${n(bar)}Z`;
+  const { size, gap, colors } = style.lights;
+  const lights = [
+    [colors.close, colors.closeRing],
+    [colors.minimize, colors.minimizeRing],
+    [colors.zoom, colors.zoomRing],
+  ].map(
+    ([fill = "", ring = ""], index) =>
+      `<circle cx="${n(style.bar.padding + size / 2 + index * (size + gap))}" cy="${n(bar / 2)}" r="${n((size - style.stroke) / 2)}" fill="${fill}" stroke="${ring}" stroke-width="${n(style.stroke)}"/>`,
+  );
+  const name =
+    title === ""
+      ? []
+      : [
+          `<text x="${n(width / 2)}" y="${n(bar / 2)}" text-anchor="middle" dominant-baseline="central" font-family="${stack(style.title.family)}" font-size="${n(style.title.size)}" font-weight="${n(style.title.weight)}" fill="${style.title.color}">${escape(title)}</text>`,
+        ];
+  return [
+    `<rect x="${n(inset)}" y="${n(inset)}" width="${n(width - 2 * inset)}" height="${n(height - 2 * inset)}" rx="${n(radius)}" fill="${style.body}"/>`,
+    `<path d="${top}" fill="${style.bar.fill}"/>`,
+    `<path d="M${n(inset)} ${n(bar - inset)}H${n(right)}" stroke="${style.bar.rule}" stroke-width="${n(style.stroke)}"/>`,
+    ...lights,
+    ...name,
+    `<rect x="${n(inset)}" y="${n(inset)}" width="${n(width - 2 * inset)}" height="${n(height - 2 * inset)}" rx="${n(radius)}" fill="none" stroke="${style.border}" stroke-width="${n(style.stroke)}"/>`,
+  ];
+}
+
+// Frame draws a screen in its colors. The window variant draws the screen in the style's window, with a title in its
+// bar where one is given. The bare variant draws the cells alone on their background.
+export function frame(screen: Screen, colors: Colors, variant: Variant = "window", title = ""): Frame {
   const paint = paints(colors);
   const windowed = variant === "window";
+  const bar = paint.window.bar.height;
   const origin = windowed ? { x: padding, y: bar + padding } : { x: 0, y: 0 };
   const width = screen.cols * cell.width + 2 * origin.x;
   const height = screen.rows * cell.height + (windowed ? bar + 2 * padding : 0);
   const rows = screen.cells.map((row, index) => ({ row, y: origin.y + index * cell.height }));
-  const inset = measures.hairline / 2;
-  const surface = windowed
-    ? [
-        `<rect x="${String(inset)}" y="${String(inset)}" width="${String(width - 2 * inset)}" height="${String(height - 2 * inset)}" rx="${String(measures.radius)}" fill="${paint.background}" stroke="${paint.line}" stroke-width="${String(measures.hairline)}"/>`,
-        ...[0, 1, 2].map((index) => `<circle cx="${String(padding + index * 10)}" cy="${String(padding)}" r="3" fill="${paint.line}"/>`),
-      ]
-    : [`<rect width="${String(width)}" height="${String(height)}" fill="${paint.background}"/>`];
+  const surface = windowed ? chrome(width, height, paint.window, title) : [`<rect width="${n(width)}" height="${n(height)}" fill="${paint.background}"/>`];
   const body = [
     `<g font-family="${stack("mono")}" font-size="${String(size)}">`,
     ...surface,

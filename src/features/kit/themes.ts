@@ -1,5 +1,5 @@
 import { stack } from "../../theme/families.ts";
-import { measures, modes, roles, terminal, type Mode } from "../../theme/style.ts";
+import { measures, modes, roles, terminal, windowStyle, type Lights, type Mode } from "../../theme/style.ts";
 import { colors } from "../../theme/tokens.ts";
 
 // Kebab writes a camelCase name in kebab-case.
@@ -29,6 +29,41 @@ function variables(mode: Mode): string[] {
     `  --ase-terminal-foreground: ${screen.foreground};`,
     `  --ase-terminal-background: ${screen.background};`,
     ...screen.named.map((value, index) => `  --ase-terminal-${String(index)}: ${value};`),
+    ...frame(mode),
+  ];
+}
+
+// Frame writes the colors of a mode's window as --ase-window- variables: the bar, its lights, the title, the border,
+// the body and the shadow.
+function frame(mode: Mode): string[] {
+  const style = windowStyle(mode);
+  const names: readonly (keyof Lights)[] = ["close", "minimize", "zoom", "closeRing", "minimizeRing", "zoomRing"];
+  const lights = names.map((name) => `  --ase-window-lights-${kebab(name)}: ${style.lights.colors[name]};`);
+  const shadow = style.shadow.map((layer) => `0 ${String(layer.y)}px ${String(layer.blur)}px ${color(layer.color, layer.opacity)}`).join(", ");
+  return [
+    `  --ase-window-bar-fill: ${style.bar.fill};`,
+    `  --ase-window-bar-rule: ${style.bar.rule};`,
+    ...lights,
+    `  --ase-window-title-color: ${style.title.color};`,
+    `  --ase-window-border: ${style.border};`,
+    `  --ase-window-body-fill: ${style.body};`,
+    `  --ase-window-shadow: ${shadow};`,
+  ];
+}
+
+// Measures writes the window's measures as --ase-window- variables, which every mode shares.
+function windowMeasures(): string[] {
+  const style = windowStyle("light");
+  return [
+    `  --ase-window-bar-height: ${String(style.bar.height)}px;`,
+    `  --ase-window-bar-padding: ${String(style.bar.padding)}px;`,
+    `  --ase-window-lights-size: ${String(style.lights.size)}px;`,
+    `  --ase-window-lights-gap: ${String(style.lights.gap)}px;`,
+    `  --ase-window-title-font: var(--ase-font-${style.title.family});`,
+    `  --ase-window-title-size: ${String(style.title.size)}px;`,
+    `  --ase-window-title-weight: ${String(style.title.weight)};`,
+    `  --ase-window-radius: ${String(style.radius)}px;`,
+    `  --ase-window-stroke: ${String(style.stroke)}px;`,
   ];
 }
 
@@ -50,6 +85,7 @@ export function theme(): string {
     `  --ase-radius-chip: ${String(measures.chip)}px;`,
     `  --ase-stroke: ${String(measures.stroke)}px;`,
     `  --ase-hairline: ${String(measures.hairline)}px;`,
+    ...windowMeasures(),
     "  color-scheme: light;",
     ...variables("light"),
     "}",
