@@ -13,6 +13,14 @@
       "types": "./dist/app/components.d.ts",
       "default": "./dist/app/components.js"
     },
+    "./components/accordion": {
+      "types": "./dist/app/accordion.d.ts",
+      "default": "./dist/app/accordion.js"
+    },
+    "./components/compare-table": {
+      "types": "./dist/app/compare-table.d.ts",
+      "default": "./dist/app/compare-table.js"
+    },
     "./icons": {
       "types": "./dist/app/icons.d.ts",
       "default": "./dist/app/icons.js"
