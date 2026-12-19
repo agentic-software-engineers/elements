@@ -97,7 +97,8 @@ function texts(row: readonly Cell[], left: number, y: number, colors: Terminal):
 }
 
 // Colors are the colors a frame draws in: those of a mode, written out, or the theme's, as the --ase-terminal-
-// variables of the page that shows the frame, so one drawing follows the page between light and dark.
+// variables of the page that shows the frame, so one drawing follows the page between light and dark. The theme's
+// colors reach an SVG that sits inline in the page, and an SVG shown as an image, as a README shows one, takes a mode.
 export type Colors = Mode | "theme";
 
 // A variant is how much of a terminal a frame draws: the window around the screen, or the bare grid of cells.
