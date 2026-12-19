@@ -1,0 +1,100 @@
+import { act, createElement, type ReactElement } from "react";
+import { createRoot } from "react-dom/client";
+import { assert, expect, onTestFinished, test, vi } from "vitest";
+import { chrome, windowColors } from "../window/window.ts";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./accordion.ts";
+import { Avatars } from "./avatars.ts";
+import { CompareTable } from "./compare-table.ts";
+import { Window } from "./window.ts";
+
+// React runs its updates inside act in these tests.
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+// Render mounts an element in a fresh container of the page, unmounts it once the test ends, and returns the container.
+function render(element: ReactElement): HTMLElement {
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  act(() => {
+    root.render(element);
+  });
+  onTestFinished(() => {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
+  return container;
+}
+
+// Width sets the screen the page's media queries read, a phone below 768 pixels.
+function width(pixels: number): void {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query === "(max-width: 767px)" && pixels < 768,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+}
+
+// Click presses an element as a pointer does.
+function click(element: Element | null): void {
+  assert.exists(element);
+  act(() => {
+    element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+}
+
+// The window draws its lights where the terminal frame draws them, from the one window of the style.
+test("the window shares its lights with the terminal frame", () => {
+  const container = render(createElement(Window, { title: "o3s" }, "body"));
+
+  const found = [...container.querySelectorAll("circle")].map((circle) => ["cx", "cy", "r", "fill", "stroke"].map((name) => circle.getAttribute(name)));
+  const drawn = chrome(400, 200, windowColors("theme"))
+    .filter((part) => part.startsWith("<circle"))
+    .map((part) => ["cx", "cy", "r", "fill", "stroke"].map((name) => new RegExp(` ${name}="([^"]*)"`).exec(part)?.[1] ?? null));
+
+  expect(found).toStrictEqual(drawn);
+  expect(container.textContent).toBe("o3sbody");
+});
+
+// An accordion item opens on its trigger and shows its content.
+test("an accordion item opens on its trigger", () => {
+  const container = render(
+    createElement(Accordion, { type: "single", collapsible: true }, createElement(AccordionItem, { value: "one" }, createElement(AccordionTrigger, null, "Question"), createElement(AccordionContent, null, "Answer"))),
+  );
+  const trigger = container.querySelector("button");
+
+  click(trigger);
+
+  expect(trigger?.getAttribute("aria-expanded")).toBe("true");
+  expect(container.textContent).toContain("Answer");
+});
+
+// A compare table shows as many things as the width holds, the first ones first.
+test("a compare table shows what the width holds", () => {
+  const names = ["a", "b", "c", "d", "e"];
+  const columns = (pixels: number): number => {
+    width(pixels);
+    const container = render(
+      createElement(CompareTable, { names, header: [createElement("th", null, ""), ...names.map((name) => createElement("th", null, name))], rows: [{ cells: [createElement("td", null, "row"), ...names.map((name) => createElement("td", null, name))] }] }),
+    );
+    return container.querySelectorAll("thead th").length - 1;
+  };
+
+  expect([columns(1280), columns(390)]).toStrictEqual([4, 2]);
+});
+
+// The avatars link each login to its GitHub profile, with the login as the link's name.
+test("the avatars link to the GitHub profiles", () => {
+  const container = render(createElement(Avatars, { logins: ["octo cat", "hubot"] }));
+
+  const links = [...container.querySelectorAll("a")].map((link) => [link.getAttribute("href"), link.textContent, link.querySelector("img")?.getAttribute("src")]);
+
+  expect(links).toStrictEqual([
+    ["https://github.com/octo%20cat", "octo cat", "https://github.com/octo%20cat.png?size=64"],
+    ["https://github.com/hubot", "hubot", "https://github.com/hubot.png?size=64"],
+  ]);
+});

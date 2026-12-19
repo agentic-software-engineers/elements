@@ -5,7 +5,9 @@
     "@tsconfig/node-ts/tsconfig.json"
   ],
   "compilerOptions": {
-    "noEmit": true
+    "noEmit": true,
+    // The React components run in a browser, so the sources also see the DOM's types.
+    "lib": ["es2025", "ESNext.Collection", "ESNext.Temporal", "DOM", "DOM.Iterable"]
   },
   "include": ["src", "eslint.config.ts", "vitest.config.ts"]
 }

@@ -1,3 +1,4 @@
+import { shadow } from "../../components/window/window.ts";
 import { stack } from "../../theme/families.ts";
 import { measures, modes, roles, terminal, windowStyle, type Lights, type Mode } from "../../theme/style.ts";
 import { colors } from "../../theme/tokens.ts";
@@ -39,7 +40,7 @@ function frame(mode: Mode): string[] {
   const style = windowStyle(mode);
   const names: readonly (keyof Lights)[] = ["close", "minimize", "zoom", "closeRing", "minimizeRing", "zoomRing"];
   const lights = names.map((name) => `  --ase-window-lights-${kebab(name)}: ${style.lights.colors[name]};`);
-  const shadow = style.shadow.map((layer) => `0 ${String(layer.y)}px ${String(layer.blur)}px ${color(layer.color, layer.opacity)}`).join(", ");
+
   return [
     `  --ase-window-bar-fill: ${style.bar.fill};`,
     `  --ase-window-bar-rule: ${style.bar.rule};`,
@@ -47,7 +48,7 @@ function frame(mode: Mode): string[] {
     `  --ase-window-title-color: ${style.title.color};`,
     `  --ase-window-border: ${style.border};`,
     `  --ase-window-body-fill: ${style.body};`,
-    `  --ase-window-shadow: ${shadow};`,
+    `  --ase-window-shadow: ${shadow(style)};`,
   ];
 }
 
@@ -99,13 +100,17 @@ export function theme(): string {
 }
 
 // Tailwind writes the Tailwind v4 theme that brings the ASE variables in as utilities, such as bg-ase-canvas,
-// font-ase-mono and rounded-ase-element, with the dark variant following the dark class.
+// font-ase-mono and rounded-ase-element, with the dark variant following the dark class, the accordion's animations,
+// and the components' sources for the page's Tailwind to read.
 export function tailwind(): string {
   const role = roles("light").map((each) => `  --color-ase-${kebab(each.name)}: var(--ase-${kebab(each.name)});`);
   const brand = Object.keys(colors).map((name) => `  --color-ase-${kebab(name)}: var(--ase-${kebab(name)});`);
   return [
     "/* The ASE theme for Tailwind v4, written from the artwork copy by src/features/kit/themes.ts. */",
     '@import "./ase.css";',
+    "",
+    "/* The components draw with these utilities, so the page's Tailwind reads their sources. */",
+    '@source "../dist/components/react";',
     "",
     "@custom-variant dark (&:is(.dark *));",
     "",
@@ -116,6 +121,18 @@ export function tailwind(): string {
     "  --font-ase-mono: var(--ase-font-mono);",
     "  --radius-ase-element: var(--ase-radius-element);",
     "  --radius-ase-chip: var(--ase-radius-chip);",
+    "  --animate-ase-accordion-down: ase-accordion-down 200ms ease-out;",
+    "  --animate-ase-accordion-up: ase-accordion-up 200ms ease-out;",
+    "",
+    "  @keyframes ase-accordion-down {",
+    "    from { height: 0; }",
+    "    to { height: var(--radix-accordion-content-height); }",
+    "  }",
+    "",
+    "  @keyframes ase-accordion-up {",
+    "    from { height: var(--radix-accordion-content-height); }",
+    "    to { height: 0; }",
+    "  }",
     "}",
     "",
   ].join("\n");

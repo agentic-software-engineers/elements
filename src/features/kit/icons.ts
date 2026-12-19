@@ -45,9 +45,9 @@ export async function source(folder: URL): Promise<string> {
   );
   return [
     "// The ASE line icons as React components, written from the artwork copy by src/features/kit/icons.ts.",
-    'import { icon } from "../components/react/icon.ts";',
+    'import { icon } from "./icon.ts";',
     "",
-    'export type { Icon, IconProps } from "../components/react/icon.ts";',
+    'export type { Icon, IconProps } from "./icon.ts";',
     "",
     ...exports,
     "",
