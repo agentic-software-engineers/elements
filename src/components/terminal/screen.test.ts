@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "vitest";
-import { read, size } from "./screen.ts";
+import { expect, onTestFinished, test } from "vitest";
+import xterm from "@xterm/headless";
+import { read, screen, size, trim } from "./screen.ts";
 
 // Styles is the fixture screen, three lines of twenty cells in every style a screen uses.
 async function styles(): Promise<string> {
@@ -91,4 +92,28 @@ test("a wide glyph fills two cells", async () => {
     ["界", 2],
     ["", 0],
   ]);
+});
+
+// A terminal's own buffer reads as the same screen its text reads as.
+test("a live buffer reads as the screen of its text", async () => {
+  const ansi = await styles();
+  const live = new xterm.Terminal({ allowProposedApi: true, cols: 20, convertEol: true, rows: 3, scrollback: 0 });
+  onTestFinished(() => {
+    live.dispose();
+  });
+  await new Promise<void>((done) => {
+    live.write(ansi, done);
+  });
+
+  const found = screen(live.buffer.active, { cols: 20, rows: 3 });
+
+  expect(found).toStrictEqual(await read(ansi, { cols: 20, rows: 3 }));
+});
+
+// A trimmed screen ends at its last row that shows anything, ink or a background of its own.
+test("a trimmed screen ends at its last used row", async () => {
+  const found = await Promise.all([read("one\n\nthree\n", { cols: 5, rows: 6 }), read("\u001b[41m \u001b[0m", { cols: 5, rows: 4 }), read("", { cols: 5, rows: 4 })]);
+
+  expect(found.map((each) => trim(each).rows)).toStrictEqual([3, 1, 1]);
+  expect(trim(found[0]).cells.length).toBe(3);
 });

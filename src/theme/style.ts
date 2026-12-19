@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
-
-// The artwork folder holds a copy of the ASE style and icons at the artwork commit its commit file names, two levels
-// up from this module both in the sources and in the built package.
-const artwork = new URL("../../artwork/", import.meta.url);
+// The artwork folder holds a copy of the ASE style at the artwork commit its commit file names, two levels up from
+// this module both in the sources and in the built package, and the style comes in as a JSON module so it reads the
+// same in Node and in a browser bundle.
+import style from "../../artwork/brand/style/tokens.json" with { type: "json" };
 
 // A kind is what an element is at run time, drawn with the icon of its name and described by its use.
 export interface Kind {
@@ -12,7 +11,7 @@ export interface Kind {
 
 // Kinds reads the kinds of the style, each with an icon of the icon set.
 function read(): ReadonlyMap<string, Kind> {
-  const tokens: unknown = JSON.parse(readFileSync(new URL("brand/style/tokens.json", artwork), "utf8"));
+  const tokens: unknown = style;
   const found = typeof tokens === "object" && tokens !== null && "kinds" in tokens ? tokens.kinds : undefined;
   // The style lists its kinds as a mapping of names.
   if (typeof found !== "object" || found === null) {
@@ -61,7 +60,7 @@ interface Tokens {
   readonly ansi: Record<Mode, Record<string, string>>;
 }
 
-const tokens = JSON.parse(readFileSync(new URL("brand/style/tokens.json", artwork), "utf8")) as Tokens;
+const tokens = style as unknown as Tokens;
 
 // Palette reads the colors of a mode.
 export function palette(mode: Mode): Palette {
@@ -138,11 +137,5 @@ export const measures = {
   leg: tokens.lines.arrow.leg,
 } as const;
 
-// Icon reads the shapes of an icon of the set, drawn on a 16 pixel grid in the current color.
-export function icon(name: string): string {
-  const svg = readFileSync(new URL(`${tokens.icon.set}/${name}.svg`, artwork), "utf8");
-  return svg
-    .replace(/^<svg[^>]*>\s*/, "")
-    .replace(/\s*<\/svg>\s*$/, "")
-    .replaceAll(/\n\s*/g, "");
-}
+// The icon set the style draws with, as a folder of the artwork copy.
+export const iconSet = tokens.icon.set;

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { document } from "../drawing/drawing.ts";
+import { embedded } from "../drawing/embedded.ts";
 import { modes } from "../../theme/style.ts";
 import { frame } from "./frame.ts";
 import { read } from "./screen.ts";
@@ -17,7 +17,7 @@ test("the frame draws every style", async () => {
 
   // Each mode draws the screen as its reference shows it.
   for (const mode of modes) {
-    await expect(await document(frame(screen, mode))).toMatchFileSnapshot(fileURLToPath(new URL(`testdata/styles.${mode}.svg`, import.meta.url)));
+    await expect(await embedded(frame(screen, mode))).toMatchFileSnapshot(fileURLToPath(new URL(`testdata/styles.${mode}.svg`, import.meta.url)));
   }
 });
 
@@ -37,4 +37,36 @@ test("the frame escapes markup", async () => {
   const drawing = frame(screen, "dark");
 
   expect(drawing.body).toMatch(/>&lt;a &amp; b&gt;</);
+});
+
+// The window draws its cells below the bar and inside the padding, and says where.
+test("the window places its grid below the bar", async () => {
+  const screen = await read(await styles(), { cols: 20, rows: 3 });
+
+  const found = frame(screen, "dark");
+
+  expect(found.grid).toStrictEqual({ cols: 20, rows: 3, cell: { width: 8, height: 16 }, origin: { x: 16, y: 32 } });
+});
+
+// The bare frame is the grid of cells alone, from the top left corner.
+test("the bare frame is the grid alone", async () => {
+  const screen = await read(await styles(), { cols: 20, rows: 3 });
+
+  const found = frame(screen, "dark", "bare");
+
+  expect([found.width, found.height]).toStrictEqual([160, 48]);
+  expect(found.grid).toStrictEqual({ cols: 20, rows: 3, cell: { width: 8, height: 16 }, origin: { x: 0, y: 0 } });
+  expect(found.body).not.toContain("<circle");
+});
+
+// The theme's colors name the page's variables, and a color of the screen's own stays as it is.
+test("the theme draws in the page's variables", async () => {
+  const screen = await read("\u001b[31mred\u001b[0m \u001b[38;2;1;2;3mown\u001b[0m", { cols: 8, rows: 1 });
+
+  const found = frame(screen, "theme").body;
+
+  expect(found).toContain(`fill="var(--ase-terminal-1)"`);
+  expect(found).toContain(`fill="var(--ase-terminal-background)"`);
+  expect(found).toContain(`stroke="var(--ase-line)"`);
+  expect(found).toContain(`fill="#010203"`);
 });

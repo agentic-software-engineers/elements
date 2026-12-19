@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { assert, expect, test } from "vitest";
-import { document } from "../../components/drawing/drawing.ts";
+import { embedded } from "../../components/drawing/embedded.ts";
 import { views } from "./draw.ts";
 
 const folder = fileURLToPath(new URL("testdata/walk/", import.meta.url));
@@ -9,7 +9,7 @@ const folder = fileURLToPath(new URL("testdata/walk/", import.meta.url));
 async function view(name: string): Promise<string> {
   const found = (await views(folder)).find((each) => each.name === name);
   assert.exists(found, `no view ${name}`);
-  return await document(found.drawing);
+  return await embedded(found.drawing);
 }
 
 // A walk draws an overview and one view for each branch of its first question.

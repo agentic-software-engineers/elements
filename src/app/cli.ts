@@ -2,7 +2,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { document, type Drawing } from "../components/drawing/drawing.ts";
+import type { Drawing } from "../components/drawing/drawing.ts";
+import { embedded } from "../components/drawing/embedded.ts";
 import { frame } from "../components/terminal/frame.ts";
 import { read, size } from "../components/terminal/screen.ts";
 import { pictures } from "../features/architecture/draw.ts";
@@ -18,7 +19,7 @@ async function write(drawings: readonly { name: string; drawing: Drawing }[], fo
   // Each drawing goes to a file of its name.
   for (const { name, drawing } of drawings) {
     const file = join(folder, `${name}.svg`);
-    await writeFile(file, await document(drawing));
+    await writeFile(file, await embedded(drawing));
     files.push(`${file}\n`);
   }
   return files.join("");
@@ -30,7 +31,7 @@ async function main(args: string[]): Promise<string | undefined> {
   const [command, first, second, ...rest] = positionals;
   // The terminal command draws the screen a file keeps, in a terminal of the size it names or the standard one.
   if (command === "terminal" && first !== undefined && second === undefined && (values.mode === "light" || values.mode === "dark")) {
-    return await document(frame(await read(await readFile(first, "utf8"), size(values.size)), values.mode));
+    return await embedded(frame(await read(await readFile(first, "utf8"), size(values.size)), values.mode));
   }
   // The navigation command writes each view of a walk to the out folder and lists the files.
   if (command === "navigation" && first !== undefined && second !== undefined && rest.length === 0) {
