@@ -30,6 +30,7 @@
       "always",
       [
         "architecture",
+        "components",
         "deps",
         "docs",
         "navigation",

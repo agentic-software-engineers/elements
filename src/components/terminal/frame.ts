@@ -1,5 +1,6 @@
 import { stack } from "../../theme/families.ts";
-import { measures, terminal, windowStyle, type Mode, type Terminal, type Window } from "../../theme/style.ts";
+import { measures, terminal, type Terminal, type Window } from "../../theme/style.ts";
+import { chrome, variable, windowColors, type Colors } from "../window/window.ts";
 import { escape, type Drawing } from "../drawing/drawing.ts";
 import type { Cell, Color, Screen } from "./screen.ts";
 
@@ -95,11 +96,6 @@ function texts(row: readonly Cell[], left: number, y: number, colors: Terminal):
   });
 }
 
-// Colors are the colors a frame draws in: those of a mode, written out, or the theme's, as the --ase-terminal-
-// variables of the page that shows the frame, so one drawing follows the page between light and dark. The theme's
-// colors reach an SVG that sits inline in the page, and an SVG shown as an image, as a README shows one, takes a mode.
-export type Colors = Mode | "theme";
-
 // A variant is how much of a terminal a frame draws: the window around the screen, or the bare grid of cells.
 export type Variant = "window" | "bare";
 
@@ -123,75 +119,14 @@ interface Paint extends Terminal {
   readonly window: Window;
 }
 
-// Variable names a theme variable of the page.
-function variable(name: string): string {
-  return `var(--ase-${name})`;
-}
-
 // Paints gives the colors a frame draws in, written out for a mode or named as the theme's variables.
 function paints(colors: Colors): Paint {
-  // A mode writes its colors out.
-  if (colors !== "theme") {
-    return { ...terminal(colors), window: windowStyle(colors) };
-  }
-  // The theme names each color by its variable, which the page sets for its mode, and keeps the measures, which every
-  // mode shares.
-  const measures = windowStyle("light");
-  const light = (name: string): string => variable(`window-lights-${name}`);
-  return {
-    foreground: variable("terminal-foreground"),
-    background: variable("terminal-background"),
-    named: Array.from({ length: 16 }, (_, index) => variable(`terminal-${String(index)}`)),
-    window: {
-      ...measures,
-      bar: { ...measures.bar, fill: variable("window-bar-fill"), rule: variable("window-bar-rule") },
-      lights: {
-        ...measures.lights,
-        colors: { close: light("close"), minimize: light("minimize"), zoom: light("zoom"), closeRing: light("close-ring"), minimizeRing: light("minimize-ring"), zoomRing: light("zoom-ring") },
-      },
-      title: { ...measures.title, color: variable("window-title-color") },
-      border: variable("window-border"),
-      body: variable("window-body-fill"),
-    },
-  };
-}
-
-// Number writes a measure for an attribute.
-function n(value: number): string {
-  return String(value);
-}
-
-// Chrome draws a window of a size around its body: the body, the bar with its rounded top, the rule below the bar,
-// the three lights, the title in the middle of the bar, and the border over all of it.
-function chrome(width: number, height: number, style: Window, title: string): string[] {
-  const inset = style.stroke / 2;
-  const right = width - inset;
-  const radius = style.radius - inset;
-  const bar = style.bar.height;
-  const top = `M${n(inset)} ${n(bar)}V${n(inset + radius)}A${n(radius)} ${n(radius)} 0 0 1 ${n(inset + radius)} ${n(inset)}H${n(right - radius)}A${n(radius)} ${n(radius)} 0 0 1 ${n(right)} ${n(inset + radius)}V${n(bar)}Z`;
-  const { size, gap, colors } = style.lights;
-  const lights = [
-    [colors.close, colors.closeRing],
-    [colors.minimize, colors.minimizeRing],
-    [colors.zoom, colors.zoomRing],
-  ].map(
-    ([fill = "", ring = ""], index) =>
-      `<circle cx="${n(style.bar.padding + size / 2 + index * (size + gap))}" cy="${n(bar / 2)}" r="${n((size - style.stroke) / 2)}" fill="${fill}" stroke="${ring}" stroke-width="${n(style.stroke)}"/>`,
-  );
-  const name =
-    title === ""
-      ? []
-      : [
-          `<text x="${n(width / 2)}" y="${n(bar / 2)}" text-anchor="middle" dominant-baseline="central" font-family="${stack(style.title.family)}" font-size="${n(style.title.size)}" font-weight="${n(style.title.weight)}" fill="${style.title.color}">${escape(title)}</text>`,
-        ];
-  return [
-    `<rect x="${n(inset)}" y="${n(inset)}" width="${n(width - 2 * inset)}" height="${n(height - 2 * inset)}" rx="${n(radius)}" fill="${style.body}"/>`,
-    `<path d="${top}" fill="${style.bar.fill}"/>`,
-    `<path d="M${n(inset)} ${n(bar - inset)}H${n(right)}" stroke="${style.bar.rule}" stroke-width="${n(style.stroke)}"/>`,
-    ...lights,
-    ...name,
-    `<rect x="${n(inset)}" y="${n(inset)}" width="${n(width - 2 * inset)}" height="${n(height - 2 * inset)}" rx="${n(radius)}" fill="none" stroke="${style.border}" stroke-width="${n(style.stroke)}"/>`,
-  ];
+  // A mode writes its colors out, and the theme names each color by its variable.
+  const screen =
+    colors === "theme"
+      ? { foreground: variable("terminal-foreground"), background: variable("terminal-background"), named: Array.from({ length: 16 }, (_, index) => variable(`terminal-${String(index)}`)) }
+      : terminal(colors);
+  return { ...screen, window: windowColors(colors) };
 }
 
 // Frame draws a screen in its colors. The window variant draws the screen in the style's window, with a title in its
@@ -204,7 +139,7 @@ export function frame(screen: Screen, colors: Colors, variant: Variant = "window
   const width = screen.cols * cell.width + 2 * origin.x;
   const height = screen.rows * cell.height + (windowed ? bar + 2 * padding : 0);
   const rows = screen.cells.map((row, index) => ({ row, y: origin.y + index * cell.height }));
-  const surface = windowed ? chrome(width, height, paint.window, title) : [`<rect width="${n(width)}" height="${n(height)}" fill="${paint.background}"/>`];
+  const surface = windowed ? chrome(width, height, paint.window, title) : [`<rect width="${String(width)}" height="${String(height)}" fill="${paint.background}"/>`];
   const body = [
     `<g font-family="${stack("mono")}" font-size="${String(size)}">`,
     ...surface,

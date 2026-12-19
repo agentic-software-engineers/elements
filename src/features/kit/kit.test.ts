@@ -10,7 +10,7 @@ const root = new URL("../../../", import.meta.url);
 
 // The icons module holds one component for every icon of the artwork copy.
 test("the icons module follows the icon set", async () => {
-  await expect(await source(new URL("artwork/brand/icons/line/", root))).toMatchFileSnapshot(fileURLToPath(new URL("src/app/icons.ts", root)));
+  await expect(await source(new URL("artwork/brand/icons/line/", root))).toMatchFileSnapshot(fileURLToPath(new URL("src/components/react/icons.ts", root)));
 });
 
 // The theme files follow the style of the artwork copy.

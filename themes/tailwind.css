@@ -1,6 +1,9 @@
 /* The ASE theme for Tailwind v4, written from the artwork copy by src/features/kit/themes.ts. */
 @import "./ase.css";
 
+/* The components draw with these utilities, so the page's Tailwind reads their sources. */
+@source "../dist/components/react";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -24,4 +27,16 @@
   --font-ase-mono: var(--ase-font-mono);
   --radius-ase-element: var(--ase-radius-element);
   --radius-ase-chip: var(--ase-radius-chip);
+  --animate-ase-accordion-down: ase-accordion-down 200ms ease-out;
+  --animate-ase-accordion-up: ase-accordion-up 200ms ease-out;
+
+  @keyframes ase-accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height); }
+  }
+
+  @keyframes ase-accordion-up {
+    from { height: var(--radix-accordion-content-height); }
+    to { height: 0; }
+  }
 }
