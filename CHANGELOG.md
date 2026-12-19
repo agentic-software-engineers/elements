@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.2](https://github.com/agentic-software-engineers/elements/compare/v0.5.1...v0.5.2) (2026-12-19)
+
+
+### Features
+
+* **terminal:** browser entry with bare frame, grid and theme colors ([#65](https://github.com/agentic-software-engineers/elements/issues/65)) ([@hansehart](https://github.com/hansehart)) ([deaddef](https://github.com/agentic-software-engineers/elements/commit/deaddefa0fb2f3eae062cd66147da16746215dbf))
+* **terminal:** draw the window from the artwork window tokens ([#66](https://github.com/agentic-software-engineers/elements/issues/66)) ([@hansehart](https://github.com/hansehart)) ([040cce9](https://github.com/agentic-software-engineers/elements/commit/040cce96531feb3ec7852202744102e569e4eda7))
+
 ## [0.5.1](https://github.com/agentic-software-engineers/elements/compare/v0.5.0...v0.5.1) (2026-12-16)
 
 
