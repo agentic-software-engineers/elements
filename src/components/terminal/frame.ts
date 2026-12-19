@@ -1,14 +1,14 @@
 import { stack } from "../../theme/families.ts";
-import { terminal, windowStyle, type Mode, type Terminal, type Window } from "../../theme/style.ts";
+import { measures, terminal, windowStyle, type Mode, type Terminal, type Window } from "../../theme/style.ts";
 import { escape, type Drawing } from "../drawing/drawing.ts";
 import type { Cell, Color, Screen } from "./screen.ts";
 
-// One cell measures half a grid step across and a full step down, and the padding around the cells is one step, so
-// the cells land on the 16 px grid at any size.
-const cell = { width: 8, height: 16 } as const;
-const padding = 16;
-// The font size whose monospace advance of 0.6 em fills one cell.
-const size = 13.33;
+// One cell measures the style's grid unit across and its grid cell down, and the padding around the cells is one grid
+// cell. The cells keep that grid among themselves, and the window's bar above them takes its own height.
+const cell = { width: measures.grid.unit, height: measures.grid.cell } as const;
+const padding = measures.grid.cell;
+// The font size whose monospace advance of 0.6 em fills one cell, to two decimals.
+const size = Math.round((cell.width / 0.6) * 100) / 100;
 
 // A run is a stretch of cells in one row that draw alike.
 interface Run {

@@ -57,6 +57,7 @@ interface Tokens {
   readonly icon: { readonly size: number; readonly set: string };
   readonly depth: { readonly base: number; readonly step: number };
   readonly lines: { readonly arrow: { readonly leg: number } };
+  readonly grid: { readonly unit: number; readonly cell: number };
   readonly ansi: Record<Mode, Record<string, string>>;
   readonly window: WindowTokens;
 }
@@ -152,8 +153,9 @@ export function terminal(mode: Mode): Terminal {
   };
 }
 
-// The measures of the style: stroke widths, corner radii, the icon size, the depth shading and the arrow's legs.
+// The measures of the style: the grid's unit and cell, stroke widths, corner radii, the icon size, the depth shading and the arrow's legs.
 export const measures = {
+  grid: tokens.grid,
   stroke: tokens.stroke.width,
   hairline: tokens.stroke.hairline,
   radius: tokens.radius.element,
