@@ -51,11 +51,14 @@ export function CompareTable({ names, header, rows, legend = [], className }: Co
   const shown = (chosen ?? names.map(() => true)).reduce<boolean[]>((kept, on) => [...kept, on && kept.filter(Boolean).length < most], []);
   const count = shown.filter(Boolean).length;
   // Each cell names its role, so the table reads as a table while its parts lay out as one grid. A header cell heads
-  // its column in the header row and its row in the body.
+  // its column in the header row and its row in the body, and a role the cell brings itself stays.
   const cells = (row: readonly ReactElement[], head: boolean): ReactElement[] =>
     row
       .filter((_, index) => index === 0 || shown[index - 1] === true)
-      .map((cell, index) => createElement(Fragment, { key: index }, cloneElement(cell as ReactElement<{ role?: string }>, { role: cell.type === "th" ? (head ? "columnheader" : "rowheader") : "cell" })));
+      .map((cell, index) => {
+        const roled = cell as ReactElement<{ role?: string }>;
+        return createElement(Fragment, { key: index }, cloneElement(roled, { role: roled.props.role ?? (cell.type === "th" ? (head ? "columnheader" : "rowheader") : "cell") }));
+      });
   const grouped = rows.some((row) => "group" in row);
   const toggle = (index: number): void => {
     choose(shown.map((on, other) => (other === index ? !on : on)));
