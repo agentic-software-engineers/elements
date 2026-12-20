@@ -64,7 +64,7 @@ jobs:
           cmp views/container.light.svg "${TESTDATA}/features/architecture/testdata/container.light.svg"
 
   engines:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
       # the Ubuntu archive as it stood at this moment, so every run installs the same WebKit
       UBUNTU_SNAPSHOT: 20261219T000000Z
