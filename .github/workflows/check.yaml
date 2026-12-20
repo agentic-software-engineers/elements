@@ -37,7 +37,7 @@ jobs:
       # provide the runtime that runs the sources directly
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.15.0
+          node-version: 26.15.1
 
       # install the tools at their pinned versions
       - run: npm ci --ignore-scripts --no-audit --no-fund
