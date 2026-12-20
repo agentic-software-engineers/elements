@@ -86,10 +86,10 @@ jobs:
       # install each engine with the WebDriver server that drives it, and name both for the tests
       - name: Install the engines
         run: |
-          npx playwright-core install --with-deps chromium firefox
+          npx playwright-core install --with-deps --no-shell chromium firefox
           chromium="$(node --input-type=module -e 'import { chromium } from "playwright-core"; console.log(chromium.executablePath())')"
           firefox="$(node --input-type=module -e 'import { firefox } from "playwright-core"; console.log(firefox.executablePath())')"
-          version="$(node -p 'require("playwright-core/browsers.json").browsers.find((browser) => browser.name === "chromium").browserVersion')"
+          version="$(jq -r '.browsers[] | select(.name == "chromium") | .browserVersion' node_modules/playwright-core/browsers.json)"
           drivers="${RUNNER_TEMP}/drivers"
           mkdir -p "${drivers}"
           curl -sSfL -o "${drivers}/chromedriver.zip" "https://storage.googleapis.com/chrome-for-testing-public/${version}/linux64/chromedriver-linux64.zip"
