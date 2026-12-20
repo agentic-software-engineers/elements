@@ -15,6 +15,19 @@
       ],
       "depNameTemplate": "node",
       "datasourceTemplate": "node-version"
+    },
+    {
+      "description": "geckodriver, pinned in the workflow that drives the browser engines.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/check\\.yaml$/"
+      ],
+      "matchStrings": [
+        "GECKODRIVER_VERSION: (?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "mozilla/geckodriver",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
     }
   ]
 }
