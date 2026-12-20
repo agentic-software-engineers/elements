@@ -28,6 +28,28 @@
       "depNameTemplate": "mozilla/geckodriver",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "description": "The Ubuntu archive snapshot the WebKit engine installs from, moving with each WebKitGTK update.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/check\\.yaml$/"
+      ],
+      "matchStrings": [
+        "UBUNTU_SNAPSHOT: (?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "webkit2gtk",
+      "datasourceTemplate": "custom.ubuntu-snapshot",
+      "versioningTemplate": "regex:^(?<major>\\d{8})T(?<minor>\\d{6})Z$"
     }
-  ]
+  ],
+  "customDatasources": {
+    "ubuntu-snapshot": {
+      "description": "The moment the newest WebKitGTK reached Ubuntu 24.04, an hour on, as an Ubuntu archive snapshot.",
+      "defaultRegistryUrlTemplate": "https://api.launchpad.net/1.0/ubuntu/+archive/primary?ws.op=getPublishedSources&exact_match=true&status=Published&source_name={{packageName}}&distro_series=https://api.launchpad.net/1.0/ubuntu/noble",
+      "transformTemplates": [
+        "{ \"releases\": [ entries.{ \"version\": $fromMillis($toMillis(date_published) + 3600000, \"[Y0001][M01][D01]T[H01][m01][s01]Z\") } ] }"
+      ]
+    }
+  }
 }

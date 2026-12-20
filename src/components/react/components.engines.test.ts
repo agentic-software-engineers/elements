@@ -71,23 +71,28 @@ class Session {
     this.#driver = driver;
   }
 
-  // Start runs the engine's driver, waits until it is ready, and opens a session in its browser.
+  // Start runs the engine's driver, waits until it is ready, and opens a session in its browser. A driver that opens no
+  // session stops again.
   static async start(engine: Engine, driver: string): Promise<Session> {
     const port = await free();
     const child = spawn(driver, engine.arguments(port), { stdio: "inherit" });
     const base = `http://127.0.0.1:${String(port)}`;
-    for (const deadline = Date.now() + 30_000; ; ) {
-      const ready = await fetch(`${base}/status`).then(
-        async (response) => ((await response.json()) as { value: { ready: boolean } }).value.ready,
-        () => false,
-      );
-      if (ready) break;
-      if (Date.now() > deadline) throw new Error(`${engine.name}: the driver is not ready after 30 seconds`);
-      await new Promise((done) => setTimeout(done, 200));
+    try {
+      for (const deadline = Date.now() + 30_000; ; ) {
+        const ready = await fetch(`${base}/status`).then(
+          async (response) => ((await response.json()) as { value: { ready: boolean } }).value.ready,
+          () => false,
+        );
+        if (ready) break;
+        if (Date.now() > deadline) throw new Error(`${engine.name}: the driver is not ready after 30 seconds`);
+        await new Promise((done) => setTimeout(done, 200));
+      }
+      const { sessionId } = await new Session(base, child).#send<{ sessionId: string }>("POST", "/session", { capabilities: { alwaysMatch: engine.capabilities } });
+      return new Session(`${base}/session/${sessionId}`, child);
+    } catch (error) {
+      child.kill();
+      throw error;
     }
-    const session = new Session(base, child);
-    const { sessionId } = await session.#send<{ sessionId: string }>("POST", "/session", { capabilities: { alwaysMatch: engine.capabilities } });
-    return new Session(`${base}/session/${sessionId}`, child);
   }
 
   async #send<T>(method: string, path: string, body?: unknown): Promise<T> {
