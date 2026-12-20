@@ -10,7 +10,7 @@ export default defineConfig({
           name: "node",
           environment: "node",
           include: ["src/**/*.test.ts"],
-          exclude: ["src/**/*.dom.test.ts"],
+          exclude: ["src/**/*.dom.test.ts", "src/**/*.engines.test.ts"],
         },
       },
       {

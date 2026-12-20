@@ -62,3 +62,53 @@ jobs:
           npx --yes --package "${package}" elements architecture "${TESTDATA}/features/architecture/testdata/model" views
           cmp views/container.dark.svg "${TESTDATA}/features/architecture/testdata/container.dark.svg"
           cmp views/container.light.svg "${TESTDATA}/features/architecture/testdata/container.light.svg"
+
+  engines:
+    runs-on: ubuntu-24.04
+    env:
+      # the Ubuntu archive as it stood at this moment, so every run installs the same WebKit
+      UBUNTU_SNAPSHOT: 20261219T000000Z
+      GECKODRIVER_VERSION: 0.37.1
+    steps:
+      # check out the code the engine tests read
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # provide the runtime that runs the sources directly
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+
+      # install the tools at their pinned versions
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      # install each engine with the WebDriver server that drives it, and name both for the tests
+      - name: Install the engines
+        run: |
+          npx playwright-core install --with-deps --no-shell chromium firefox
+          chromium="$(node --input-type=module -e 'import { chromium } from "playwright-core"; console.log(chromium.executablePath())')"
+          firefox="$(node --input-type=module -e 'import { firefox } from "playwright-core"; console.log(firefox.executablePath())')"
+          version="$(jq -r '.browsers[] | select(.name == "chromium") | .browserVersion' node_modules/playwright-core/browsers.json)"
+          drivers="${RUNNER_TEMP}/drivers"
+          mkdir -p "${drivers}"
+          curl -sSfL -o "${drivers}/chromedriver.zip" "https://storage.googleapis.com/chrome-for-testing-public/${version}/linux64/chromedriver-linux64.zip"
+          unzip -q -d "${drivers}" "${drivers}/chromedriver.zip"
+          curl -sSfL "https://github.com/mozilla/geckodriver/releases/download/v${GECKODRIVER_VERSION}/geckodriver-v${GECKODRIVER_VERSION}-linux64.tar.gz" | tar -xz -C "${drivers}"
+          sudo apt-get update --snapshot "${UBUNTU_SNAPSHOT}"
+          sudo apt-get install --snapshot "${UBUNTU_SNAPSHOT}" --yes --no-install-recommends webkit2gtk-driver
+          minibrowser="$(find /usr/lib -type f -name MiniBrowser -path '*webkit2gtk-4.1*' | head -n 1)"
+          {
+            echo "CHROMIUM=${chromium}"
+            echo "CHROMEDRIVER=${drivers}/chromedriver-linux64/chromedriver"
+            echo "FIREFOX=${firefox}"
+            echo "GECKODRIVER=${drivers}/geckodriver"
+            echo "MINIBROWSER=${minibrowser}"
+            echo "WEBKITWEBDRIVER=$(command -v WebKitWebDriver)"
+          } >> "${GITHUB_ENV}"
+          "${drivers}/chromedriver-linux64/chromedriver" --version
+          "${drivers}/geckodriver" --version | head -n 1
+          dpkg-query --show webkit2gtk-driver
+
+      # ask every engine for the roles its accessibility tree gives the components
+      - run: xvfb-run --auto-servernum npm run check:engines
