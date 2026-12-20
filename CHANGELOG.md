@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.4](https://github.com/agentic-software-engineers/elements/compare/v0.5.3...v0.5.4) (2026-12-20)
+
+
+### Bug Fixes
+
+* **components:** keep the compare table's roles under its grid layout ([#74](https://github.com/agentic-software-engineers/elements/issues/74)) ([@hansehart](https://github.com/hansehart)) ([05baad4](https://github.com/agentic-software-engineers/elements/commit/05baad4faf42b2e09aa997de0264bcef90ad3fa0))
+
 ## [0.5.3](https://github.com/agentic-software-engineers/elements/compare/v0.5.2...v0.5.3) (2026-12-19)
 
 
