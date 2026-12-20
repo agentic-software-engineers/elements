@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, Fragment, useState, useSyncExternalStore, type ReactElement } from "react";
+import { cloneElement, createElement, Fragment, useState, useSyncExternalStore, type ReactElement } from "react";
 import { Popover } from "radix-ui";
 import { classes } from "./classes.ts";
 import { Check, ChevronsUpDown, Columns } from "./icons.ts";
@@ -50,7 +50,15 @@ export function CompareTable({ names, header, rows, legend = [], className }: Co
   // The things chosen, kept to the first ones within the most the width holds.
   const shown = (chosen ?? names.map(() => true)).reduce<boolean[]>((kept, on) => [...kept, on && kept.filter(Boolean).length < most], []);
   const count = shown.filter(Boolean).length;
-  const cells = (row: readonly ReactElement[]): ReactElement[] => row.filter((_, index) => index === 0 || shown[index - 1] === true).map((cell, index) => createElement(Fragment, { key: index }, cell));
+  // Each cell names its role, so the table reads as a table while its parts lay out as one grid. A header cell heads
+  // its column in the header row and its row in the body, and a role the cell brings itself stays.
+  const cells = (row: readonly ReactElement[], head: boolean): ReactElement[] =>
+    row
+      .filter((_, index) => index === 0 || shown[index - 1] === true)
+      .map((cell, index) => {
+        const roled = cell as ReactElement<{ role?: string }>;
+        return createElement(Fragment, { key: index }, cloneElement(roled, { role: roled.props.role ?? (cell.type === "th" ? (head ? "columnheader" : "rowheader") : "cell") }));
+      });
   const grouped = rows.some((row) => "group" in row);
   const toggle = (index: number): void => {
     choose(shown.map((on, other) => (other === index ? !on : on)));
@@ -109,26 +117,28 @@ export function CompareTable({ names, header, rows, legend = [], className }: Co
   );
 
   // A grid whose columns share the width alike, each as tall as its row's content. A group's name spans the row above
-  // its rows, which step in under it.
+  // its rows, which step in under it. The roles keep the table, its row groups and its rows known to assistive
+  // technology, as the grid lays them out.
   const table = createElement(
     "table",
     {
+      role: "table",
       className:
         "grid w-full text-sm *:contents [&_:is(th,td)]:grid [&_:is(th,td)]:content-center [&_:is(th,td)]:border-b [&_:is(th,td)]:border-ase-line [&_:is(th,td)]:px-3 [&_:is(th,td)]:py-2 [&_th]:text-start [&_th]:font-semibold [&_tr]:contents",
       style: { gridTemplateColumns: `repeat(${String(count + 1)}, minmax(7rem, 1fr))` },
     },
-    createElement("thead", null, createElement("tr", null, ...cells(header))),
+    createElement("thead", { role: "rowgroup" }, createElement("tr", { role: "row" }, ...cells(header, true))),
     createElement(
       "tbody",
-      { className: grouped ? "[&_tr:not([data-group])>td:first-child]:ps-5" : undefined },
+      { role: "rowgroup", className: grouped ? "[&_tr:not([data-group])>td:first-child]:ps-5" : undefined },
       ...rows.map((row, index) =>
         "group" in row
           ? createElement(
               "tr",
-              { key: index, "data-group": "" },
-              createElement("td", { colSpan: count + 1, className: "col-span-full bg-ase-canvas py-1.5 text-start text-xs font-semibold tracking-wider text-ase-muted uppercase" }, row.group),
+              { key: index, role: "row", "data-group": "" },
+              createElement("td", { role: "cell", colSpan: count + 1, className: "col-span-full bg-ase-canvas py-1.5 text-start text-xs font-semibold tracking-wider text-ase-muted uppercase" }, row.group),
             )
-          : createElement("tr", { key: index }, ...cells(row.cells)),
+          : createElement("tr", { key: index, role: "row" }, ...cells(row.cells, false)),
       ),
     ),
   );

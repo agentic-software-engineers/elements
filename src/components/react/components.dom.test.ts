@@ -87,6 +87,36 @@ test("a compare table shows what the width holds", () => {
   expect([columns(1280), columns(390)]).toStrictEqual([4, 2]);
 });
 
+// The compare table names the roles of its parts, so it reads as a table while its parts lay out as one grid.
+test("a compare table keeps its table roles", () => {
+  const container = render(
+    createElement(CompareTable, {
+      names: ["a"],
+      header: [createElement("th", null, ""), createElement("th", null, "a")],
+      rows: [{ group: "group" }, { cells: [createElement("th", null, "row"), createElement("td", null, "a")] }],
+    }),
+  );
+
+  const roles = [...container.querySelectorAll("table, thead, tbody, tr, th, td")].map((part) => part.getAttribute("role"));
+
+  expect(roles).toStrictEqual(["table", "rowgroup", "row", "columnheader", "columnheader", "rowgroup", "row", "cell", "row", "rowheader", "cell"]);
+});
+
+// A role a cell brings itself stays on the cell.
+test("a compare table keeps the role a cell brings", () => {
+  const container = render(
+    createElement(CompareTable, {
+      names: ["a"],
+      header: [createElement("td", { role: "columnheader" }, ""), createElement("th", null, "a")],
+      rows: [{ cells: [createElement("td", { role: "rowheader" }, "row"), createElement("td", null, "a")] }],
+    }),
+  );
+
+  const roles = [...container.querySelectorAll("th, td")].map((part) => part.getAttribute("role"));
+
+  expect(roles).toStrictEqual(["columnheader", "columnheader", "rowheader", "cell"]);
+});
+
 // The avatars link each login to its GitHub profile, with the login as the link's name.
 test("the avatars link to the GitHub profiles", () => {
   const container = render(createElement(Avatars, { logins: ["octo cat", "hubot"] }));
