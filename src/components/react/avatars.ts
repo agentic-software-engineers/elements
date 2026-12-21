@@ -1,18 +1,25 @@
 import { createElement } from "react";
 import { classes } from "./classes.ts";
 
-// The props of an avatar stack: the GitHub logins it shows, in order, the size of one avatar in pixels, and a class
-// for its place.
+// A loader gives the address of a login's avatar at the width in pixels the image needs.
+export type AvatarLoader = (props: { readonly login: string; readonly width: number }) => string;
+
+// The props of an avatar stack: the GitHub logins it shows, in order, the size of one avatar in pixels, the loader
+// that gives each image's address, and a class for its place.
 export interface AvatarsProps {
   readonly logins: readonly string[];
   readonly size?: number;
+  readonly loader?: AvatarLoader;
   readonly className?: string;
 }
 
+// GitHub's avatar host serves the image by login directly, at the width asked for.
+export const github: AvatarLoader = ({ login, width }) => `https://avatars.githubusercontent.com/${encodeURIComponent(login)}?s=${String(width)}`;
+
 // Avatars shows people as a row of round GitHub avatars, each overlapping the one before it with a ring in the page's
-// color between them. Each avatar links to the person's GitHub profile and names their login on hover and on focus,
-// coming to the front as it does.
-export function Avatars({ logins, size = 32, className }: AvatarsProps) {
+// color between them. Each avatar loads from the loader's address, GitHub's avatar host by default, links to the
+// person's GitHub profile and names their login on hover and on focus, coming to the front as it does.
+export function Avatars({ logins, size = 32, loader = github, className }: AvatarsProps) {
   return createElement(
     "ul",
     { "data-slot": "avatars", className: classes("flex -space-x-2", className) },
@@ -26,9 +33,9 @@ export function Avatars({ logins, size = 32, className }: AvatarsProps) {
             href: `https://github.com/${encodeURIComponent(login)}`,
             className: "group relative block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ase-accent-stroke",
           },
-          // The avatar host serves the image by login directly, at twice the size for sharp screens.
+          // The image loads at twice the size for sharp screens.
           createElement("img", {
-            src: `https://avatars.githubusercontent.com/${encodeURIComponent(login)}?s=${String(size * 2)}`,
+            src: loader({ login, width: size * 2 }),
             alt: "",
             width: size,
             height: size,

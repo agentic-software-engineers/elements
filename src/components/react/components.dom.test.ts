@@ -128,3 +128,12 @@ test("the avatars link to the GitHub profiles", () => {
     ["https://github.com/hubot", "hubot", "https://avatars.githubusercontent.com/hubot?s=64"],
   ]);
 });
+
+// A loader names the address each avatar loads from, at the width the image needs.
+test("the avatars load from the loader's address", () => {
+  const loader = ({ login, width }: { login: string; width: number }) => `/avatars/${login}-${String(width)}.png`;
+
+  const container = render(createElement(Avatars, { logins: ["example"], size: 20, loader }));
+
+  expect(container.querySelector("img")?.getAttribute("src")).toBe("/avatars/example-40.png");
+});
