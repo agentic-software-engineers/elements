@@ -41,11 +41,21 @@ export interface Route {
   readonly label: Label;
 }
 
-// A view is one picture of the model: its title, the element its scope names where the scope is an element, what it
-// places, and the lines between them.
+// An exclusion names one relationship of the model a view leaves out, by the elements at its ends.
+export interface Exclusion {
+  readonly from: string;
+  readonly to: string;
+}
+
+// A view is one picture of the model: its kind and title, the element its scope names where the scope is an element,
+// the deployment it shows where it is a deployment view, the relationships it leaves out, what it places, and the
+// lines between them.
 export interface View {
+  readonly kind: Kind;
   readonly title: string;
   readonly scope?: string;
+  readonly environment?: string;
+  readonly excluded: readonly Exclusion[];
   readonly placed: readonly Placed[];
   readonly routes: readonly Route[];
   readonly width: number;
@@ -306,7 +316,7 @@ export function parse(text: string, model: Model, file: string): View {
     const fields = reader.known(reader.mapping(item, where), ["from", "to", ...keys], where);
     return { ...fields, from: reader.text(fields, "from", where), to: reader.text(fields, "to", where) };
   };
-  const excluded = reader.items(top, "exclude", "").map((item, index) => {
+  const excluded = reader.items(top, "exclude", "").map((item, index): Exclusion => {
     const where = `exclude[${String(index)}]`;
     const { from, to } = named(item, where, []);
     // A view leaves out only relationships the model has.
@@ -450,8 +460,10 @@ export function parse(text: string, model: Model, file: string): View {
     ...routes.flatMap((each) => [...each.points, { x: each.label.x + each.label.width, y: each.label.y + each.label.height }]),
   ];
   return {
+    kind: kind as Kind,
     title: shown.title,
-    ...(kind === "deployment" ? {} : { scope: reader.text(top, "scope", "") }),
+    ...(kind === "deployment" ? { environment: reader.text(top, "scope", "") } : { scope: reader.text(top, "scope", "") }),
+    excluded,
     placed,
     routes,
     width: Math.max(0, ...corners.map((each) => each.x)),

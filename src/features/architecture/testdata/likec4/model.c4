@@ -1,0 +1,188 @@
+specification {
+  color ase-box #ffffff
+  color ase-external #ffffff
+  color ase-scope #27bbe5
+  color ase-boundary #4a5262
+  color ase-traffic #3b6fe0
+  color ase-plain #4a5262
+  element person {
+    notation 'Person'
+    style { color ase-box; border solid }
+  }
+  element system {
+    notation 'Software System'
+    style { color ase-box; border solid }
+  }
+  element external {
+    notation 'External Software System'
+    style { color ase-external; border dashed }
+  }
+  element container {
+    notation 'Container'
+    style { color ase-box; border solid }
+  }
+  element component {
+    notation 'Component'
+    style { color ase-box; border solid }
+  }
+  deploymentNode environment {
+    notation 'Deployment Environment'
+    style { color ase-boundary; border solid }
+  }
+  deploymentNode node {
+    notation 'Deployment Node'
+    style { color ase-boundary; border solid }
+  }
+  deploymentNode infrastructure {
+    notation 'Infrastructure Node'
+    style { color ase-box; border solid }
+  }
+  relationship traffic {
+    color ase-traffic
+    line solid
+  }
+  relationship control {
+    color ase-plain
+    line dashed
+  }
+}
+
+model {
+  user = person 'user' {
+    description 'works with the service'
+  }
+  service = system 'service' {
+    description 'answers every request'
+    gateway = container 'gateway' {
+      description 'takes every request'
+      technology 'Go'
+    }
+    worker = container 'worker' {
+      description 'does the work a request asks for'
+      technology 'Go'
+    }
+    store = container 'store' {
+      description 'keeps what the work produces'
+      technology 'SQL'
+    }
+  }
+  partner = external 'partner' {
+    description 'receives the finished work'
+  }
+  user -[traffic]-> service.gateway 'sends requests to' {
+    technology 'HTTPS'
+  }
+  service.gateway -[control]-> service.worker 'starts jobs on' {
+    technology 'gRPC'
+  }
+  service.worker -[traffic]-> service.store 'reads from and writes to' {
+    technology 'SQL'
+  }
+  service.worker -> partner 'delivers results to' {
+    technology 'HTTPS'
+  }
+}
+
+deployment {
+  staging = environment 'staging' {
+    machine = node 'machine' {
+      description 'runs the service for tests'
+      technology 'Linux'
+      balancer = infrastructure 'balancer' {
+        description 'spreads requests over the gateways'
+        technology 'nginx'
+      }
+      runtime = node 'runtime' {
+        description 'runs the service\'s containers'
+        technology 'Docker'
+        gateway = instanceOf service.gateway
+        worker = instanceOf service.worker
+      }
+      database = node 'database' {
+        description 'keeps the data'
+        technology 'PostgreSQL'
+        store = instanceOf service.store
+      }
+    }
+  }
+  staging.machine.balancer -> staging.machine.runtime.gateway 'forwards requests to' {
+    technology 'HTTP'
+  }
+}
+
+views {
+  view container of service {
+    title 'Container diagram for service'
+    include user, service, partner, service.gateway, service.worker, service.store
+    include user -> service.gateway with {
+      title 'sends requests to'
+      technology 'HTTPS'
+      color ase-traffic
+      line solid
+    }
+    include service.gateway -> service.worker with {
+      title 'starts jobs on'
+      technology 'gRPC'
+      color ase-plain
+      line dashed
+    }
+    include service.worker -> service.store with {
+      title 'reads from and writes to'
+      technology 'SQL'
+      color ase-traffic
+      line solid
+    }
+    include service.worker -> partner with {
+      title 'delivers results to'
+      technology 'HTTPS'
+      color ase-plain
+      line solid
+    }
+    style * {
+      size sm
+      textSize xs
+    }
+    style service {
+      color ase-scope
+      opacity 12%
+    }
+  }
+  deployment view deployment {
+    title 'Deployment diagram for staging'
+    include staging.machine, staging.machine.balancer, staging.machine.runtime, staging.machine.database, staging.machine.runtime.gateway, staging.machine.runtime.worker, staging.machine.database.store
+    include staging.machine.runtime.gateway -> staging.machine.runtime.worker with {
+      title 'starts jobs on'
+      technology 'gRPC'
+      color ase-plain
+      line dashed
+    }
+    include staging.machine.runtime.worker -> staging.machine.database.store with {
+      title 'reads from and writes to'
+      technology 'SQL'
+      color ase-traffic
+      line solid
+    }
+    include staging.machine.balancer -> staging.machine.runtime.gateway with {
+      title 'forwards requests to'
+      technology 'HTTP'
+      color ase-plain
+      line solid
+    }
+    style * {
+      size sm
+      textSize xs
+    }
+    style staging.machine {
+      color ase-boundary
+      opacity 6%
+    }
+    style staging.machine.runtime {
+      color ase-boundary
+      opacity 10%
+    }
+    style staging.machine.database {
+      color ase-boundary
+      opacity 10%
+    }
+  }
+}

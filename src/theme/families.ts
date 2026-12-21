@@ -12,7 +12,7 @@ export interface Type {
 
 // The parts of the style the families read, as artwork writes them.
 interface Tokens {
-  readonly fonts: Record<Family, { readonly family: string; readonly file: string }>;
+  readonly fonts: Record<Family, { readonly family: string; readonly file: string; readonly license: string }>;
   readonly type: Record<"body" | "caption" | "name" | "title", { readonly font: Family; readonly size: number; readonly weight: number }>;
 }
 
@@ -32,6 +32,11 @@ export function name(family: Family): string {
 // File gives the font file of a family, relative to the artwork copy.
 export function file(family: Family): string {
   return tokens.fonts[family].file;
+}
+
+// License gives the license file of a family's font, relative to the artwork copy.
+export function license(family: Family): string {
+  return tokens.fonts[family].license;
 }
 
 // Stack names a family first and the fonts a viewer falls back on after it.
