@@ -38,11 +38,22 @@ test("an id beyond LikeC4's names stops the export", () => {
   expect(() => source(built, [], "light")).toThrow("model.yaml: 9lives: 9lives is no LikeC4 name");
 });
 
-// LikeC4 reads the export as valid and lays out each view at the places and along the routes its file gives, with
-// nothing drifting from the model. LikeC4 lays out the views itself first, which takes a few seconds.
-test("the export lays each view out as its file does", async () => {
+// OutFolder makes an out folder the test removes when it finishes.
+async function outFolder(): Promise<string> {
   const out = await mkdtemp(join(tmpdir(), "likec4-"));
   onTestFinished(() => rm(out, { recursive: true }));
+  return out;
+}
+
+// Sorted orders the places of a view the same way for both sides of a comparison.
+function sorted<T extends { readonly x: number; readonly y: number }>(items: readonly T[]): T[] {
+  return items.toSorted((a, b) => a.x - b.x || a.y - b.y);
+}
+
+// The export writes the project file, the stylesheet, the source, the fonts with their license, and one layout for each
+// view with places.
+test("the export writes the project and a layout for each placed view", async () => {
+  const out = await outFolder();
 
   const files = await likec4(folder, out, "dark");
 
@@ -56,23 +67,25 @@ test("the export lays each view out as its file does", async () => {
     ".likec4/container.likec4.snap",
     ".likec4/deployment.likec4.snap",
   ]);
+}, 60_000);
+
+// LikeC4 reads each exported view with the layout its file gives: every place and every line's end where the file
+// puts them, with nothing drifting from the model. LikeC4 lays out the views itself first, which takes a few seconds.
+test.for(["container", "deployment"])("LikeC4 lays out the %s view as its file does", { timeout: 60_000 }, async (name) => {
+  const out = await outFolder();
+  await likec4(folder, out, "dark");
+  const { shown } = await read(name);
+  const own = (id: string): string => id.split(".").at(-1) ?? id;
+  const byEnds = (a: { from: string; to: string }, b: { from: string; to: string }): number => `${a.from}>${a.to}`.localeCompare(`${b.from}>${b.to}`);
+
   const workspace = await LikeC4.fromWorkspace(out, { logger: false, printErrors: false, throwIfInvalid: true });
   onTestFinished(() => workspace.dispose());
-  const laid = await workspace.layoutedModel();
-  // Each view stands exactly where its file places it.
-  for (const name of ["container", "deployment"]) {
-    const { shown } = await read(name);
-    const found = laid.view(name).$layouted;
-    expect(found._layout).toBe("manual");
-    expect(found.drifts ?? null).toBeNull();
-    expect(found.nodes.map(({ x, y, width, height }) => ({ x, y, width, height })).toSorted((a, b) => a.x - b.x || a.y - b.y)).toStrictEqual(
-      shown.placed.map(({ x, y, width, height }) => ({ x, y, width, height })).toSorted((a, b) => a.x - b.x || a.y - b.y),
-    );
-    const own = (id: string): string => id.split(".").at(-1) ?? id;
-    expect(found.edges.map((edge) => ({ from: own(edge.source), to: own(edge.target), end: edge.points.at(-1) })).toSorted((a, b) => `${a.from}>${a.to}`.localeCompare(`${b.from}>${b.to}`))).toStrictEqual(
-      shown.routes
-        .map((route) => ({ from: route.from, to: route.to, end: [route.points.at(-1)?.x, route.points.at(-1)?.y] }))
-        .toSorted((a, b) => `${a.from}>${a.to}`.localeCompare(`${b.from}>${b.to}`)),
-    );
-  }
-}, 60_000);
+  const found = (await workspace.layoutedModel()).view(name).$layouted;
+
+  expect(found._layout).toBe("manual");
+  expect(found.drifts ?? null).toBeNull();
+  expect(sorted(found.nodes.map(({ x, y, width, height }) => ({ x, y, width, height })))).toStrictEqual(sorted(shown.placed.map(({ x, y, width, height }) => ({ x, y, width, height }))));
+  expect(found.edges.map((edge) => ({ from: own(edge.source), to: own(edge.target), end: edge.points.at(-1) })).toSorted(byEnds)).toStrictEqual(
+    shown.routes.map((route) => ({ from: route.from, to: route.to, end: [route.points.at(-1)?.x, route.points.at(-1)?.y] })).toSorted(byEnds),
+  );
+});
