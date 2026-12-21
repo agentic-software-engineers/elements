@@ -7,10 +7,11 @@ import { embedded } from "../components/drawing/embedded.ts";
 import { frame } from "../components/terminal/frame.ts";
 import { read, size } from "../components/terminal/screen.ts";
 import { pictures } from "../features/architecture/draw.ts";
+import { likec4 } from "../features/architecture/likec4.ts";
 import { views } from "../features/navigation/draw.ts";
 
 const usage =
-  "usage: elements terminal [--mode light|dark] [--size COLSxROWS] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n";
+  "usage: elements terminal [--mode light|dark] [--size COLSxROWS] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n       elements likec4 [--mode light|dark] <architecture-folder> <out-folder>\n";
 
 // Write puts each drawing in a file of its name in a folder and lists the files.
 async function write(drawings: readonly { name: string; drawing: Drawing }[], folder: string): Promise<string> {
@@ -40,6 +41,11 @@ async function main(args: string[]): Promise<string | undefined> {
   // The architecture command writes each view of a model to the out folder and lists the files.
   if (command === "architecture" && first !== undefined && second !== undefined && rest.length === 0) {
     return write(await pictures(first), second);
+  }
+  // The likec4 command writes a model and its views to the out folder as a LikeC4 project in the colors of a mode and
+  // lists the files.
+  if (command === "likec4" && first !== undefined && second !== undefined && rest.length === 0 && (values.mode === "light" || values.mode === "dark")) {
+    return (await likec4(first, second, values.mode)).map((file) => `${file}\n`).join("");
   }
   return undefined;
 }

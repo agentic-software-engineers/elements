@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import * as hb from "harfbuzzjs";
 import subsetFont from "subset-font";
-import { file, name, type Family, type Type } from "./families.ts";
+import { file, license, name, type Family, type Type } from "./families.ts";
 
 // A face is one font file of the copied artwork: its data and its shaping face.
 interface Face {
@@ -18,6 +18,16 @@ function load(family: Family): Face {
 }
 
 const faces: Record<Family, Face> = { sans: load("sans"), mono: load("mono") };
+
+// FontFile gives the font file of a family as the style ships it, for outputs that carry the font along.
+export function fontFile(family: Family): Buffer {
+  return faces[family].data;
+}
+
+// FontLicense gives the license a family's font ships under, which goes wherever the font goes.
+export function fontLicense(family: Family): Buffer {
+  return readFileSync(new URL(license(family), artwork));
+}
 
 const fonts = new Map<string, hb.Font>();
 

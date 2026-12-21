@@ -28,7 +28,7 @@ test("an unknown command prints the usage", async () => {
 
   await expect(found).rejects.toMatchObject({
     code: 2,
-    stderr: "usage: elements terminal [--mode light|dark] [--size COLSxROWS] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n",
+    stderr: "usage: elements terminal [--mode light|dark] [--size COLSxROWS] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n       elements likec4 [--mode light|dark] <architecture-folder> <out-folder>\n",
   });
 });
 
