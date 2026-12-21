@@ -14,11 +14,14 @@ async function reach(entry: URL): Promise<Set<string>> {
   const queue = [entry];
   // Each source adds the sources it imports to the walk, and the packages it imports to the result.
   for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+    // A source joins the walk once.
     if (seen.has(next.href)) {
       continue;
     }
     seen.add(next.href);
+    // Each import of the source joins the walk or the result.
     for (const specifier of imports(await readFile(next, "utf8"))) {
+      // A relative source joins the walk, and a package joins the result.
       if (specifier.startsWith(".") && specifier.endsWith(".ts")) {
         queue.push(new URL(specifier, next));
       } else if (!specifier.startsWith(".")) {

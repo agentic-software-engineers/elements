@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { embedded } from "../drawing/embedded.ts";
+import { fixture } from "../../testing/fixture.ts";
 import { modes } from "../../theme/style.ts";
 import { frame } from "./frame.ts";
 import { read } from "./screen.ts";
@@ -76,7 +77,7 @@ test("the theme draws in the page's variables", async () => {
 test("the window names its title in the bar", async () => {
   const screen = await read("a", { cols: 20, rows: 1 });
 
-  const found = frame(screen, "dark", "window", "o3s <home>").body;
+  const found = frame(screen, "dark", "window", fixture.markup).body;
 
-  expect(found).toMatch(/<text x="96" y="14" text-anchor="middle"[^>]*>o3s &lt;home&gt;<\/text>/);
+  expect(found).toMatch(/<text x="96" y="14" text-anchor="middle"[^>]*>example &lt;test&gt;<\/text>/);
 });

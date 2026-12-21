@@ -37,6 +37,7 @@ test("a screen keeps the last rows in view", async () => {
 // A size reads from COLSxROWS and names that form where it reads as no terminal.
 test("a size reads as columns and rows", () => {
   expect(size("100x30")).toStrictEqual({ cols: 100, rows: 30 });
+  // Each other form names the form a size takes.
   for (const text of ["100", "0x30", "ax30", "100x30x2", "1.5x30"]) {
     expect(() => size(text)).toThrow(expect.objectContaining({ message: `size "${text}", want COLSxROWS` }));
   }
