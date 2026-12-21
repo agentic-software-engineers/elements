@@ -45,10 +45,10 @@
   ],
   "customDatasources": {
     "ubuntu-snapshot": {
-      "description": "The moment the newest WebKitGTK reached Ubuntu 24.04, an hour on, as an Ubuntu archive snapshot.",
+      "description": "The moment the newest WebKitGTK reached Ubuntu 24.04, three hours on, as an Ubuntu archive snapshot. Snapshots followed Launchpad's date_published by 3 to 104 minutes across seven noble webkit2gtk publications, measured on 2026-12-21, and https://ubuntu.com/server/docs/how-to/software/snapshot-service/ states no publishing delay.",
       "defaultRegistryUrlTemplate": "https://api.launchpad.net/1.0/ubuntu/+archive/primary?ws.op=getPublishedSources&exact_match=true&status=Published&source_name={{packageName}}&distro_series=https://api.launchpad.net/1.0/ubuntu/noble",
       "transformTemplates": [
-        "{ \"releases\": [ entries.{ \"version\": $fromMillis($toMillis(date_published) + 3600000, \"[Y0001][M01][D01]T[H01][m01][s01]Z\") } ] }"
+        "{ \"releases\": [ entries.{ \"version\": $fromMillis($toMillis(date_published) + 10800000, \"[Y0001][M01][D01]T[H01][m01][s01]Z\") } ] }"
       ]
     }
   }
