@@ -117,16 +117,34 @@ test("a compare table keeps the role a cell brings", () => {
   expect(roles).toStrictEqual(["columnheader", "columnheader", "rowheader", "cell"]);
 });
 
-// The avatars link each login to its GitHub profile, with the login as the link's name.
+// Each avatar links to its person's GitHub profile, with the login as the image's text.
 test("the avatars link to the GitHub profiles", () => {
   const container = render(createElement(Avatars, { logins: ["octo cat", "hubot"] }));
 
-  const links = [...container.querySelectorAll("a")].map((link) => [link.getAttribute("href"), link.textContent, link.querySelector("img")?.getAttribute("src")]);
+  const links = [...container.querySelectorAll("li a")].map((link) => [link.getAttribute("href"), link.querySelector("img")?.getAttribute("alt"), link.querySelector("img")?.getAttribute("src")]);
 
   expect(links).toStrictEqual([
     ["https://github.com/octo%20cat", "octo cat", "https://avatars.githubusercontent.com/octo%20cat?s=64"],
     ["https://github.com/hubot", "hubot", "https://avatars.githubusercontent.com/hubot?s=64"],
   ]);
+});
+
+// The names follow the stack as one list, each linked to its profile.
+test("the avatars name their people as a list", () => {
+  const names = (logins: string[]): string => render(createElement(Avatars, { logins })).querySelector("span")?.textContent ?? "";
+
+  const found = [names(["a"]), names(["a", "b"]), names(["a", "b", "c"]), names(["a", "b", "c", "d", "e"])];
+
+  expect(found).toStrictEqual(["a", "a and b", "a, b and c", "a, b, c, d and e"]);
+});
+
+// The stack shows up to five avatars, and the names list everyone.
+test("the stack shows up to five avatars", () => {
+  const container = render(createElement(Avatars, { logins: ["a", "b", "c", "d", "e", "f"] }));
+
+  const found = [container.querySelectorAll("li").length, container.querySelectorAll("span a").length];
+
+  expect(found).toStrictEqual([5, 6]);
 });
 
 // A loader names the address each avatar loads from, at the width the image needs.
