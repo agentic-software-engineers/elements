@@ -48,10 +48,11 @@ function indexed(index: number): Color {
 
 // Foreground reads a cell's text color, with the terminal's text color as the default.
 function foreground(cell: IBufferCell): Color {
-  // A palette index and a true color each carry their own value.
+  // A palette index carries its own value.
   if (cell.isFgPalette()) {
     return indexed(cell.getFgColor());
   }
+  // A true color carries its own value.
   if (cell.isFgRGB()) {
     return rgb(cell.getFgColor()) as Color;
   }
@@ -60,10 +61,11 @@ function foreground(cell: IBufferCell): Color {
 
 // Background reads a cell's background, with the terminal's page as the default.
 function background(cell: IBufferCell): Color {
-  // A palette index and a true color each carry their own value.
+  // A palette index carries its own value.
   if (cell.isBgPalette()) {
     return indexed(cell.getBgColor());
   }
+  // A true color carries its own value.
   if (cell.isBgRGB()) {
     return rgb(cell.getBgColor()) as Color;
   }
@@ -96,6 +98,7 @@ export function screen(buffer: IBuffer, { cols, rows }: Size): Screen {
     // The emulator holds a cell for every column of a line.
     for (let x = 0; x < cols; x++) {
       const cell = line?.getCell(x);
+      // A cell the line holds joins the row.
       if (cell !== undefined) {
         row.push(resolve(cell));
       }

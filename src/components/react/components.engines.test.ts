@@ -54,6 +54,7 @@ async function free(): Promise<number> {
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();
       server.close(() => {
+        // The address names the port the server listened on.
         if (address !== null && typeof address === "object") resolve(address.port);
         else reject(new Error("the server listens on no port"));
       });
@@ -76,12 +77,15 @@ class Session {
     const port = await free();
     const child = spawn(driver, engine.arguments(port), { stdio: "inherit" });
     const base = `http://127.0.0.1:${String(port)}`;
+    // The driver answers its status until it is ready, within a deadline.
     for (const deadline = Date.now() + 30_000; ; ) {
       const ready = await fetch(`${base}/status`).then(
         async (response) => ((await response.json()) as { value: { ready: boolean } }).value.ready,
         () => false,
       );
+      // A ready driver goes on to open the session.
       if (ready) break;
+      // The deadline ends the wait.
       if (Date.now() > deadline) throw new Error(`${engine.name}: the driver is not ready after 30 seconds`);
       await new Promise((done) => setTimeout(done, 200));
     }
@@ -93,6 +97,7 @@ class Session {
   async #send<T>(method: string, path: string, body?: unknown): Promise<T> {
     const response = await fetch(`${this.#base}${path}`, { method, headers: { "content-type": "application/json" }, body: body === undefined ? null : JSON.stringify(body) });
     const { value } = (await response.json()) as { value: T };
+    // The command's error carries the driver's message.
     if (!response.ok) throw new Error(`${method} ${path}: ${JSON.stringify(value)}`);
     return value;
   }
@@ -125,6 +130,7 @@ async function page(...elements: ReactElement[]): Promise<string> {
   const output = join(directory, "page.css");
   await new Promise<void>((resolve, reject) => {
     spawn(join(root, "node_modules/.bin/tailwindcss"), ["--input", input, "--output", output], { stdio: ["ignore", "ignore", "inherit"] }).on("exit", (code) => {
+      // The stylesheet is ready once tailwindcss exits cleanly.
       if (code === 0) resolve();
       else reject(new Error(`tailwindcss exits with ${String(code)}`));
     });
@@ -153,6 +159,7 @@ test("CI names every engine", () => {
   expect(process.env["CI"] === undefined ? [] : engines.filter((engine) => engine.driver === undefined).map((engine) => engine.name)).toStrictEqual([]);
 });
 
+// Each engine runs the same checks in its own browser.
 describe.each(engines)("$name", (engine) => {
   // The compare table reads as a table in the engine while its parts lay out as one grid, and the accordion and the
   // column menu keep their headings and buttons.

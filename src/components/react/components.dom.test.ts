@@ -1,6 +1,7 @@
 import { act, createElement, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { assert, expect, onTestFinished, test, vi } from "vitest";
+import { fixture } from "../../testing/fixture.ts";
 import { chrome, windowColors } from "../window/window.ts";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./accordion.ts";
 import { Avatars } from "./avatars.ts";
@@ -49,7 +50,7 @@ function click(element: Element | null): void {
 
 // The window draws its lights where the terminal frame draws them, from the one window of the style.
 test("the window shares its lights with the terminal frame", () => {
-  const container = render(createElement(Window, { title: "o3s" }, "body"));
+  const container = render(createElement(Window, { title: fixture.name }, "body"));
 
   const found = [...container.querySelectorAll("circle")].map((circle) => ["cx", "cy", "r", "fill", "stroke"].map((name) => circle.getAttribute(name)));
   const drawn = chrome(400, 200, windowColors("theme"))
@@ -57,7 +58,7 @@ test("the window shares its lights with the terminal frame", () => {
     .map((part) => ["cx", "cy", "r", "fill", "stroke"].map((name) => new RegExp(` ${name}="([^"]*)"`).exec(part)?.[1] ?? null));
 
   expect(found).toStrictEqual(drawn);
-  expect(container.textContent).toBe("o3sbody");
+  expect(container.textContent).toBe(`${fixture.name}body`);
 });
 
 // An accordion item opens on its trigger and shows its content.
@@ -119,13 +120,13 @@ test("a compare table keeps the role a cell brings", () => {
 
 // Each avatar links to its person's GitHub profile, with the login as the image's text.
 test("the avatars link to the GitHub profiles", () => {
-  const container = render(createElement(Avatars, { logins: ["octo cat", "hubot"] }));
+  const container = render(createElement(Avatars, { logins: fixture.logins }));
 
   const links = [...container.querySelectorAll("li a")].map((link) => [link.getAttribute("href"), link.querySelector("img")?.getAttribute("alt"), link.querySelector("img")?.getAttribute("src")]);
 
   expect(links).toStrictEqual([
-    ["https://github.com/octo%20cat", "octo cat", "https://avatars.githubusercontent.com/octo%20cat?s=64"],
-    ["https://github.com/hubot", "hubot", "https://avatars.githubusercontent.com/hubot?s=64"],
+    ["https://github.com/example%20user", "example user", "https://avatars.githubusercontent.com/example%20user?s=64"],
+    ["https://github.com/test", "test", "https://avatars.githubusercontent.com/test?s=64"],
   ]);
 });
 

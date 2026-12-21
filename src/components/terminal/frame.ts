@@ -43,13 +43,15 @@ function runs(row: readonly Cell[], key: (cell: Cell) => string): Run[] {
 
 // Resolve gives the color a cell's color draws in for a terminal's colors.
 function resolve(color: Color, colors: Terminal): string {
-  // The defaults and the named colors take the mode's colors, and a color of its own stays as it is.
+  // The text color takes the mode's text color.
   if (color === "foreground") {
     return colors.foreground;
   }
+  // The page color takes the mode's page.
   if (color === "background") {
     return colors.background;
   }
+  // A named color takes the mode's color of that index, and a color of its own stays as it is.
   return color.startsWith("ansi ") ? (colors.named[Number(color.slice(5))] ?? colors.foreground) : color;
 }
 

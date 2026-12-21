@@ -23,6 +23,7 @@ import { registerHooks } from "node:module";
 const absent = JSON.parse(process.env.ABSENT);
 registerHooks({
   resolve(specifier, context, next) {
+    // A package the environment names reads as one the page left out.
     if (absent.some((name) => specifier === name || specifier.startsWith(name + "/"))) {
       throw Object.assign(new Error("Cannot find package '" + specifier + "'"), { code: "ERR_MODULE_NOT_FOUND" });
     }
@@ -57,6 +58,7 @@ test("each entry loads with only its own peers", async () => {
   const found = await entries();
 
   expect(found.map(([name]) => name).sort()).toStrictEqual(Object.keys(takes).sort());
+  // Each entry loads with the peers it leaves out absent.
   for (const [name, source] of found) {
     expect([name, await load(source, peers.filter((peer) => !(takes[name] ?? []).includes(peer)))]).toStrictEqual([name, ""]);
   }
