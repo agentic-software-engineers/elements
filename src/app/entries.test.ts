@@ -70,3 +70,18 @@ test("a Radix entry asks for radix-ui", async () => {
 
   expect(found).toContain("Cannot find package 'radix-ui'");
 });
+
+// Only the entries whose components hold state mark themselves for the client, so server components render the rest.
+test("only the stateful entries run on the client", async () => {
+  const found = await entries();
+
+  const marked = await Promise.all(found.map(async ([name, source]) => [name, (await readFile(source, "utf8")).startsWith('"use client";')] as const));
+
+  expect(Object.fromEntries(marked)).toStrictEqual({
+    "./components": false,
+    "./components/accordion": true,
+    "./components/compare-table": true,
+    "./icons": false,
+    "./terminal": false,
+  });
+});
