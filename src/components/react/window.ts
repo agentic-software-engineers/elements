@@ -1,5 +1,3 @@
-"use client";
-
 import { createElement, type ReactNode } from "react";
 import { stack } from "../../theme/families.ts";
 import { lights, shadow, variable, windowColors, type Colors } from "../window/window.ts";
