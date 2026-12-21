@@ -118,6 +118,11 @@ test("a compare table keeps the role a cell brings", () => {
   expect(roles).toStrictEqual(["columnheader", "columnheader", "rowheader", "cell"]);
 });
 
+// People gives as many logins as a test needs, each the fixture's name with its number.
+function people(count: number): string[] {
+  return Array.from({ length: count }, (_, index) => `${fixture.name}-${String(index + 1)}`);
+}
+
 // Each avatar links to its person's GitHub profile, with the login as the image's text.
 test("the avatars link to the GitHub profiles", () => {
   const container = render(createElement(Avatars, { logins: fixture.logins }));
@@ -133,7 +138,7 @@ test("the avatars link to the GitHub profiles", () => {
 // Each person reads once to the keyboard and to screen readers: through the link on the name, with the avatar's link
 // left to the pointer.
 test("the names carry the links for the keyboard", () => {
-  const container = render(createElement(Avatars, { logins: ["a", "b"] }));
+  const container = render(createElement(Avatars, { logins: fixture.logins }));
 
   const found = [...container.querySelectorAll("a")].map((link) => [link.closest("li") === null ? "name" : "avatar", link.getAttribute("aria-hidden"), link.getAttribute("tabindex")]);
 
@@ -149,14 +154,14 @@ test("the names carry the links for the keyboard", () => {
 test("the avatars name their people as a list", () => {
   const names = (logins: string[]): string => render(createElement(Avatars, { logins })).querySelector("span")?.textContent ?? "";
 
-  const found = [names(["a"]), names(["a", "b"]), names(["a", "b", "c"]), names(["a", "b", "c", "d", "e"])];
+  const found = [1, 2, 3, 5].map((count) => names(people(count)));
 
-  expect(found).toStrictEqual(["a", "a and b", "a, b and c", "a, b, c, d and e"]);
+  expect(found).toStrictEqual(["example-1", "example-1 and example-2", "example-1, example-2 and example-3", "example-1, example-2, example-3, example-4 and example-5"]);
 });
 
 // The stack shows up to five avatars, and the names list everyone.
 test("the stack shows up to five avatars", () => {
-  const container = render(createElement(Avatars, { logins: ["a", "b", "c", "d", "e", "f"] }));
+  const container = render(createElement(Avatars, { logins: people(6) }));
 
   const found = [container.querySelectorAll("li").length, container.querySelectorAll("span a").length];
 
@@ -167,7 +172,7 @@ test("the stack shows up to five avatars", () => {
 test("the avatars load from the loader's address", () => {
   const loader = ({ login, width }: { login: string; width: number }) => `/avatars/${login}-${String(width)}.png`;
 
-  const container = render(createElement(Avatars, { logins: ["example"], size: 20, loader }));
+  const container = render(createElement(Avatars, { logins: [fixture.name], size: 20, loader }));
 
-  expect(container.querySelector("img")?.getAttribute("src")).toBe("/avatars/example-40.png");
+  expect(container.querySelector("img")?.getAttribute("src")).toBe(`/avatars/${fixture.name}-40.png`);
 });
