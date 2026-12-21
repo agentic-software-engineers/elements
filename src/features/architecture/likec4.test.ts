@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LikeC4 } from "likec4";
 import { expect, onTestFinished, test } from "vitest";
+import { fixture } from "../../testing/fixture.ts";
 import { likec4, source, stylesheet } from "./likec4.ts";
 import { parse as model } from "./model.ts";
 import { parse as view } from "./view.ts";
@@ -31,11 +32,12 @@ test("the stylesheet sets the labels as the drawing does", async () => {
   await expect(stylesheet()).toMatchFileSnapshot(fileURLToPath(new URL("testdata/likec4/likec4.css", import.meta.url)));
 });
 
-// An id LikeC4 cannot read as a name stops the export with the element it belongs to.
+// An id LikeC4 cannot read as a name, here one starting with a digit, stops the export with the element it belongs to.
 test("an id beyond LikeC4's names stops the export", () => {
-  const built = model("people:\n  9lives: {name: cat, description: has lives to spare}\n");
+  const id = `1${fixture.name}`;
+  const built = model(`people:\n  ${id}: {name: ${fixture.name}, description: ${fixture.name}}\n`);
 
-  expect(() => source(built, [], "light")).toThrow("model.yaml: 9lives: 9lives is no LikeC4 name");
+  expect(() => source(built, [], "light")).toThrow(`model.yaml: ${id}: ${id} is no LikeC4 name`);
 });
 
 // OutFolder makes an out folder the test removes when it finishes.
