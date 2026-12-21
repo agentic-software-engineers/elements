@@ -4,8 +4,8 @@ import { classes } from "./classes.ts";
 // A loader gives the address of a login's avatar at the width in pixels the image needs.
 export type AvatarLoader = (props: { readonly login: string; readonly width: number }) => string;
 
-// The props of an avatar stack: the GitHub logins it shows, in order, from one to five, the size of one avatar in
-// pixels, the loader that gives each image's address, whether the stack spreads out on hover and on focus, and a class
+// The props of an avatar stack: the GitHub logins it names, in order, the first five of which show in the stack, the
+// size of one avatar in pixels, the loader that gives each image's address, whether the stack spreads out on hover and on focus, and a class
 // for its place.
 export interface AvatarsProps {
   readonly logins: readonly string[];
@@ -28,7 +28,7 @@ const tuck = 0.55;
 const stacked =
   "not-first:-ms-(--ase-avatars-tuck) not-first:[mask-image:radial-gradient(#000_70%,transparent_71%),linear-gradient(#000_0_0)] not-first:[mask-repeat:no-repeat] not-first:[mask-composite:exclude] not-first:[mask-size:calc(100%_+_4px)_calc(100%_+_4px),auto] not-first:[mask-position:calc((var(--ase-avatars-tuck)_-_var(--ase-avatars-size))_-_2px)_center,0_0]";
 const spreading =
-  "transition-[margin,mask-position,mask-size] duration-200 ease-in-out motion-reduce:transition-none group-hover/avatars:not-first:ms-1 group-focus-within/avatars:not-first:ms-1 group-hover/avatars:not-first:[mask-size:100%_100%,auto] group-focus-within/avatars:not-first:[mask-size:100%_100%,auto] group-hover/avatars:not-first:[mask-position:calc(var(--ase-avatars-size)_*_-1)_center,0_0] group-focus-within/avatars:not-first:[mask-position:calc(var(--ase-avatars-size)_*_-1)_center,0_0]";
+  "transition-[margin,mask-position,mask-size] duration-200 ease-in-out motion-reduce:transition-none group-hover/avatars:not-first:ms-1 group-focus-within/people:not-first:ms-1 group-hover/avatars:not-first:[mask-size:100%_100%,auto] group-focus-within/people:not-first:[mask-size:100%_100%,auto] group-hover/avatars:not-first:[mask-position:calc(var(--ase-avatars-size)_*_-1)_center,0_0] group-focus-within/people:not-first:[mask-position:calc(var(--ase-avatars-size)_*_-1)_center,0_0]";
 
 // Profile gives the address of a login's GitHub profile.
 function profile(login: string): string {
@@ -36,9 +36,10 @@ function profile(login: string): string {
 }
 
 // Avatars shows people as a stack of round GitHub avatars followed by their names, as "a, b and c". Each avatar after
-// the first sits under the one before it, and the stack spreads out on hover and on keyboard focus, so every face shows
-// in full. Each avatar and each name links to the person's GitHub profile, and each image loads from the loader's
-// address, GitHub's avatar host by default.
+// the first sits under the one before it, and the stack spreads out on hover and while a name holds keyboard focus, so
+// every face shows in full. Each name links to the person's GitHub profile, and so does each avatar for the pointer,
+// outside the tab order and the accessibility tree, so a screen reader names each person once. Each image loads from
+// the loader's address, GitHub's avatar host by default.
 export function Avatars({ logins, size = 32, loader = github, spread = true, className }: AvatarsProps) {
   const shown = logins.slice(0, most);
   const overlap = size * tuck;
@@ -48,7 +49,7 @@ export function Avatars({ logins, size = 32, loader = github, spread = true, cla
 
   return createElement(
     "div",
-    { "data-slot": "avatars", className: classes("flex items-center gap-2", className) },
+    { "data-slot": "avatars", className: classes("flex items-center gap-2", spread && "group/people", className) },
     createElement(
       "div",
       { className: "relative shrink-0", style: { width, height: size } },
@@ -56,7 +57,7 @@ export function Avatars({ logins, size = 32, loader = github, spread = true, cla
         "ul",
         {
           // The stack sits on the page's color, so it covers what it spreads over.
-          className: classes("absolute start-0 top-0 flex w-max rounded-full bg-ase-canvas", spread && "group/avatars hover:z-10 focus-within:z-10"),
+          className: classes("absolute start-0 top-0 flex w-max rounded-full bg-ase-canvas", spread && "group/avatars hover:z-10 group-focus-within/people:z-10"),
           style: { "--ase-avatars-size": `${String(size)}px`, "--ase-avatars-tuck": `${String(overlap)}px` },
         },
         ...shown.map((login, index) =>
@@ -65,8 +66,8 @@ export function Avatars({ logins, size = 32, loader = github, spread = true, cla
             { key: login, className: classes("relative shrink-0 rounded-full", stacked, spread && spreading), style: { width: size, height: size, zIndex: most - index } },
             createElement(
               "a",
-              // The focus ring draws inside the avatar, above its image, where the cut leaves it whole.
-              { href: profile(login), className: "block size-full rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ase-accent-stroke" },
+              // The name after the stack carries the link for the keyboard and for screen readers.
+              { href: profile(login), "aria-hidden": true, tabIndex: -1, className: "block size-full rounded-full" },
               // The image loads at twice the size for sharp screens.
               createElement("img", { src: loader({ login, width: size * 2 }), alt: login, width: size, height: size, loading: "lazy", className: "block size-full rounded-full bg-ase-surface" }),
             ),

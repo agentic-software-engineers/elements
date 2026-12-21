@@ -129,6 +129,21 @@ test("the avatars link to the GitHub profiles", () => {
   ]);
 });
 
+// Each person reads once to the keyboard and to screen readers: through the link on the name, with the avatar's link
+// left to the pointer.
+test("the names carry the links for the keyboard", () => {
+  const container = render(createElement(Avatars, { logins: ["a", "b"] }));
+
+  const found = [...container.querySelectorAll("a")].map((link) => [link.closest("li") === null ? "name" : "avatar", link.getAttribute("aria-hidden"), link.getAttribute("tabindex")]);
+
+  expect(found).toStrictEqual([
+    ["avatar", "true", "-1"],
+    ["avatar", "true", "-1"],
+    ["name", null, null],
+    ["name", null, null],
+  ]);
+});
+
 // The names follow the stack as one list, each linked to its profile.
 test("the avatars name their people as a list", () => {
   const names = (logins: string[]): string => render(createElement(Avatars, { logins })).querySelector("span")?.textContent ?? "";
