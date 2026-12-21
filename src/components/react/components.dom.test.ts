@@ -124,7 +124,7 @@ test("the avatars link to the GitHub profiles", () => {
   const links = [...container.querySelectorAll("a")].map((link) => [link.getAttribute("href"), link.textContent, link.querySelector("img")?.getAttribute("src")]);
 
   expect(links).toStrictEqual([
-    ["https://github.com/octo%20cat", "octo cat", "https://github.com/octo%20cat.png?size=64"],
-    ["https://github.com/hubot", "hubot", "https://github.com/hubot.png?size=64"],
+    ["https://github.com/octo%20cat", "octo cat", "https://avatars.githubusercontent.com/octo%20cat?s=64"],
+    ["https://github.com/hubot", "hubot", "https://avatars.githubusercontent.com/hubot?s=64"],
   ]);
 });

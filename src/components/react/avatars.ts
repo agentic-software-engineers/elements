@@ -26,8 +26,9 @@ export function Avatars({ logins, size = 32, className }: AvatarsProps) {
             href: `https://github.com/${encodeURIComponent(login)}`,
             className: "group relative block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ase-accent-stroke",
           },
+          // The avatar host serves the image by login directly, at twice the size for sharp screens.
           createElement("img", {
-            src: `https://github.com/${encodeURIComponent(login)}.png?size=${String(size * 2)}`,
+            src: `https://avatars.githubusercontent.com/${encodeURIComponent(login)}?s=${String(size * 2)}`,
             alt: "",
             width: size,
             height: size,

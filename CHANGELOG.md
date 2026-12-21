@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.5](https://github.com/agentic-software-engineers/elements/compare/v0.5.4...v0.5.5) (2026-12-20)
+
+
+### Bug Fixes
+
+* **components:** load avatars from the avatar host by login ([#79](https://github.com/agentic-software-engineers/elements/issues/79)) ([@hansehart](https://github.com/hansehart)) ([9facdcf](https://github.com/agentic-software-engineers/elements/commit/9facdcfb53d5f44eb3ca518af955963a1ebca4be))
+
 ## [0.5.4](https://github.com/agentic-software-engineers/elements/compare/v0.5.3...v0.5.4) (2026-12-20)
 
 
