@@ -64,7 +64,7 @@ jobs:
           cmp views/container.light.svg "${TESTDATA}/features/architecture/testdata/container.light.svg"
 
   engines:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
       # the Ubuntu archive as it stood at this moment, so every run installs the same WebKit until Renovate moves it on
       UBUNTU_SNAPSHOT: 20261219T000000Z
@@ -96,7 +96,7 @@ jobs:
           unzip -q -d "${drivers}" "${drivers}/chromedriver.zip"
           curl -sSfL "https://github.com/mozilla/geckodriver/releases/download/v${GECKODRIVER_VERSION}/geckodriver-v${GECKODRIVER_VERSION}-linux64.tar.gz" | tar -xz -C "${drivers}"
           sudo apt-get update --snapshot "${UBUNTU_SNAPSHOT}"
-          sudo apt-get install --snapshot "${UBUNTU_SNAPSHOT}" --yes --no-install-recommends webkit2gtk-driver
+          sudo apt-get install --snapshot "${UBUNTU_SNAPSHOT}" --yes --no-install-recommends webkitgtk-webdriver
           minibrowser="$(find /usr/lib -type f -name MiniBrowser -path '*webkit2gtk-4.1*' | head -n 1)"
           {
             echo "CHROMIUM=${chromium}"
@@ -108,7 +108,7 @@ jobs:
           } >> "${GITHUB_ENV}"
           "${drivers}/chromedriver-linux64/chromedriver" --version
           "${drivers}/geckodriver" --version | head -n 1
-          dpkg-query --show webkit2gtk-driver
+          dpkg-query --show webkitgtk-webdriver
 
       # ask every engine for the roles its accessibility tree gives the components
       - run: xvfb-run --auto-servernum npm run check:engines
