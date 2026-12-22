@@ -71,6 +71,20 @@ test("the export writes the project and a layout for each placed view", async ()
   ]);
 }, 60_000);
 
+// The export writes the same layouts in every folder, so a layout drawn on one machine matches the one drawn on another.
+test("the export writes the same layouts in any folder", async () => {
+  const [one, two] = [await outFolder(), await outFolder()];
+  const layout = (out: string, name: string): Promise<string> => readFile(join(out, ".likec4", `${name}.likec4.snap`), "utf8");
+
+  await likec4(folder, one, "dark");
+  await likec4(folder, two, "dark");
+
+  // Each placed view has its layout in both folders.
+  for (const name of ["container", "deployment"]) {
+    expect(await layout(two, name)).toBe(await layout(one, name));
+  }
+}, 120_000);
+
 // LikeC4 reads each exported view with the layout its file gives: every place and every line's end where the file
 // puts them, with nothing drifting from the model. LikeC4 lays out the views itself first, which takes a few seconds.
 test.for(["container", "deployment"])("LikeC4 lays out the %s view as its file does", { timeout: 60_000 }, async (name) => {
@@ -86,6 +100,7 @@ test.for(["container", "deployment"])("LikeC4 lays out the %s view as its file d
 
   expect(found._layout).toBe("manual");
   expect(found.drifts ?? null).toBeNull();
+  expect(found.edges.every((edge) => edge.relations.length > 0)).toBe(true);
   expect(sorted(found.nodes.map(({ x, y, width, height }) => ({ x, y, width, height })))).toStrictEqual(sorted(shown.placed.map(({ x, y, width, height }) => ({ x, y, width, height }))));
   expect(found.edges.map((edge) => ({ from: own(edge.source), to: own(edge.target), end: edge.points.at(-1) })).toSorted(byEnds)).toStrictEqual(
     shown.routes.map((route) => ({ from: route.from, to: route.to, end: [route.points.at(-1)?.x, route.points.at(-1)?.y] })).toSorted(byEnds),

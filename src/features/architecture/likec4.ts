@@ -329,7 +329,9 @@ export function snapshot(laid: LayoutedView, shown: View, ref: (id: string) => s
       throw new Error(`${file}: the line from ${route.from} to ${route.to} has no points`);
     }
     const { x, y, width, height } = route.label;
-    return { ...edge, points: curve(first, after), controlPoints: null, labelBBox: { x, y, width, height } };
+    // LikeC4 names each relation after the absolute path of its file and fills them in from the model when it reads the
+    // layout, so the snapshot leaves them out and reads the same on every machine.
+    return { ...edge, relations: [], points: curve(first, after), controlPoints: null, labelBBox: { x, y, width, height } };
   });
   const missing = [...routes.values()][0];
   // Every line of the view has its line in LikeC4.
