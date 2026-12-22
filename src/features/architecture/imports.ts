@@ -104,21 +104,26 @@ export function check(built: Model, found: readonly Package[]): string[] {
   const problems: string[] = [];
   const boxes = [...built.elements.values()].filter((each): each is Element & { package: string } => each.package !== undefined);
   const owner = new Map<string, Element>();
-  // Each box names packages the module has, and each package stands for one box at most.
+  const mine = new Map(boxes.map((box) => [box.id, found.filter((each) => matches(box.package, each.path)).map((each) => each.path)]));
+  // Each box names packages the module has.
   for (const box of boxes) {
-    const mine = found.filter((each) => matches(box.package, each.path));
     // A box's package is part of the module.
-    if (mine.length === 0) {
+    if (mine.get(box.id)?.length === 0) {
       problems.push(`model.yaml: ${box.id} names the package ${box.package}, which the module lacks`);
     }
-    // A package keeps to one box.
-    for (const each of mine) {
-      const other = owner.get(each.path);
-      // A second box naming the package would leave its imports unclear.
-      if (other !== undefined) {
-        problems.push(`model.yaml: ${other.id} and ${box.id} both name the package ${each.path}`);
-      }
-      owner.set(each.path, box);
+  }
+  // Each package belongs to the box whose pattern matches the fewest packages, so a container's wide pattern leaves its
+  // components' packages to them.
+  for (const { path } of found) {
+    const claims = boxes.filter((box) => mine.get(box.id)?.includes(path)).map((box) => ({ box, count: mine.get(box.id)?.length ?? 0 }));
+    const fewest = Math.min(...claims.map((each) => each.count));
+    const narrowest = claims.filter((each) => each.count === fewest);
+    const [first, second] = narrowest;
+    // Boxes equally narrow over one package leave its imports unclear.
+    if (second !== undefined) {
+      problems.push(`model.yaml: ${narrowest.map((each) => each.box.id).join(" and ")} both name the package ${path}`);
+    } else if (first !== undefined) {
+      owner.set(path, first.box);
     }
   }
   const byPath = new Map(found.map((each) => [each.path, each]));

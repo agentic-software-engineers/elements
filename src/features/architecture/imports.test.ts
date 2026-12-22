@@ -73,26 +73,52 @@ test("a model matching the imports passes", () => {
   expect(check(built, found)).toStrictEqual([]);
 });
 
-// Each way the model and the code can part names itself: a package the module lacks, a package two boxes share, an import
-// with no arrow, and an arrow with no import, also between a container and its own component.
+// Each way the model and the code can part names itself: a package the module lacks, an import with no arrow, and an
+// arrow with no import, also between a container and its own component.
 test("each difference between the model and the imports shows", () => {
   const built = model(
-    { api: "cmd/api", route: "cmd/api", work: "internal/work", store: `internal/${fixture.name}` },
+    { api: "cmd/api", route: "internal/route", work: "internal/work", store: `internal/${fixture.name}` },
     "  - {from: work, to: store, description: writes to, technology: Go}\n  - {from: api, to: route, description: routes with, technology: Go}\n  - {from: route, to: work, description: hands jobs to, technology: Go}\n",
   );
   const found: Package[] = [
     { path: "cmd/api", imports: [] },
+    { path: "internal/route", imports: [] },
     { path: "internal/work", imports: ["cmd/api"] },
   ];
 
-  expect(check(built, found)).toStrictEqual([
-    "model.yaml: api and route both name the package cmd/api",
+  const problems = check(built, found);
+
+  expect(problems).toStrictEqual([
     "model.yaml: store names the package internal/example, which the module lacks",
-    "internal/work imports cmd/api, and the model draws no Go arrow from work to route",
+    "internal/work imports cmd/api, and the model draws no Go arrow from work to api",
     "model.yaml: the Go arrow from work to store has no import from a package of work to one of store",
     "model.yaml: the Go arrow from api to route has no import from a package of api to one of route",
     "model.yaml: the Go arrow from route to work has no import from a package of route to one of work",
   ]);
+});
+
+// Two boxes whose patterns are equally narrow over one package leave it to neither and show the clash.
+test("equally narrow boxes clash over a package", () => {
+  const built = model({ api: "cmd/api", work: "cmd/api" }, "  []\n");
+
+  const problems = check(built, [{ path: "cmd/api", imports: [] }]);
+
+  expect(problems).toStrictEqual(["model.yaml: api and work both name the package cmd/api"]);
+});
+
+// A package that a container's wide pattern and its component's narrow one both match belongs to the component, so the
+// container's own imports of it stay inside the container.
+test("the narrowest pattern takes a package", () => {
+  const built = model({ api: "internal/**", route: "internal/route", work: "cmd/work" }, "  - {from: work, to: route, description: routes with, technology: Go}\n");
+  const found: Package[] = [
+    { path: "cmd/work", imports: ["internal/route"] },
+    { path: "internal/api", imports: ["internal/route"] },
+    { path: "internal/route", imports: [] },
+  ];
+
+  const problems = check(built, found);
+
+  expect(problems).toStrictEqual([]);
 });
 
 // A Go arrow claims an import, so each of its boxes names the package to look in.

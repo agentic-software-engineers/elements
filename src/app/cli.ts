@@ -12,7 +12,7 @@ import { likec4 } from "../features/architecture/likec4.ts";
 import { views } from "../features/navigation/draw.ts";
 
 const usage =
-  "usage: elements terminal [--mode light|dark] [--size COLSxROWS] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n       elements likec4 [--mode light|dark] <architecture-folder> <out-folder>\n       elements imports <architecture-folder> <go-list.json>\n";
+  "usage: elements terminal [--mode light|dark] [--size COLSxROWS] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n       elements likec4 [--mode light|dark] <architecture-folder> <out-folder>\n       elements imports <architecture-folder> <go-list.json>   (one module's go list -json ./..., go.work unread)\n";
 
 // Write puts each drawing in a file of its name in a folder and lists the files.
 async function write(drawings: readonly { name: string; drawing: Drawing }[], folder: string): Promise<string> {
