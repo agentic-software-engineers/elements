@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.6](https://github.com/agentic-software-engineers/elements/compare/v0.5.5...v0.5.6) (2026-12-22)
+
+
+### Features
+
+* **architecture:** export a model and its views as a LikeC4 project ([#87](https://github.com/agentic-software-engineers/elements/issues/87)) ([@hansehart](https://github.com/hansehart)) ([293dfdc](https://github.com/agentic-software-engineers/elements/commit/293dfdc513ee5d580c61358a12b543f50ef6d6f4))
+* **components:** stack Avatars and let it take an image loader ([#86](https://github.com/agentic-software-engineers/elements/issues/86)) ([@hansehart](https://github.com/hansehart)) ([d34357d](https://github.com/agentic-software-engineers/elements/commit/d34357de405c076478174fbf396894db0a529f70))
+
 ## [0.5.5](https://github.com/agentic-software-engineers/elements/compare/v0.5.4...v0.5.5) (2026-12-20)
 
 
