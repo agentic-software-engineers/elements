@@ -260,11 +260,12 @@ function fontName(family: Family): string {
 }
 
 // Config writes the LikeC4 project file: its name, the colors of a mode for every name the specification declares,
-// element and relationship parts apart, and the stylesheet that sets the text as the drawing does.
+// element and relationship parts apart, and the stylesheet that sets the text as the drawing does, which both modes
+// share from the folder above.
 export function config(name: string, mode: Mode): string {
   const project = {
     name,
-    styles: { theme: { colors: themes(mode) }, defaults: { relationship: { color: "ase-plain", line: "solid" } }, customCss: [sheet] },
+    styles: { theme: { colors: themes(mode) }, defaults: { relationship: { color: "ase-plain", line: "solid" } }, customCss: [`../${sheet}`] },
   };
   return `${JSON.stringify(project, null, 2)}\n`;
 }
@@ -360,31 +361,18 @@ async function load(): Promise<typeof import("likec4")> {
   }
 }
 
-// Export writes an architecture folder as a LikeC4 project in an out folder, in the colors of a mode: the source, the
-// project file, and for each view with places the manual layout LikeC4 reads, so the view file stays the one place
-// a view is laid out. It returns the files it wrote.
-export async function likec4(folder: string, out: string, mode: Mode): Promise<string[]> {
+// Export writes an architecture folder as one LikeC4 project for each mode in an out folder, beside the stylesheet and
+// the fonts they share: each project holds the source, the project file, and for each view with places the manual
+// layout LikeC4 reads, so the view file stays the one place a view is laid out. It returns the files it wrote.
+export async function likec4(folder: string, out: string): Promise<string[]> {
   const built = model(await readFile(join(folder, "model.yaml"), "utf8"));
   const files = (await readdir(join(folder, "views"))).filter((file) => [".yaml", ".yml"].includes(extname(file))).sort();
   const shown = await Promise.all(
     files.map(async (file): Promise<Named> => ({ name: basename(file, extname(file)), view: view(await readFile(join(folder, "views", file), "utf8"), built, `views/${file}`) })),
   );
-  const layouts = join(out, ".likec4");
-  await mkdir(layouts, { recursive: true });
-  // Layouts of an earlier export go, so LikeC4 lays every view out afresh.
-  for (const file of (await readdir(layouts)).filter((each) => each.endsWith(".likec4.snap"))) {
-    await rm(join(layouts, file));
-  }
   await mkdir(join(out, fonts), { recursive: true });
-  const written: File[] = [
-    { path: join(out, "likec4.config.json"), text: config(project(built), mode) },
-    { path: join(out, sheet), text: stylesheet() },
-    { path: join(out, "model.c4"), text: source(built, shown, mode) },
-  ];
-  // The source, the project file and the stylesheet go first, since LikeC4 reads them.
-  for (const file of written) {
-    await writeFile(file.path, file.text);
-  }
+  const written: string[] = [join(out, sheet)];
+  await writeFile(join(out, sheet), stylesheet());
   // The fonts go along with their licenses, so every viewer sets the labels in the type they were measured in.
   for (const family of ["sans", "mono"] as const) {
     for (const [path, data] of [
@@ -392,11 +380,35 @@ export async function likec4(folder: string, out: string, mode: Mode): Promise<s
       [join(out, fonts, basename(license(family))), fontLicense(family)],
     ] as const) {
       // A license both fonts share goes once.
-      if (!written.some((each) => each.path === path)) {
+      if (!written.includes(path)) {
         await writeFile(path, data);
-        written.push({ path, text: "" });
+        written.push(path);
       }
     }
+  }
+  // Each mode gets its own project, since LikeC4 takes one color for each name.
+  for (const mode of ["light", "dark"] as const) {
+    written.push(...(await modeFolder(built, shown, join(out, mode), mode)));
+  }
+  return written;
+}
+
+// ModeFolder writes the LikeC4 project of one mode: the project file and the source, which LikeC4 reads, then the layout
+// of each view with places. It returns the files it wrote.
+async function modeFolder(built: Model, shown: readonly Named[], out: string, mode: Mode): Promise<string[]> {
+  const layouts = join(out, ".likec4");
+  await mkdir(layouts, { recursive: true });
+  // Layouts of an earlier export go, so LikeC4 lays every view out afresh.
+  for (const file of (await readdir(layouts)).filter((each) => each.endsWith(".likec4.snap"))) {
+    await rm(join(layouts, file));
+  }
+  const written: File[] = [
+    { path: join(out, "likec4.config.json"), text: config(project(built), mode) },
+    { path: join(out, "model.c4"), text: source(built, shown, mode) },
+  ];
+  // The project file and the source go first, since LikeC4 reads them.
+  for (const file of written) {
+    await writeFile(file.path, file.text);
   }
   const { LikeC4 } = await load();
   const workspace = await LikeC4.fromWorkspace(out, { logger: false, printErrors: false, throwIfInvalid: true }).catch((error: unknown) => {
@@ -405,14 +417,14 @@ export async function likec4(folder: string, out: string, mode: Mode): Promise<s
   const diagrams = [...(await workspace.layoutedModel()).views()].map((each) => each.$layouted);
   const fqn = names(built.elements);
   // Each view with places gets the layout its file gives.
-  for (const { name, view: each } of shown.filter((one) => one.view.placed.length > 0)) {
-    const laid = diagrams.find((diagram) => diagram.id === name);
+  for (const { name: called, view: each } of shown.filter((one) => one.view.placed.length > 0)) {
+    const laid = diagrams.find((diagram) => diagram.id === called);
     // LikeC4 lays out every view the source names.
     if (laid === undefined) {
-      throw new Error(`views/${name}: LikeC4 lays out no view of this name`);
+      throw new Error(`views/${called}: LikeC4 lays out no view of this name`);
     }
     const placed = each.environment === undefined ? fqn : names(built.environments.get(each.environment)?.elements ?? new Map<string, Element>(), `${each.environment}.`);
-    const file = { path: join(layouts, `${name}.likec4.snap`), text: `${JSON.stringify(snapshot(laid, each, (id) => placed.get(id) ?? id, `views/${name}`), null, 2)}\n` };
+    const file = { path: join(layouts, `${called}.likec4.snap`), text: `${JSON.stringify(snapshot(laid, each, (id) => placed.get(id) ?? id, `views/${called}`), null, 2)}\n` };
     await writeFile(file.path, file.text);
     written.push(file);
   }
