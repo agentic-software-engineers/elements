@@ -52,52 +52,59 @@ function sorted<T extends { readonly x: number; readonly y: number }>(items: rea
   return items.toSorted((a, b) => a.x - b.x || a.y - b.y);
 }
 
-// The export writes the project file, the stylesheet, the source, the fonts with their license, and one layout for each
-// view with places.
-test("the export writes the project and a layout for each placed view", async () => {
+// The export writes the stylesheet and the fonts with their license once, and for each mode the project file, the
+// source, and one layout for each view with places.
+test("the export writes a project for each mode beside the stylesheet and fonts they share", async () => {
   const out = await outFolder();
 
-  const files = await likec4(folder, out, "dark");
+  const files = await likec4(folder, out);
 
   expect(files.map((file) => file.slice(out.length + 1))).toStrictEqual([
-    "likec4.config.json",
     "likec4.css",
-    "model.c4",
     "fonts/Geist-Variable.ttf",
     "fonts/OFL.txt",
     "fonts/GeistMono-Variable.ttf",
-    ".likec4/container.likec4.snap",
-    ".likec4/deployment.likec4.snap",
+    "light/likec4.config.json",
+    "light/model.c4",
+    "light/.likec4/container.likec4.snap",
+    "light/.likec4/deployment.likec4.snap",
+    "dark/likec4.config.json",
+    "dark/model.c4",
+    "dark/.likec4/container.likec4.snap",
+    "dark/.likec4/deployment.likec4.snap",
   ]);
-}, 60_000);
+}, 120_000);
 
 // The export writes the same layouts in every folder, so a layout drawn on one machine matches the one drawn on another.
 test("the export writes the same layouts in any folder", async () => {
   const [one, two] = [await outFolder(), await outFolder()];
-  const layout = (out: string, name: string): Promise<string> => readFile(join(out, ".likec4", `${name}.likec4.snap`), "utf8");
+  const layout = (out: string, name: string): Promise<string> => readFile(join(out, "dark", ".likec4", `${name}.likec4.snap`), "utf8");
 
-  await likec4(folder, one, "dark");
-  await likec4(folder, two, "dark");
+  await likec4(folder, one);
+  await likec4(folder, two);
 
   // Each placed view has its layout in both folders.
   for (const name of ["container", "deployment"]) {
     expect(await layout(two, name)).toBe(await layout(one, name));
   }
-}, 120_000);
+}, 240_000);
 
-// LikeC4 reads each exported view with the layout its file gives: every place and every line's end where the file
-// puts them, with nothing drifting from the model. LikeC4 lays out the views itself first, which takes a few seconds.
-test.for(["container", "deployment"])("LikeC4 lays out the %s view as its file does", { timeout: 60_000 }, async (name) => {
+// LikeC4 reads each exported view with the shared stylesheet and the layout its file gives: every place and every
+// line's end where the file puts them, with nothing drifting from the model. LikeC4 lays out the views itself first,
+// which takes a few seconds.
+test.for(["container", "deployment"])("LikeC4 lays out the %s view as its file does", { timeout: 120_000 }, async (name) => {
   const out = await outFolder();
-  await likec4(folder, out, "dark");
+  await likec4(folder, out);
   const { shown } = await read(name);
   const own = (id: string): string => id.split(".").at(-1) ?? id;
   const byEnds = (a: { from: string; to: string }, b: { from: string; to: string }): number => `${a.from}>${a.to}`.localeCompare(`${b.from}>${b.to}`);
 
-  const workspace = await LikeC4.fromWorkspace(out, { logger: false, printErrors: false, throwIfInvalid: true });
+  const workspace = await LikeC4.fromWorkspace(join(out, "dark"), { logger: false, printErrors: false, throwIfInvalid: true });
   onTestFinished(() => workspace.dispose());
-  const found = (await workspace.layoutedModel()).view(name).$layouted;
+  const laid = await workspace.layoutedModel();
+  const found = laid.view(name).$layouted;
 
+  expect(laid.$styles.customCssContent).toBe(stylesheet());
   expect(found._layout).toBe("manual");
   expect(found.drifts ?? null).toBeNull();
   expect(found.edges.every((edge) => edge.relations.length > 0)).toBe(true);
