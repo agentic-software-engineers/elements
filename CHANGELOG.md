@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/agentic-software-engineers/elements/compare/v0.5.7...v0.6.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **architecture:** export both LikeC4 modes with shared fonts ([#98](https://github.com/agentic-software-engineers/elements/issues/98))
+
+### Features
+
+* **architecture:** export both LikeC4 modes with shared fonts ([#98](https://github.com/agentic-software-engineers/elements/issues/98)) ([@hansehart](https://github.com/hansehart)) ([3125d62](https://github.com/agentic-software-engineers/elements/commit/3125d624a5a72af90eb03a2ca760de39f2791a0b))
+* **components:** show display names in Avatars ([#102](https://github.com/agentic-software-engineers/elements/issues/102)) ([@hansehart](https://github.com/hansehart)) ([dfb0345](https://github.com/agentic-software-engineers/elements/commit/dfb03450a626d591f101e05dcd6efb27b44c672d))
+* **theme:** embed fallback faces for glyphs Geist Mono lacks ([#99](https://github.com/agentic-software-engineers/elements/issues/99)) ([@hansehart](https://github.com/hansehart)) ([761972e](https://github.com/agentic-software-engineers/elements/commit/761972e2f5fd2c00e66de3631c8a6441cf565648))
+
 ## [0.5.7](https://github.com/agentic-software-engineers/elements/compare/v0.5.6...v0.5.7) (2026-12-22)
 
 
