@@ -316,6 +316,9 @@ export function snapshot(laid: LayoutedView, shown: View, ref: (id: string) => s
     const dy = spot.y - node.y;
     return { ...node, x: spot.x, y: spot.y, width: spot.width, height: spot.height, labelBBox: { ...node.labelBBox, x: node.labelBBox.x + dx, y: node.labelBBox.y + dy } };
   });
+  // Each line keeps the name LikeC4 gives it from its two ends, which reads the same in any folder while the line
+  // stands for every relationship between them. A view that expands a line into its relationships names each part
+  // after its relationship, and that name follows the path of the model file.
   const edges = laid.edges.map((edge) => {
     const route = routes.get(`${edge.source}>${edge.target}`);
     // LikeC4 draws exactly the lines the view draws.

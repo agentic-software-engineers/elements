@@ -127,20 +127,24 @@ export function check(built: Model, found: readonly Package[]): string[] {
     }
   }
   const byPath = new Map(found.map((each) => [each.path, each]));
-  // Reach finds the boxes a package's imports lead to, passing through packages no box names.
-  const reach = (path: string, seen: Set<string>): Map<string, string> => {
-    const out = new Map<string, string>();
+  // Reach finds the boxes a package's imports lead to, passing through packages no box names, each with the first way
+  // there: the box's package and the unnamed packages on the way. A direct import stands before a way through others.
+  const reach = (path: string, seen: Set<string>): Map<string, { readonly to: string; readonly through: readonly string[] }> => {
+    const out = new Map<string, { readonly to: string; readonly through: readonly string[] }>();
     // Each import is a box's package or a step on the way to one.
     for (const next of byPath.get(path)?.imports ?? []) {
       const box = owner.get(next);
       // A named package ends the way at its box, and an unnamed one passes it on once.
       if (box !== undefined) {
-        out.set(box.id, out.get(box.id) ?? next);
+        // The direct import replaces a way through others, and the first direct import stays.
+        if (out.get(box.id)?.through.length !== 0) {
+          out.set(box.id, { to: next, through: [] });
+        }
       } else if (!seen.has(next)) {
         seen.add(next);
-        // The boxes behind the unnamed package join the ones found so far.
-        for (const [id, via] of reach(next, seen)) {
-          out.set(id, out.get(id) ?? via);
+        // The boxes behind the unnamed package join the ones found so far, with the package on their way.
+        for (const [id, way] of reach(next, seen)) {
+          out.set(id, out.get(id) ?? { to: way.to, through: [next, ...way.through] });
         }
       }
     }
@@ -157,21 +161,23 @@ export function check(built: Model, found: readonly Package[]): string[] {
     }
     return false;
   };
-  const used = new Map<string, string>();
+  const used = new Map<string, { readonly how: string; readonly direct: boolean }>();
   // Each package of a box adds the boxes its imports reach.
   for (const [path, box] of owner) {
     // Each box reached is a dependency of this one, apart from the box itself.
-    for (const [id, via] of reach(path, new Set([path]))) {
-      // The first import to a box stands for all of them.
-      if (id !== box.id && !used.has(`${box.id}>${id}`)) {
-        used.set(`${box.id}>${id}`, `${path} imports ${via}`);
+    for (const [id, way] of reach(path, new Set([path]))) {
+      const direct = way.through.length === 0;
+      // The first import to a box stands for all of them, a direct one before a way through others, and names the
+      // packages it passes through.
+      if (id !== box.id && (direct ? used.get(`${box.id}>${id}`)?.direct !== true : !used.has(`${box.id}>${id}`))) {
+        used.set(`${box.id}>${id}`, { how: direct ? `${path} imports ${way.to}` : `${path} reaches ${way.to} by way of ${way.through.join(", ")}`, direct });
       }
     }
   }
   const drawn = new Set(built.relationships.filter((each) => go(each.technology)).map((each) => `${each.from}>${each.to}`));
   // Every import between boxes has its arrow, apart from imports between a box and the boxes it holds, which stay
   // inside it.
-  for (const [key, how] of used) {
+  for (const [key, { how }] of used) {
     const [from = "", to = ""] = key.split(">");
     // An import between separate boxes that the model leaves undrawn is a difference.
     if (!drawn.has(key) && !within(from, to) && !within(to, from)) {
@@ -184,7 +190,7 @@ export function check(built: Model, found: readonly Package[]): string[] {
     const ends = [from, to].filter((id) => built.elements.get(id)?.package === undefined);
     // A Go arrow joins two boxes that name their packages, and one of the first imports one of the second.
     if (ends.length > 0) {
-      problems.push(`model.yaml: the Go arrow from ${from} to ${to} joins ${ends.join(" and ")}, which names no package`);
+      problems.push(`model.yaml: the Go arrow from ${from} to ${to} joins ${ends.join(" and ")}, which ${ends.length === 1 ? "names" : "name"} no package`);
     } else if (!used.has(key)) {
       problems.push(`model.yaml: the Go arrow from ${from} to ${to} has no import from a package of ${from} to one of ${to}`);
     }
