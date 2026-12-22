@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.7](https://github.com/agentic-software-engineers/elements/compare/v0.5.6...v0.5.7) (2026-12-22)
+
+
+### Features
+
+* **architecture:** check a model's Go packages against imports ([#94](https://github.com/agentic-software-engineers/elements/issues/94)) ([@hansehart](https://github.com/hansehart)) ([05e6f92](https://github.com/agentic-software-engineers/elements/commit/05e6f92c134f53106104871f2584fe0b95261575))
+
+
+### Bug Fixes
+
+* **architecture:** name the packages an import passes through ([#97](https://github.com/agentic-software-engineers/elements/issues/97)) ([@hansehart](https://github.com/hansehart)) ([043d173](https://github.com/agentic-software-engineers/elements/commit/043d1730855823e260aa246e8e9732661ffac982))
+* **architecture:** write LikeC4 layouts that match on every machine ([#96](https://github.com/agentic-software-engineers/elements/issues/96)) ([@hansehart](https://github.com/hansehart)) ([b685c4f](https://github.com/agentic-software-engineers/elements/commit/b685c4fda53ae677dc52b62a2a17b3a67ad88242))
+
 ## [0.5.6](https://github.com/agentic-software-engineers/elements/compare/v0.5.5...v0.5.6) (2026-12-22)
 
 
