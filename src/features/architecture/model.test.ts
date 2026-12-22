@@ -108,3 +108,21 @@ test("a model reads kinds and tags", () => {
     found.relationships[0]?.tags,
   ]).toStrictEqual(["person", "system", "module", ["traffic"]]);
 });
+
+// A container and a component written in Go name the package they stand for.
+test("containers and components name their Go packages", () => {
+  const text = system.replace("api: {name: api,", "api: {package: cmd/api, name: api,").replace("index: {name: index,", "index: {package: internal/index, name: index,");
+
+  const built = parse(text);
+
+  expect([built.elements.get("api")?.package, built.elements.get("index")?.package, built.elements.get("user")?.package]).toStrictEqual(["cmd/api", "internal/index", undefined]);
+});
+
+// A person stands for no code, so a package on a person is a slip.
+test("a person names no Go package", () => {
+  const text = system.replace("user: {name: user,", "user: {package: cmd/user, name: user,");
+
+  const found = () => parse(text);
+
+  expect(found).toThrow("people.user.package is a key beyond");
+});

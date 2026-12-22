@@ -7,11 +7,12 @@ import { embedded } from "../components/drawing/embedded.ts";
 import { frame } from "../components/terminal/frame.ts";
 import { read, size } from "../components/terminal/screen.ts";
 import { pictures } from "../features/architecture/draw.ts";
+import { imports } from "../features/architecture/imports.ts";
 import { likec4 } from "../features/architecture/likec4.ts";
 import { views } from "../features/navigation/draw.ts";
 
 const usage =
-  "usage: elements terminal [--mode light|dark] [--size COLSxROWS] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n       elements likec4 [--mode light|dark] <architecture-folder> <out-folder>\n";
+  "usage: elements terminal [--mode light|dark] [--size COLSxROWS] <file.ansi>\n       elements navigation <walk-folder> <out-folder>\n       elements architecture <architecture-folder> <out-folder>\n       elements likec4 [--mode light|dark] <architecture-folder> <out-folder>\n       elements imports <architecture-folder> <go-list.json>   (one module's go list -json ./..., go.work unread)\n";
 
 // Write puts each drawing in a file of its name in a folder and lists the files.
 async function write(drawings: readonly { name: string; drawing: Drawing }[], folder: string): Promise<string> {
@@ -46,6 +47,17 @@ async function main(args: string[]): Promise<string | undefined> {
   // lists the files.
   if (command === "likec4" && first !== undefined && second !== undefined && rest.length === 0 && (values.mode === "light" || values.mode === "dark")) {
     return (await likec4(first, second, values.mode)).map((file) => `${file}\n`).join("");
+  }
+  // The imports command checks a model against the output of `go list -json ./...`, passes quietly where they match,
+  // and lists each difference and fails where they differ.
+  if (command === "imports" && first !== undefined && second !== undefined && rest.length === 0) {
+    const problems = await imports(first, second);
+    // Each difference prints on a line of its own.
+    if (problems.length > 0) {
+      process.stderr.write(problems.map((each) => `${each}\n`).join(""));
+      process.exitCode = 1;
+    }
+    return "";
   }
   return undefined;
 }
