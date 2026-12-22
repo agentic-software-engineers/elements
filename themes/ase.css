@@ -7,7 +7,7 @@
   --ase-deep-ocean: #3b6fe0;
   --ase-foam: #f5fafa;
   --ase-font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --ase-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ase-font-mono: 'Geist Mono', 'DejaVu Sans Mono', 'Cascadia Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ase-radius-element: 6px;
   --ase-radius-chip: 3px;
   --ase-stroke: 1.5px;

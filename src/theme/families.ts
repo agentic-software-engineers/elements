@@ -10,16 +10,26 @@ export interface Type {
   readonly weight: number;
 }
 
+// A fallback is a font at one weight that draws the characters of its range that a family's own font lacks.
+export interface Fallback {
+  readonly family: string;
+  readonly file: string;
+  readonly weight: number;
+  readonly license: string;
+  readonly unicodeRange: string;
+}
+
 // The parts of the style the families read, as artwork writes them.
 interface Tokens {
   readonly fonts: Record<Family, { readonly family: string; readonly file: string; readonly license: string }>;
+  readonly fallbacks: Partial<Record<Family, readonly Fallback[]>>;
   readonly type: Record<"body" | "caption" | "name" | "title", { readonly font: Family; readonly size: number; readonly weight: number }>;
 }
 
 const tokens = style as unknown as Tokens;
 
-// The fonts a viewer falls back on for each family.
-const fallbacks: Record<Family, string> = {
+// The fonts of the viewer's system for each family.
+const system: Record<Family, string> = {
   sans: "ui-sans-serif, system-ui, sans-serif",
   mono: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
 };
@@ -39,9 +49,16 @@ export function license(family: Family): string {
   return tokens.fonts[family].license;
 }
 
-// Stack names a family first and the fonts a viewer falls back on after it.
+// Fallbacks gives the fonts artwork sets for a family's missing characters, in the order a viewer tries them.
+export function fallbacks(family: Family): readonly Fallback[] {
+  return tokens.fallbacks[family] ?? [];
+}
+
+// Stack names a family first, then the fonts artwork sets for its missing characters, then the fonts a viewer falls
+// back on after them.
 export function stack(family: Family): string {
-  return `'${name(family)}', ${fallbacks[family]}`;
+  const named = [...new Set([name(family), ...fallbacks(family).map((each) => each.family)])].map((each) => `'${each}'`);
+  return `${named.join(", ")}, ${system[family]}`;
 }
 
 // Pick reads one type of the style.

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import * as hb from "harfbuzzjs";
 import subsetFont from "subset-font";
-import { file, license, name, type Family, type Type } from "./families.ts";
+import { fallbacks, file, license, name, type Fallback, type Family, type Type } from "./families.ts";
 
 // A face is one font file of the copied artwork: its data and its shaping face.
 interface Face {
@@ -62,14 +62,51 @@ export function measure(words: string, type: Type): number {
   return (units * type.size) / faces[type.family].face.upem;
 }
 
-// Embed writes the font faces a drawing names, each cut to the characters of its text, so the drawing shows the same
-// on any machine.
+// Spans reads a CSS unicode range, single code points and spans alike, as the first and last code point of each.
+export function spans(range: string): [number, number][] {
+  return range.split(",").map((part) => {
+    const [first = "", last = first] = part.trim().replace(/^U\+/i, "").split("-");
+    return [Number.parseInt(first, 16), Number.parseInt(last, 16)];
+  });
+}
+
+// Within keeps the characters of a text that a fallback's range holds.
+function within(text: string, fallback: Fallback): string {
+  const ranges = spans(fallback.unicodeRange);
+  return [...new Set(text)].filter((each) => ranges.some(([first, last]) => (each.codePointAt(0) ?? -1) >= first && (each.codePointAt(0) ?? -1) <= last)).join("");
+}
+
+const fallbackFiles = new Map<string, Buffer>();
+
+// FallbackData reads a fallback's font file once.
+function fallbackData(fallback: Fallback): Buffer {
+  const found = fallbackFiles.get(fallback.file);
+  // A file read before serves again.
+  if (found !== undefined) {
+    return found;
+  }
+  const data = readFileSync(new URL(fallback.file, artwork));
+  fallbackFiles.set(fallback.file, data);
+  return data;
+}
+
+// Face writes one embedded font face, cut to the characters it draws.
+async function face(data: Buffer, text: string, family: string, descriptors: string): Promise<string> {
+  const cut = await subsetFont(data, text, { targetFormat: "woff2" });
+  return `@font-face{font-family:'${family}';${descriptors}src:url(data:font/woff2;base64,${cut.toString("base64")}) format('woff2')}`;
+}
+
+// Embed writes the font faces a drawing names, each cut to the characters of its text, and the fallbacks for the
+// characters a family's font lacks, each cut to the characters of its range and at its one weight, so the drawing
+// shows the same on any machine.
 export async function embed(text: string, families: readonly Family[]): Promise<string> {
   const rules = await Promise.all(
-    families.map(async (family) => {
-      const cut = await subsetFont(faces[family].data, text, { targetFormat: "woff2" });
-      return `@font-face{font-family:'${name(family)}';font-weight:100 900;src:url(data:font/woff2;base64,${cut.toString("base64")}) format('woff2')}`;
-    }),
+    families.flatMap((family) => [
+      face(faces[family].data, text, name(family), "font-weight:100 900;"),
+      ...fallbacks(family)
+        .filter((fallback) => within(text, fallback) !== "")
+        .map((fallback) => face(fallbackData(fallback), within(text, fallback), fallback.family, `font-weight:${String(fallback.weight)};unicode-range:${fallback.unicodeRange};`)),
+    ]),
   );
   return rules.join("");
 }
