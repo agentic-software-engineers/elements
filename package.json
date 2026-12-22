@@ -96,7 +96,7 @@
     "@types/subset-font": "2.3.0",
     "@vitest/eslint-plugin": "1.6.28",
     "eslint": "10.17.0",
-    "eslint-plugin-import-x": "4.20.3",
+    "eslint-plugin-import-x": "4.20.4",
     "jiti": "2.7.0",
     "jsdom": "31.3.0",
     "likec4": "1.62.0",
