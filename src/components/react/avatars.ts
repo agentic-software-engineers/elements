@@ -37,10 +37,11 @@ function profile(login: string): string {
 }
 
 // Avatars shows people as a stack of round GitHub avatars followed by their names, as "a, b and c", each the name the
-// names map gives its login or else the login itself. Each avatar after the first sits under the one before it, and
-// the stack spreads out on hover and while a name holds keyboard focus, so every face shows in full. Each name links to the person's GitHub profile, and so does each avatar for the pointer,
-// outside the tab order and the accessibility tree, so a screen reader names each person once. Each image loads from
-// the loader's address, GitHub's avatar host by default.
+// names map gives its login or else the login itself. Each avatar after the first sits under the one before it, and the
+// stack spreads out on hover and while a name holds keyboard focus, so every face shows in full. Each name links to the
+// person's GitHub profile, and so does each avatar for the pointer, outside the tab order and the accessibility tree,
+// so a screen reader names each person once. Each image loads from the loader's address, GitHub's avatar host by
+// default.
 export function Avatars({ logins, names = {}, size = 32, loader = github, spread = true, className }: AvatarsProps) {
   const shown = logins.slice(0, most);
   const overlap = size * tuck;
