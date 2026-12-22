@@ -97,6 +97,36 @@ test("each difference between the model and the imports shows", () => {
   ]);
 });
 
+// An import that reaches a box through packages no box names says which packages it passes through.
+test("an import by way of unnamed packages names them", () => {
+  const built = model({ api: "cmd/api", work: "internal/work" }, "  []\n");
+  const found: Package[] = [
+    { path: "cmd/api", imports: ["internal/shared"] },
+    { path: "internal/shared", imports: ["internal/work"] },
+    { path: "internal/work", imports: [] },
+  ];
+
+  const problems = check(built, found);
+
+  expect(problems).toStrictEqual(["cmd/api reaches internal/work by way of internal/shared, and the model draws no Go arrow from api to work"]);
+});
+
+// A direct import names the dependency before a way through packages no box names, in one package and across a box's
+// packages.
+test("a direct import stands before a way through others", () => {
+  const built = model({ api: "cmd/**", work: "internal/work" }, "  []\n");
+  const found: Package[] = [
+    { path: "cmd/one", imports: ["internal/shared"] },
+    { path: "cmd/two", imports: ["internal/shared", "internal/work"] },
+    { path: "internal/shared", imports: ["internal/work"] },
+    { path: "internal/work", imports: [] },
+  ];
+
+  const problems = check(built, found);
+
+  expect(problems).toStrictEqual(["cmd/two imports internal/work, and the model draws no Go arrow from api to work"]);
+});
+
 // Two boxes whose patterns are equally narrow over one package leave it to neither and show the clash.
 test("equally narrow boxes clash over a package", () => {
   const built = model({ api: "cmd/api", work: "cmd/api" }, "  []\n");
@@ -126,4 +156,11 @@ test("a Go arrow to a box without a package shows", () => {
   const built = model({ api: "cmd/api" }, "  - {from: api, to: work, description: hands jobs to, technology: Go}\n");
 
   expect(check(built, [{ path: "cmd/api", imports: [] }])).toStrictEqual(["model.yaml: the Go arrow from api to work joins work, which names no package"]);
+});
+
+// A Go arrow between two boxes without packages names both.
+test("a Go arrow between boxes without packages names both", () => {
+  const built = model({}, "  - {from: api, to: work, description: hands jobs to, technology: Go}\n");
+
+  expect(check(built, [])).toStrictEqual(["model.yaml: the Go arrow from api to work joins api and work, which name no package"]);
 });
