@@ -182,6 +182,13 @@ test("the avatars show the names the map gives", () => {
   });
 });
 
+// A login that matches a name every object carries, such as "constructor", still shows as itself.
+test("the avatars read only the names the map holds", () => {
+  const container = render(createElement(Avatars, { logins: ["constructor", fixture.name], names: { [fixture.name]: fixture.markup } }));
+
+  expect(container.querySelector("span")?.textContent).toBe(`constructor and ${fixture.markup}`);
+});
+
 // The stack shows up to five avatars, and the names list everyone.
 test("the stack shows up to five avatars", () => {
   const container = render(createElement(Avatars, { logins: people(6) }));
