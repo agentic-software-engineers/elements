@@ -5,10 +5,11 @@ import { classes } from "./classes.ts";
 export type AvatarLoader = (props: { readonly login: string; readonly width: number }) => string;
 
 // The props of an avatar stack: the GitHub logins it names, in order, the first five of which show in the stack, the
-// size of one avatar in pixels, the loader that gives each image's address, whether the stack spreads out on hover and on focus, and a class
-// for its place.
+// name to show for a login, the size of one avatar in pixels, the loader that gives each image's address, whether the
+// stack spreads out on hover and on focus, and a class for its place.
 export interface AvatarsProps {
   readonly logins: readonly string[];
+  readonly names?: Readonly<Record<string, string>>;
   readonly size?: number;
   readonly loader?: AvatarLoader;
   readonly spread?: boolean;
@@ -35,17 +36,22 @@ function profile(login: string): string {
   return `https://github.com/${encodeURIComponent(login)}`;
 }
 
-// Avatars shows people as a stack of round GitHub avatars followed by their names, as "a, b and c". Each avatar after
-// the first sits under the one before it, and the stack spreads out on hover and while a name holds keyboard focus, so
-// every face shows in full. Each name links to the person's GitHub profile, and so does each avatar for the pointer,
+// Avatars shows people as a stack of round GitHub avatars followed by their names, as "a, b and c", each the name the
+// names map gives its login or else the login itself. Each avatar after the first sits under the one before it, and
+// the stack spreads out on hover and while a name holds keyboard focus, so every face shows in full. Each name links to the person's GitHub profile, and so does each avatar for the pointer,
 // outside the tab order and the accessibility tree, so a screen reader names each person once. Each image loads from
 // the loader's address, GitHub's avatar host by default.
-export function Avatars({ logins, size = 32, loader = github, spread = true, className }: AvatarsProps) {
+export function Avatars({ logins, names = {}, size = 32, loader = github, spread = true, className }: AvatarsProps) {
   const shown = logins.slice(0, most);
   const overlap = size * tuck;
   // The stack keeps the width it takes at rest, so spreading lays over what follows instead of moving it.
   const width = size + (shown.length - 1) * (size - overlap);
-  const names = new Intl.ListFormat("en-GB", { type: "conjunction" }).formatToParts(logins);
+  // The map holds the names given for logins, its own keys only.
+  const named = new Map(Object.entries(names));
+  const people = logins.map((login) => ({ login, name: named.get(login) ?? login }));
+  const parts = new Intl.ListFormat("en-GB", { type: "conjunction" }).formatToParts(people.map((person) => person.name));
+  // Each name of the list belongs to the person at its place among the names.
+  const linked = parts.map((part, index) => ({ part, person: people[parts.slice(0, index).filter((each) => each.type === "element").length] }));
 
   return createElement(
     "div",
@@ -78,9 +84,12 @@ export function Avatars({ logins, size = 32, loader = github, spread = true, cla
     createElement(
       "span",
       { className: "text-sm text-ase-muted" },
-      // Each name links to its profile, and the words between the names stay plain.
-      ...names.map((part, index) =>
-        part.type === "element" ? createElement("a", { key: index, href: profile(part.value), className: "font-semibold text-ase-ink hover:underline" }, part.value) : part.value,
+      // Each name links to the profile of its login, in the order of the logins, and the words between the names stay
+      // plain.
+      ...linked.map(({ part, person }, index) =>
+        part.type === "element" && person !== undefined
+          ? createElement("a", { key: index, href: profile(person.login), className: "font-semibold text-ase-ink hover:underline" }, part.value)
+          : part.value,
       ),
     ),
   );

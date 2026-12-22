@@ -159,6 +159,36 @@ test("the avatars name their people as a list", () => {
   expect(found).toStrictEqual(["example-1", "example-1 and example-2", "example-1, example-2 and example-3", "example-1, example-2, example-3, example-4 and example-5"]);
 });
 
+// A names map shows each person by name, with the login wherever the map leaves one out, while the links and the
+// images' text stay on the logins.
+test("the avatars show the names the map gives", () => {
+  const [first, second] = fixture.logins;
+
+  const container = render(createElement(Avatars, { logins: fixture.logins, names: { [first]: fixture.markup } }));
+
+  const found = {
+    text: container.querySelector("span")?.textContent,
+    names: [...container.querySelectorAll("span a")].map((link) => [link.textContent, link.getAttribute("href")]),
+    alts: [...container.querySelectorAll("img")].map((image) => image.getAttribute("alt")),
+  };
+
+  expect(found).toStrictEqual({
+    text: `${fixture.markup} and ${second}`,
+    names: [
+      [fixture.markup, "https://github.com/example%20user"],
+      [second, "https://github.com/test"],
+    ],
+    alts: [first, second],
+  });
+});
+
+// A login that matches a name every object carries, such as "constructor", still shows as itself.
+test("the avatars read only the names the map holds", () => {
+  const container = render(createElement(Avatars, { logins: ["constructor", fixture.name], names: { [fixture.name]: fixture.markup } }));
+
+  expect(container.querySelector("span")?.textContent).toBe(`constructor and ${fixture.markup}`);
+});
+
 // The stack shows up to five avatars, and the names list everyone.
 test("the stack shows up to five avatars", () => {
   const container = render(createElement(Avatars, { logins: people(6) }));
