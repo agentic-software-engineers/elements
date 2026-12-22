@@ -11,7 +11,8 @@ export type Tag = (typeof tags)[number];
 
 // An element is one thing of the model, inside the element it names as its parent. An element of a deployment that
 // runs a container or a system names it as the element it is an instance of. Its kind says what it is at run time,
-// one of the kinds of the ASE style, and picks its icon.
+// one of the kinds of the ASE style, and picks its icon. A container or a component written in Go names the package
+// it stands for, relative to its module, where one star stands for one path segment and two stars for any number.
 export interface Element {
   readonly id: string;
   readonly type: Type;
@@ -22,6 +23,7 @@ export interface Element {
   readonly external?: boolean;
   readonly parent?: string;
   readonly of?: string;
+  readonly package?: string;
 }
 
 // A relationship is a one-way line from one element to another, with what it does and how.
@@ -84,6 +86,11 @@ export function parse(text: string, file = "model.yaml"): Model {
     const base = { name: reader.text(fields, "name", where), description: reader.text(fields, "description", where), kind };
     return technology ? { ...base, technology: reader.text(fields, "technology", where) } : base;
   };
+  // Code reads the Go package an element names, where it names one.
+  const code = (fields: Fields, where: string): { package?: string } => {
+    const found = reader.maybe(fields, "package", where);
+    return found === undefined ? {} : { package: found };
+  };
   // Each person reads with what they do.
   for (const [id, fields] of reader.entries(top, "people", "")) {
     reader.known(fields, shared, `people.${id}`);
@@ -103,13 +110,13 @@ export function parse(text: string, file = "model.yaml"): Model {
     // Each container reads with its technology and its components.
     for (const [container, inner] of reader.entries(fields, "containers", where)) {
       const at = `${where}.containers.${container}`;
-      reader.known(inner, [...shared, "components", "technology"], at);
-      add({ id: container, type: "container", ...common(inner, at, true), parent: id }, at);
+      reader.known(inner, [...shared, "components", "package", "technology"], at);
+      add({ id: container, type: "container", ...common(inner, at, true), ...code(inner, at), parent: id }, at);
       // Each component reads with its technology.
       for (const [component, part] of reader.entries(inner, "components", at)) {
         const spot = `${at}.components.${component}`;
-        reader.known(part, [...shared, "technology"], spot);
-        add({ id: component, type: "component", ...common(part, spot, true), parent: container }, spot);
+        reader.known(part, [...shared, "package", "technology"], spot);
+        add({ id: component, type: "component", ...common(part, spot, true), ...code(part, spot), parent: container }, spot);
       }
     }
   }
