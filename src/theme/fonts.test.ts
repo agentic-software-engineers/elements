@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import * as hb from "harfbuzzjs";
 import { expect, test } from "vitest";
+import { fixture } from "../testing/fixture.ts";
 import { fallbacks, file } from "./families.ts";
 import { embed, spans } from "./fonts.ts";
 
@@ -37,14 +38,14 @@ test("each mono fallback draws the characters it stands in for", () => {
 
 // Text the mono font draws on its own carries the mono face alone.
 test("text in the mono font embeds the mono face alone", async () => {
-  const found = await embed("example", ["mono"]);
+  const found = await embed(fixture.name, ["mono"]);
 
   expect(found.match(/font-family:'[^']+'/g)).toStrictEqual(["font-family:'Geist Mono'"]);
 });
 
 // Text with characters the mono font lacks carries each fallback at its one weight and range.
 test("text beyond the mono font embeds the fallbacks for its characters", async () => {
-  const found = await embed("❯ ⣾ example", ["mono"]);
+  const found = await embed(`❯ ⣾ ${fixture.name}`, ["mono"]);
 
   expect(found.match(/font-family:'[^']+';[^s]*/g)).toStrictEqual([
     "font-family:'Geist Mono';font-weight:100 900;",
