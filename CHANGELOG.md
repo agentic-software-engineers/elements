@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/agentic-software-engineers/elements/compare/v0.6.0...v0.6.1) (2026-12-24)
+
+
+### Features
+
+* **architecture:** let a view file name its own title ([#117](https://github.com/agentic-software-engineers/elements/issues/117)) ([@hansehart](https://github.com/hansehart)) ([5d1b563](https://github.com/agentic-software-engineers/elements/commit/5d1b5639ade95b0283c3247bbb727dc70a325d79))
+
 ## [0.6.0](https://github.com/agentic-software-engineers/elements/compare/v0.5.7...v0.6.0) (2026-12-22)
 
 
