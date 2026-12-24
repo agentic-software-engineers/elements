@@ -217,7 +217,7 @@ function scene(reader: Reader, model: Model, kind: Kind, scope: string): Scene {
 // Parse reads the text of a view file and places it on the model.
 export function parse(text: string, model: Model, file: string): View {
   const reader = new Reader(file);
-  const top = reader.known(reader.document(text), ["exclude", "place", "routes", "scope", "type"], "");
+  const top = reader.known(reader.document(text), ["exclude", "place", "routes", "scope", "title", "type"], "");
   const kind = reader.text(top, "type", "");
   // A view is one of the kinds C4 draws.
   if (!kinds.includes(kind)) {
@@ -461,7 +461,7 @@ export function parse(text: string, model: Model, file: string): View {
   ];
   return {
     kind: kind as Kind,
-    title: shown.title,
+    title: reader.maybe(top, "title", "") ?? shown.title,
     ...(kind === "deployment" ? { environment: reader.text(top, "scope", "") } : { scope: reader.text(top, "scope", "") }),
     excluded,
     placed,
