@@ -127,9 +127,11 @@ export function draw(shown: View, mode: Mode): Drawing {
     ...used.map((kind) => ({ key: (x: number, y: number) => glyph(kinds.get(kind)?.icon ?? kind, x + 4, y - 8, 16, colors.muted), name: kind })),
     ...lines.map((line) => ({ key: (x: number, y: number) => route([{ x, y }, { x: x + 24, y }], strokeOf(line, colors)), name: names[line] })),
   ];
-  const key = legend(entries, Math.max(shown.width, 640), colors);
+  // The picture takes the widest of what it places, its title and its least width.
+  const room = Math.max(shown.width, 640, Math.ceil(measure(shown.title, title)));
+  const key = legend(entries, room, colors);
   const top = legendY + key.height;
-  const width = margin + Math.max(shown.width, 640) + margin;
+  const width = margin + room + margin;
   const height = top + shown.height + margin;
   const ink = (placed: Placed) => ({ ink: colors.ink, muted: colors.muted, accent: within(placed) ? colors.accentStroke : colors.muted });
   const content = [

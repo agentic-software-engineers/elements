@@ -56,7 +56,7 @@ export class Reader {
     const value = fields[name];
     // A missing field and one of another kind both leave the text unknown.
     if (typeof value !== "string" || value === "") {
-      return this.fail(`${where}.${name}`, "is missing");
+      return this.fail(where === "" ? name : `${where}.${name}`, "is missing");
     }
     return value;
   }
