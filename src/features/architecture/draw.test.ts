@@ -1,7 +1,13 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { embedded } from "../../components/drawing/embedded.ts";
-import { pictures } from "./draw.ts";
+import { measure, title } from "../../components/text/text.ts";
+import { fixture } from "../../testing/fixture.ts";
+import { draw, pictures } from "./draw.ts";
+import { parse as model } from "./model.ts";
+import { cell, parse as view } from "./view.ts";
 
 const folder = fileURLToPath(new URL("testdata/model/", import.meta.url));
 
@@ -14,4 +20,15 @@ test("a folder draws each of its views", async () => {
   for (const each of found) {
     await expect(await embedded(each.drawing)).toMatchFileSnapshot(fileURLToPath(new URL(`testdata/${each.name}.svg`, import.meta.url)));
   }
+});
+
+// A title wider than what the view places widens the picture, so the whole title shows inside it.
+test("a long title widens the picture to hold it", async () => {
+  const built = model(await readFile(join(folder, "model.yaml"), "utf8"));
+  const long = Array.from({ length: 40 }, () => fixture.name).join(" ");
+  const shown = view(`title: ${long}\n${await readFile(join(folder, "views", "container.yaml"), "utf8")}`, built, "views/container.yaml");
+
+  const found = draw(shown, "light");
+
+  expect(found.width).toBeGreaterThanOrEqual(4 * cell + measure(long, title));
 });

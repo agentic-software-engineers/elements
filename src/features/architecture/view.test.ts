@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { fixture } from "../../testing/fixture.ts";
 import { parse as model } from "./model.ts";
 import { parse } from "./view.ts";
 
@@ -63,6 +64,24 @@ test("a view takes its title from its kind and scope", () => {
   expect(found).toStrictEqual(["System Context diagram for service", "Container diagram for service", "Component diagram for store", "Deployment diagram for live"]);
 });
 
+// A view file may name its own title, which stands in place of the one its kind and scope give.
+test("a view file's title replaces the title of its kind and scope", () => {
+  const rest = `title: ${fixture.markup}\n`;
+
+  const found = view("container", "service", user, rest);
+
+  expect(found.title).toBe(fixture.markup);
+});
+
+// A title that is no text stops the view with its file and field.
+test("a view file's title that is no text names its file", () => {
+  const rest = `title: [${fixture.name}]\n`;
+
+  const read = (): unknown => view("container", "service", user, rest);
+
+  expect(read).toThrow("views/test.yaml: title is missing");
+});
+
 // A context view joins the person to the system that holds the container they call.
 test("a context view lifts relationships to the systems", () => {
   const found = view("context", "service", `${user}  service: {at: [0, 12], size: [12, 4]}\n`);
@@ -105,7 +124,7 @@ test("a view names the place of each problem", () => {
     ["container", "service", "  user: {at: [0], size: [1, 1]}\n", "", /place.user.at is not a pair of whole numbers/],
     ["container", "service", "  user: {at: [0, 0], size: [1, 1], colour: teal}\n", "", /place.user.colour is a key beyond at, size/],
     ["container", "service", user, "routes:\n  - {from: user, to: api, lable: [1, 1]}\n", /routes\[0\].lable is a key beyond from, label, to, via/],
-    ["container", "service", user, "title: t\n", /views\/test.yaml: title is a key beyond exclude, place, routes, scope, type/],
+    ["container", "service", user, "colour: teal\n", /views\/test.yaml: colour is a key beyond exclude, place, routes, scope, title, type/],
     ["container", "service", "  user: {at: [-1, 0], size: [1, 1]}\n", "", /place.user.at is left of or above the view/],
     ["container", "service", `${box}  api: {at: [1, 1], size: [12, 4]}\n`, "", /place.api does not fit inside service/],
     ["container", "service", `${box}  api: {at: [1, 2], size: [12, 4]}\n  store: {at: [8, 3], size: [12, 4]}\n`, "", /place.store overlaps place.api/],

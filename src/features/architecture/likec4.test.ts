@@ -27,6 +27,17 @@ test("the source writes the model and its views as LikeC4", async () => {
   await expect(found).toMatchFileSnapshot(fileURLToPath(new URL("testdata/likec4/model.c4", import.meta.url)));
 });
 
+// The source writes the title a view file names in place of the one its kind and scope give.
+test("the source writes the title a view file names", async () => {
+  const built = model(await readFile(join(folder, "model.yaml"), "utf8"));
+  const text = `title: ${fixture.name}\n${await readFile(join(folder, "views", "container.yaml"), "utf8")}`;
+  const shown = view(text, built, "views/container.yaml");
+
+  const found = source(built, [{ name: "container", view: shown }], "light");
+
+  expect(found).toContain(`    title '${fixture.name}'\n`);
+});
+
 // The stylesheet sets the labels in the type the drawing measured them in, and loads the fonts it ships.
 test("the stylesheet sets the labels as the drawing does", async () => {
   await expect(stylesheet()).toMatchFileSnapshot(fileURLToPath(new URL("testdata/likec4/likec4.css", import.meta.url)));
