@@ -3,6 +3,15 @@
   "extends": [
     "github>agentic-software-engineers/.github//renovate/default#v0.1.14"
   ],
+  "packageRules": [
+    {
+      "description": "Hold TypeScript below 7 while typescript-eslint reads types through TypeScript 6 and earlier, until https://github.com/typescript-eslint/typescript-eslint/issues/10940 brings TypeScript 7.",
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<7"
+    }
+  ],
   "customManagers": [
     {
       "description": "Node, pinned in the workflows that check and publish the code.",
