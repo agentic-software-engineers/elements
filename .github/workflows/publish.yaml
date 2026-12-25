@@ -10,6 +10,9 @@ permissions: {}
 jobs:
   npm:
     runs-on: ubuntu-latest
+    outputs:
+      # the stage a maintainer approves to put the release live
+      stage: ${{ steps.stage.outputs.id }}
     permissions:
       contents: read
       # the registry trusts this workflow by its own identity
@@ -52,5 +55,46 @@ jobs:
           fi
 
       # stage the release, which goes live once a maintainer approves it
-      - if: steps.known.outputs.published != 'true'
-        run: npm stage publish
+      - name: Stage on npm
+        id: stage
+        if: steps.known.outputs.published != 'true'
+        run: |
+          npm stage publish --json > "${RUNNER_TEMP}/stage.json"
+          cat "${RUNNER_TEMP}/stage.json"
+          stage="$(jq -er 'to_entries[0].value.stageId' "${RUNNER_TEMP}/stage.json")"
+          echo "id=${stage}" >> "${GITHUB_OUTPUT}"
+
+  approval:
+    needs: npm
+    # name the approval whenever a stage waits for it
+    if: needs.npm.outputs.stage != ''
+    runs-on: ubuntu-latest
+    permissions:
+      # the note joins the release's own notes
+      contents: write
+    steps:
+      # tell the maintainer which stage to approve and where
+      - name: Write the approval note
+        env:
+          STAGE: ${{ needs.npm.outputs.stage }}
+        run: |
+          {
+            echo "This release waits on npm for a maintainer's approval with 2FA. Stage id: \`${STAGE}\`."
+            echo "Approve it on npmjs.com in the Staged Packages tab of https://www.npmjs.com/package/@agentic-software-engineers/elements, or run \`npm stage approve ${STAGE}\`."
+          } > "${RUNNER_TEMP}/note.md"
+          cat "${RUNNER_TEMP}/note.md" >> "${GITHUB_STEP_SUMMARY}"
+
+      # add the note to the release's notes once, so a rerun leaves them as they are
+      - name: Add the note to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGE: ${{ needs.npm.outputs.stage }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" --json body -q .body > "${RUNNER_TEMP}/body.md"
+          # notes that name the stage already carry its note
+          if grep -qF "${STAGE}" "${RUNNER_TEMP}/body.md"; then
+            exit 0
+          fi
+          { echo; cat "${RUNNER_TEMP}/note.md"; } >> "${RUNNER_TEMP}/body.md"
+          gh release edit "${TAG}" -R "${GITHUB_REPOSITORY}" --notes-file "${RUNNER_TEMP}/body.md"
