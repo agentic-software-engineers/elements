@@ -5,11 +5,11 @@
   ],
   "packageRules": [
     {
-      "description": "Hold TypeScript below 7 while typescript-eslint reads types through TypeScript 6 and earlier, until https://github.com/typescript-eslint/typescript-eslint/issues/10940 brings TypeScript 7.",
+      "description": "Keep TypeScript within the range typescript-eslint names as its peer, >=4.8.4 <6.1.0, and widen the cap with it.",
       "matchPackageNames": [
         "typescript"
       ],
-      "allowedVersions": "<7"
+      "allowedVersions": "<6.1.0"
     }
   ],
   "customManagers": [
