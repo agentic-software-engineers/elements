@@ -16,6 +16,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/agentic-software-engineers/elements/actions/workflows/check.yaml"><img src="https://img.shields.io/github/actions/workflow/status/agentic-software-engineers/elements/check.yaml?branch=main&event=push&label=ci" alt="ci"></a>
-  <a href="https://github.com/agentic-software-engineers/elements/blob/main/LICENSE"><img src="https://img.shields.io/github/license/agentic-software-engineers/elements" alt="license"></a>
+  <a href="https://github.com/agentic-software-engineers/elements/actions/workflows/check.yaml"><img src="https://github.com/agentic-software-engineers/elements/actions/workflows/check.yaml/badge.svg?branch=main&event=push" alt="check"></a>
+  <img src="https://img.shields.io/github/license/agentic-software-engineers/elements?logo=github&labelColor=24292e" alt="license">
 </p>

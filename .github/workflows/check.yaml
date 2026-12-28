@@ -1,4 +1,4 @@
-name: Check
+name: check
 on:
   pull_request:
   # check again in the merge queue, which needs every required check
